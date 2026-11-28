@@ -327,6 +327,10 @@
             <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900">
             </select>
 
+            <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900">
+              <option value="ALL">🏥 Place of Death: All</option>
+            </select>
+
             <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900">
               <option value="ALL">🩺 Cause of Death: All</option>
             </select>
@@ -408,30 +412,30 @@
           </div>
         </div>
 
-        <!-- CDR CLINICAL ANALYSIS PANEL (AGE GROUP, PLACE & REPORTING/AUDIT) -->
+        <!-- CDR CLINICAL ANALYSIS PANEL (AGE GROUP, PLACE & REASON OF DEATH) -->
         <div id="cdrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
+          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
               <h3 class="text-xs font-extrabold">👶 आयु वर्ग (Age Group Breakdown)</h3>
-              <span class="text-[10px] text-rose-200">Click to Filter</span>
+              <span class="text-[10px] text-indigo-200">Click to Filter</span>
             </div>
             <div id="cdrAgeBox" class="p-3 space-y-2 text-xs"></div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+          <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-sky-950 text-white flex justify-between items-center">
               <h3 class="text-xs font-extrabold">🏥 मृत्यु का स्थान (Place of Death)</h3>
-              <span class="text-[10px] text-indigo-200">Facility / Transit / Home</span>
+              <span class="text-[10px] text-sky-200">Click to Filter</span>
             </div>
             <div id="cdrPlaceBox" class="p-3 space-y-2.5 text-xs"></div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">📋 रिपोर्टिंग एवं ऑडिट स्थिति (Reporting &amp; Audit)</h3>
-              <span class="text-[10px] text-amber-200">Source &amp; Status</span>
+          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">🩺 मृत्यु का कारण (Reason of Death)</h3>
+              <span class="text-[10px] text-rose-200">Click to Filter</span>
             </div>
-            <div id="cdrReportBox" class="p-3 space-y-2.5 text-xs"></div>
+            <div id="cdrReasonBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -636,8 +640,8 @@
       mh_child_death: {
         category: "1. Maternal Health",
         badgeClass: "bg-rose-100 text-rose-800",
-        title: "Child Death (CDR) — आयु वर्ग, स्थान एवं ब्लॉकवार समीक्षा",
-        sub: "शिशु मृत्यु का आयु वर्ग (0-28d / 29d-1Yr / 1-5Yr), मृत्यु स्थान, रिपोर्टिंग स्रोत व ऑडिट स्थिति",
+        title: "Child Death (CDR) — आयु वर्ग, मृत्यु स्थान एवं कारण विश्लेषण",
+        sub: "शिशु मृत्यु का आयु वर्ग (Age Group), मृत्यु स्थान (Place of Death), मृत्यु का कारण (Reason) एवं ब्लॉकवार समीक्षा",
         dbNode: "mh_child_death",
         mode: "cdr"
       },
@@ -725,7 +729,26 @@
       return "#0284c7";
     }
 
-    // CDR Helpers: Normalize diverse column/key names safely
+    // Ayodhya 11 Blocks + Urban Proper Name Standardization
+    function normalizeAyodhyaBlock(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const key = s.toUpperCase().replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (key.includes("AMANI")) return "Amaniganj";
+      if (key.includes("BIKA")) return "Bikapur";
+      if (key.includes("HARING") || key.includes("HARIYANG") || key.includes("HAIRIN")) return "Haringtonganj";
+      if (key.includes("MASOD")) return "Masodha";
+      if (key.includes("MAWA") || key.includes("MAVA")) return "Mawai";
+      if (key.includes("MAYA")) return "Maya Bazar";
+      if (key.includes("MILKI")) return "Milkipur";
+      if (key.includes("PURA") || key.includes("POORA")) return "Pura Bazar";
+      if (key.includes("RUDAU")) return "Rudauli";
+      if (key.includes("SOHAW")) return "Sohawal";
+      if (key.includes("TARUN")) return "Tarun";
+      if (key.includes("URBAN") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
+      return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
     function pickField(obj, regexList, fallback = "") {
       if (!obj || typeof obj !== "object") return fallback;
       for (const rx of regexList) {
@@ -739,12 +762,13 @@
     }
 
     function normalizeCdrAgeGroup(r) {
-      const raw = pickField(r, [/age.?group/i, /category/i, /age.?cat/i, /age/i, /आयु/i], "");
+      const raw = pickField(r, [/age.?group/i, /age.?cat/i, /category/i, /age.?at.?death/i, /age/i, /आयु/i], "");
       if (!raw) return "Not Specified";
-      const low = raw.toLowerCase();
-      if (/0.?28|neonat|newborn|नवजात/.test(low)) return "0–28 Days (Neonatal)";
-      if (/29.?1|post.?neo|infant|शिशु/.test(low)) return "29 Days–1 Yr (Infant)";
-      if (/1.?5|child|बाल/.test(low)) return "1–5 Years (Child)";
+      const low = raw.toLowerCase().trim();
+      if (/0.?28|neonat|newborn|early.?neo|late.?neo|नवजात/.test(low)) return "0–28 Days (Neonatal)";
+      if (/29.?1|post.?neo|infant|29\s*days|शिशु/.test(low)) return "29 Days–1 Yr (Infant)";
+      if (/1.?5|under.?5|1\s*to\s*5|child|बाल/.test(low)) return "1–5 Years (Child)";
+
       const numMatch = low.match(/^(\d+(\.\d+)?)\s*(d|day|days|दिन)?$/);
       if (numMatch) {
         const d = parseFloat(numMatch[1]);
@@ -766,19 +790,27 @@
     }
 
     function normalizeCdrPlace(r) {
-      const raw = pickField(r, [/place/i, /location/i, /death.?place/i, /स्थान/i], "");
-      const low = raw.toLowerCase();
+      const raw = pickField(r, [/place.?of.?death/i, /death.?place/i, /place/i, /location/i, /स्थान/i], "");
+      const low = raw.toLowerCase().trim();
       if (!low) return "Not Specified";
       if (/transit|way|refer|ambu|108|102|रास्ते/.test(low)) return "Transit";
       if (/home|house|घर|निवास/.test(low)) return "Home";
-      if (/hosp|facil|chc|phc|dh|mc|medical|sc|hwc|priv|अस्पताल|चिकित्सालय/.test(low)) return "Health Facility";
+      if (/hosp|facil|chc|phc|dh|mc|medical|sc|hwc|priv|sncu|nbsu|अस्पताल|चिकित्सालय/.test(low)) return "Health Facility";
       return raw;
     }
 
-    function normalizeCdrAudit(r) {
-      const raw = pickField(r, [/audit/i, /cdr.?status/i, /status/i, /ob/i, /verbal/i, /ऑडिट/i], "");
-      if (!raw) return "No";
-      return /yes|done|comp|हाँ|पूर्ण|1/i.test(raw) ? "Yes" : "No";
+    function normalizeCdrReason(r) {
+      const raw = pickField(r, [/cause/i, /reason/i, /diagnosis/i, /disease/i, /symptom/i, /कारण/i], "");
+      if (!raw) return "Not Specified";
+      const low = raw.toLowerCase().trim();
+      if (/sepsis|septic/i.test(low)) return "Sepsis / Infection";
+      if (/pneumo|ari|resp/i.test(low)) return "Pneumonia / ARI";
+      if (/asphyxia|birth.?asph/i.test(low)) return "Birth Asphyxia";
+      if (/prematur|preterm|lbw|low.?birth/i.test(low)) return "Prematurity / LBW";
+      if (/diarrh|dehydr/i.test(low)) return "Diarrhoea";
+      if (/congenital|anomal|malform/i.test(low)) return "Congenital Anomaly";
+      if (/fever|pyrexia|malaria|dengue/i.test(low)) return "High Fever / Infection";
+      return raw;
     }
 
     function getRecordsForProgram(key) {
@@ -791,6 +823,20 @@
       if (meta.mode === "ncd") return mod.units || [];
       return mod.rows || mod.records || [];
     }
+
+    window.filterByAgeGroup = function(ageName) {
+      const ageSel = document.getElementById("wsDateFilter");
+      if (!ageSel) return;
+      ageSel.value = (ageSel.value === ageName) ? "ALL" : ageName;
+      renderActiveProgram();
+    };
+
+    window.filterByPlace = function(placeName) {
+      const placeSel = document.getElementById("wsPlaceFilter");
+      if (!placeSel) return;
+      placeSel.value = (placeSel.value === placeName) ? "ALL" : placeName;
+      renderActiveProgram();
+    };
 
     window.filterByCause = function(causeName) {
       const causeSel = document.getElementById("wsCauseFilter");
@@ -942,6 +988,7 @@
       const records = getRecordsForProgram(key);
 
       const dateSel = document.getElementById("wsDateFilter");
+      const placeSel = document.getElementById("wsPlaceFilter");
       const causeSel = document.getElementById("wsCauseFilter");
 
       if ((meta.mode === "jsy" || meta.mode === "abha") && records.length) {
@@ -949,12 +996,14 @@
         dateSel.innerHTML = dates.map(d => `<option value="${d}">📅 दिनांक: ${d}</option>`).join("");
         if (mod.latestDate && dates.includes(mod.latestDate)) dateSel.value = mod.latestDate;
         dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "asha" && (portalData.months || []).length) {
         const months = (portalData.months || []).slice().sort().reverse();
         dateSel.innerHTML = `<option value="ALL">📅 सभी माह (All Months)</option>` +
           months.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
         dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "mdsr") {
         dateSel.innerHTML = `
@@ -963,30 +1012,38 @@
           <option value="No">⚠️ Pending Audit (No)</option>
         `;
         dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
 
         const causes = Array.from(new Set(records.map(r => r.cause || "Not Specified"))).sort();
         causeSel.innerHTML = `<option value="ALL">🩺 Cause of Death: All</option>` +
           causes.map(c => `<option value="${c}">${c}</option>`).join("");
         causeSel.classList.remove("hidden");
       } else if (meta.mode === "cdr") {
-        dateSel.innerHTML = `
-          <option value="ALL">📋 CDR Audit: All</option>
-          <option value="Yes">✅ Audited (Yes)</option>
-          <option value="No">⚠️ Pending Audit (No)</option>
-        `;
+        const ageGroups = Array.from(new Set(records.map(r => normalizeCdrAgeGroup(r)))).sort();
+        dateSel.innerHTML = `<option value="ALL">👶 Age Group: All</option>` +
+          ageGroups.map(ag => `<option value="${ag}">${ag}</option>`).join("");
         dateSel.classList.remove("hidden");
 
-        const ageGroups = Array.from(new Set(records.map(r => normalizeCdrAgeGroup(r)))).sort();
-        causeSel.innerHTML = `<option value="ALL">👶 Age Group: All</option>` +
-          ageGroups.map(ag => `<option value="${ag}">${ag}</option>`).join("");
+        const places = Array.from(new Set(records.map(r => normalizeCdrPlace(r)))).sort();
+        placeSel.innerHTML = `<option value="ALL">🏥 Place of Death: All</option>` +
+          places.map(pl => `<option value="${pl}">${pl}</option>`).join("");
+        placeSel.classList.remove("hidden");
+
+        const reasons = Array.from(new Set(records.map(r => normalizeCdrReason(r)))).sort();
+        causeSel.innerHTML = `<option value="ALL">🩺 Reason of Death: All</option>` +
+          reasons.map(rs => `<option value="${rs}">${rs}</option>`).join("");
         causeSel.classList.remove("hidden");
       } else {
         dateSel.classList.add("hidden");
+        placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       }
 
       const blockField = meta.mode === "ncd" ? "unit" : (records[0] && "block" in records[0] ? "block" : (records[0] ? (Object.keys(records[0]).find(k => /block/i.test(k)) || Object.keys(records[0])[0]) : "block"));
-      const blocks = Array.from(new Set(records.map(r => String(r[blockField] || "").trim()).filter(Boolean))).sort();
+      const blocks = Array.from(new Set(records.map(r => {
+        const rawB = String(r[blockField] || "").trim();
+        return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+      }).filter(Boolean))).sort();
 
       const sel = document.getElementById("wsBlockFilter");
       sel.disabled = false;
@@ -994,7 +1051,8 @@
         blocks.map(b => `<option value="${b}">${b}</option>`).join("");
 
       if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
-        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase());
+        const officerNorm = normalizeAyodhyaBlock(savedOfficer.block);
+        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase() === officerNorm.toLowerCase());
         if (m) { sel.value = m; sel.disabled = true; }
       }
 
@@ -1005,6 +1063,7 @@
       const meta = PROGRAMS[activeProg];
       let records = getRecordsForProgram(activeProg);
       const selDate = document.getElementById("wsDateFilter").value;
+      const selPlace = document.getElementById("wsPlaceFilter").value;
       const selCause = document.getElementById("wsCauseFilter").value;
       const selBlk = document.getElementById("wsBlockFilter").value;
       const searchQ = document.getElementById("wsSearchInput").value.trim().toLowerCase();
@@ -1033,16 +1092,20 @@
         }
       } else if (meta.mode === "cdr") {
         if (selDate && selDate !== "ALL") {
-          records = records.filter(r => normalizeCdrAudit(r).toLowerCase() === selDate.toLowerCase());
+          records = records.filter(r => normalizeCdrAgeGroup(r) === selDate);
+        }
+        if (selPlace && selPlace !== "ALL") {
+          records = records.filter(r => normalizeCdrPlace(r) === selPlace);
         }
         if (selCause && selCause !== "ALL") {
-          records = records.filter(r => normalizeCdrAgeGroup(r) === selCause);
+          records = records.filter(r => normalizeCdrReason(r) === selCause);
         }
       }
 
       const blockField = meta.mode === "ncd" ? "unit" : ("block" in records[0] ? "block" : (Object.keys(records[0]).find(k => /block/i.test(k)) || Object.keys(records[0])[0]));
       const filtered = records.filter(r => {
-        const b = String(r[blockField] || "").trim();
+        const rawB = String(r[blockField] || "").trim();
+        const b = meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
         if (selBlk !== "ALL" && b.toLowerCase() !== selBlk.toLowerCase()) return false;
         if (searchQ && !Object.values(r).join(" ").toLowerCase().includes(searchQ)) return false;
         return true;
@@ -1101,7 +1164,6 @@
           sub: `Audit Pending: ${audNo} मामले`
         };
 
-        // 1. Render Cause of Death Breakdown Box
         const causeCounts = {};
         filtered.forEach(r => {
           const c = r.cause || "Not Specified";
@@ -1126,7 +1188,6 @@
           `;
         }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
 
-        // 2. Render Place of Death Breakdown Box
         const placeRows = [
           { label: "🏥 Health Facility", cnt: facilityCnt, bar: "bg-blue-600", txt: "text-blue-700" },
           { label: "🚑 Transit (रेफरल के दौरान)", cnt: transitCnt, bar: "bg-purple-600", txt: "text-purple-700" },
@@ -1147,7 +1208,6 @@
           `;
         }).join("");
 
-        // 3. Render Timing / Stage Breakdown Box
         const timingCounts = {};
         filtered.forEach(r => {
           const t = r.timing || "Not Specified";
@@ -1220,62 +1280,58 @@
 
       } else if (meta.mode === "cdr") {
         valueMode = "deaths";
-        kpi3LabelText = "सर्वाधिक मृत्यु रिपोर्ट (Highest)";
-        kpi4LabelText = "न्यूनतम मृत्यु रिपोर्ट (Lowest)";
+        kpi3LabelText = "सर्वाधिक शिशु मृत्यु (Highest)";
+        kpi4LabelText = "न्यूनतम शिशु मृत्यु (Lowest)";
 
         const enriched = filtered.map((r, i) => {
-          const blk = pickField(r, [/block/i, /विकास.?खण्ड/i, /ब्लॉक/i], "Other");
+          const rawBlk = pickField(r, [/block/i, /विकास.?खण्ड/i, /ब्लॉक/i], "Other");
+          const blk = normalizeAyodhyaBlock(rawBlk) || "Other";
           const ageGrp = normalizeCdrAgeGroup(r);
           const place = normalizeCdrPlace(r);
-          const audit = normalizeCdrAudit(r);
-          const childName = pickField(r, [/child/i, /baby/i, /infant/i, /deceased/i, /name/i, /शिशु/i, /नाम/i], "Baby / Child");
+          const reason = normalizeCdrReason(r);
+          const childName = pickField(r, [/child/i, /baby/i, /infant/i, /deceased/i, /name/i, /शिशु/i, /नाम/i], "Child / Baby");
           const parentName = pickField(r, [/mother/i, /father/i, /parent/i, /husband/i, /माता/i, /पिता/i], "-");
           const ageRaw = pickField(r, [/age.?at.?death/i, /age/i, /आयु/i], ageGrp);
           const gender = pickField(r, [/sex/i, /gender/i, /लिंग/i], "-");
           const deathDate = pickField(r, [/death.?date/i, /dod/i, /date/i, /तिथि/i], "-");
           const facility = pickField(r, [/facility/i, /hospital/i, /chc/i, /phc/i, /sc/i, /village/i, /इकाई/i], "-");
-          const cause = pickField(r, [/cause/i, /reason/i, /diagnosis/i, /कारण/i], "Not Specified");
-          const reportingPerson = pickField(r, [/report/i, /informant/i, /asha/i, /anm/i, /cho/i, /सूचक/i], "Not Specified");
-          const designation = pickField(r, [/desig/i, /role/i, /cadre/i, /पद/i], "");
+          const reportingPerson = pickField(r, [/report/i, /informant/i, /asha/i, /anm/i, /cho/i, /सूचक/i], "-");
           return {
-            sno: r.sno || i + 1,
+            sno: i + 1,
             block: blk,
             ageGrp,
             place,
-            audit,
+            reason,
             childName,
             parentName,
             ageRaw,
             gender,
             deathDate,
             facility,
-            cause,
-            reportingPerson,
-            designation
+            reportingPerson
           };
         });
 
         const grp = new Map();
         enriched.forEach(r => {
           const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, yes: 0, no: 0, neo: 0 });
+          if (!grp.has(b)) grp.set(b, { name: b, total: 0, neo: 0, inf: 0, child: 0, fac: 0, home: 0 });
           const g = grp.get(b);
           g.total += 1;
-          if (r.audit === "Yes") g.yes += 1;
-          else g.no += 1;
           if (r.ageGrp.startsWith("0–28")) g.neo += 1;
+          else if (r.ageGrp.startsWith("29 Days")) g.inf += 1;
+          else if (r.ageGrp.startsWith("1–5")) g.child += 1;
+          if (r.place === "Health Facility") g.fac += 1;
+          else if (r.place === "Home") g.home += 1;
         });
 
         ranked = Array.from(grp.values()).map(g => ({
           name: g.name,
           val: g.total,
-          subText: `0–28d: ${g.neo} | Audited: ${g.yes} | Pending: ${g.no}`
+          subText: `0–28d: ${g.neo} | 29d–1Yr: ${g.inf} | 1–5Yr: ${g.child}`
         })).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
 
         const totDeaths = enriched.length;
-        const audYes = enriched.filter(r => r.audit === "Yes").length;
-        const audNo = totDeaths - audYes;
-        const audPct = totDeaths > 0 ? ((audYes / totDeaths) * 100).toFixed(1) : "0.0";
         const neoCnt = enriched.filter(r => r.ageGrp.startsWith("0–28")).length;
         const infCnt = enriched.filter(r => r.ageGrp.startsWith("29 Days")).length;
         const childCnt = enriched.filter(r => r.ageGrp.startsWith("1–5")).length;
@@ -1285,13 +1341,13 @@
 
         kpi1 = {
           label: "कुल शिशु मृत्यु (Total CDR Deaths)",
-          val: `${totDeaths} (0–28d: ${neoCnt})`,
-          sub: `29d–1Yr: ${infCnt} | 1–5Yr: ${childCnt}`
+          val: `${totDeaths} Deaths`,
+          sub: `0–28d: ${neoCnt} | 29d–1Yr: ${infCnt} | 1–5Yr: ${childCnt}`
         };
         kpi2 = {
-          label: "CDR ऑडिट स्थिति (Audit Status)",
-          val: `${audYes} / ${totDeaths} (${audPct}%)`,
-          sub: `Audit Pending: ${audNo} मामले`
+          label: "स्थान-वार मृत्यु (Place of Death)",
+          val: `Facility: ${facilityCnt} | Home: ${homeCnt}`,
+          sub: `Transit: ${transitCnt} (${totDeaths ? Math.round((facilityCnt / totDeaths) * 100) : 0}% Institutional)`
         };
 
         // 1. Age Group Breakdown Box (Click to filter)
@@ -1303,13 +1359,63 @@
         document.getElementById("cdrAgeBox").innerHTML = sortedAges.length ? sortedAges.map(([ag, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
           const isBlank = ag === "Not Specified";
-          const isSelected = selCause === ag;
+          const isSelected = selDate === ag;
           return `
-            <div onclick="filterByCause('${ag.replace(/'/g, "\\'")}')"
-              class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
+            <div onclick="filterByAgeGroup('${ag.replace(/'/g, "\\'")}')"
+              class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-indigo-100 border-indigo-400' : 'hover:bg-slate-50 border-slate-100'}">
               <div class="flex justify-between items-center mb-1">
                 <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'}">${ag}</span>
-                <span class="font-extrabold ${isBlank ? 'text-slate-500' : 'text-rose-700'}">${cnt} (${pct}%)</span>
+                <span class="font-extrabold ${isBlank ? 'text-slate-500' : 'text-indigo-700'}">${cnt} (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="${isBlank ? 'bg-slate-400' : 'bg-indigo-600'} h-full rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
+
+        // 2. Place of Death Breakdown Box (Click to filter)
+        const placeCounts = {};
+        enriched.forEach(r => {
+          placeCounts[r.place] = (placeCounts[r.place] || 0) + 1;
+        });
+        const sortedPlaces = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]);
+        document.getElementById("cdrPlaceBox").innerHTML = sortedPlaces.length ? sortedPlaces.map(([pl, cnt]) => {
+          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
+          const isSelected = selPlace === pl;
+          const icon = pl === "Health Facility" ? "🏥" : (pl === "Transit" ? "🚑" : (pl === "Home" ? "🏠" : "📍"));
+          const barCls = pl === "Health Facility" ? "bg-blue-600" : (pl === "Transit" ? "bg-purple-600" : "bg-slate-600");
+          const txtCls = pl === "Health Facility" ? "text-blue-700" : (pl === "Transit" ? "text-purple-700" : "text-slate-700");
+          return `
+            <div onclick="filterByPlace('${pl.replace(/'/g, "\\'")}')"
+              class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-100'}">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-slate-800">${icon} ${pl}</span>
+                <span class="font-extrabold ${txtCls}">${cnt} (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div class="${barCls} h-full rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
+
+        // 3. Reason / Cause of Death Breakdown Box (Click to filter)
+        const reasonCounts = {};
+        enriched.forEach(r => {
+          reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1;
+        });
+        const sortedReasons = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]);
+        document.getElementById("cdrReasonBox").innerHTML = sortedReasons.length ? sortedReasons.map(([rs, cnt]) => {
+          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
+          const isBlank = rs === "Not Specified";
+          const isSelected = selCause === rs;
+          return `
+            <div onclick="filterByCause('${rs.replace(/'/g, "\\'")}')"
+              class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
+              <div class="flex justify-between items-center mb-1 gap-2">
+                <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'} truncate" title="${rs}">${rs}</span>
+                <span class="font-extrabold whitespace-nowrap ${isBlank ? 'text-slate-500' : 'text-rose-700'}">${cnt} (${pct}%)</span>
               </div>
               <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                 <div class="${isBlank ? 'bg-slate-400' : 'bg-rose-600'} h-full rounded-full" style="width:${pct}%"></div>
@@ -1317,61 +1423,6 @@
             </div>
           `;
         }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
-
-        // 2. Place of Death Breakdown Box
-        const placeRows = [
-          { label: "🏥 Health Facility", cnt: facilityCnt, bar: "bg-blue-600", txt: "text-blue-700" },
-          { label: "🚑 Transit (रेफरल के दौरान)", cnt: transitCnt, bar: "bg-purple-600", txt: "text-purple-700" },
-          { label: "🏠 Home (घर पर)", cnt: homeCnt, bar: "bg-slate-600", txt: "text-slate-700" }
-        ];
-        document.getElementById("cdrPlaceBox").innerHTML = placeRows.map(p => {
-          const pct = totDeaths ? Math.round((p.cnt / totDeaths) * 100) : 0;
-          return `
-            <div class="p-2 rounded-xl bg-slate-50/70 border border-slate-100">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-slate-800">${p.label}</span>
-                <span class="font-extrabold ${p.txt}">${p.cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                <div class="${p.bar} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        // 3. Reporting & Audit Breakdown Box
-        const repCounts = {};
-        enriched.forEach(r => {
-          const keyRep = r.designation ? `${r.reportingPerson} (${r.designation})` : r.reportingPerson;
-          repCounts[keyRep] = (repCounts[keyRep] || 0) + 1;
-        });
-        const sortedReps = Object.entries(repCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        document.getElementById("cdrReportBox").innerHTML = `
-          <div class="grid grid-cols-2 gap-2 mb-2">
-            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-              <div class="text-[10px] font-bold text-emerald-700">✅ Audited</div>
-              <div class="text-sm font-extrabold text-emerald-900">${audYes}</div>
-            </div>
-            <div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-center">
-              <div class="text-[10px] font-bold text-rose-700">⚠️ Pending</div>
-              <div class="text-sm font-extrabold text-rose-900">${audNo}</div>
-            </div>
-          </div>
-          ${sortedReps.map(([rep, cnt]) => {
-            const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-            return `
-              <div class="p-2 rounded-xl bg-amber-50/40 border border-amber-100">
-                <div class="flex justify-between items-center mb-1 gap-2">
-                  <span class="font-bold text-slate-800 truncate" title="${rep}">${rep}</span>
-                  <span class="font-extrabold text-amber-800 whitespace-nowrap">${cnt} (${pct}%)</span>
-                </div>
-                <div class="w-full bg-amber-100 h-1.5 rounded-full overflow-hidden">
-                  <div class="bg-amber-600 h-full rounded-full" style="width:${pct}%"></div>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        `;
 
         tableHtml = `
           <table class="w-full text-xs text-left border-collapse">
@@ -1383,30 +1434,26 @@
                 <th class="p-3">Age Group</th>
                 <th class="p-3 text-center">Gender</th>
                 <th class="p-3">Death Date</th>
-                <th class="p-3">Place &amp; Facility</th>
-                <th class="p-3">Probable Cause</th>
+                <th class="p-3">Place of Death &amp; Facility</th>
+                <th class="p-3">Reason of Death</th>
                 <th class="p-3">Reporting Person</th>
-                <th class="p-3 text-center">Audit Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${enriched.map((r, i) => {
-                const badge = r.audit === "Yes"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-rose-100 text-rose-800";
                 const placeColor = r.place === "Transit"
                   ? "text-purple-700 font-bold"
                   : (r.place === "Home" ? "text-slate-700 font-bold" : "text-blue-700 font-bold");
                 return `<tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400 font-semibold">${r.sno || i + 1}</td>
-                  <td class="p-3 font-bold text-slate-900">${r.block}</td>
+                  <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
+                  <td class="p-3 font-extrabold text-slate-900">${r.block}</td>
                   <td class="p-3">
                     <div class="font-bold text-slate-900">${r.childName}</div>
                     <div class="text-[10px] text-slate-500">C/o ${r.parentName}</div>
                   </td>
                   <td class="p-3">
-                    <div class="font-bold text-rose-800">${r.ageGrp}</div>
-                    <div class="text-[10px] text-slate-500">${r.ageRaw !== r.ageGrp ? r.ageRaw : ''}</div>
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[10px]">${r.ageGrp}</span>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${r.ageRaw !== r.ageGrp ? r.ageRaw : ''}</div>
                   </td>
                   <td class="p-3 text-center font-semibold">${r.gender}</td>
                   <td class="p-3 whitespace-nowrap">${r.deathDate}</td>
@@ -1414,12 +1461,8 @@
                     <div class="${placeColor}">${r.place}</div>
                     <div class="text-[10px] text-slate-500">${r.facility}</div>
                   </td>
-                  <td class="p-3 font-semibold ${r.cause === 'Not Specified' ? 'text-slate-400 italic' : 'text-slate-800'}">${r.cause}</td>
-                  <td class="p-3">
-                    <div class="font-medium text-slate-800">${r.reportingPerson}</div>
-                    <div class="text-[10px] text-slate-400">${r.designation}</div>
-                  </td>
-                  <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${badge}">${r.audit}</span></td>
+                  <td class="p-3 font-bold ${r.reason === 'Not Specified' ? 'text-slate-400 italic font-normal' : 'text-rose-800'}">${r.reason}</td>
+                  <td class="p-3 text-slate-700">${r.reportingPerson}</td>
                 </tr>`;
               }).join("")}
             </tbody>
