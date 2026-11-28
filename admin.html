@@ -13,7 +13,7 @@
 <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
 <div>
 <h1 class="text-lg md:text-xl font-bold">NHM अयोध्या — Master Data Uploader &amp; Control</h1>
-<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA, Institutional Delivery, e-Kavach Delivery, ANC, MDSR, NCD, RBSK, QA, Tele Consultation</p>
+<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA, Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, RBSK, QA, Tele Consultation</p>
 </div>
 <div class="flex flex-wrap gap-2">
 <a href="officers-admin.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-xs font-bold rounded-lg">
@@ -105,11 +105,11 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <section class="bg-white p-6 rounded-xl shadow-sm border border-rose-200 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
 <div>
-<h2 class="text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (e-Kavach Delivery, ANC, Institutional Delivery, MDSR, NCD, QA, RBSK, Tele Consultation)</h2>
+<h2 class="text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (e-Kavach Delivery, ANC, Institutional Delivery, MDSR, CDR, NCD, QA, RBSK, Tele Consultation)</h2>
 <p class="text-[11px] text-slate-500 mt-0.5">Program Review Portal के सभी मॉड्यूल के लिए मासिक/साप्ताहिक Excel (.xlsx) अपलोड करें</p>
 </div>
 <span class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">
-8 Programs Active
+9 Programs Active
 </span>
 </div>
 
@@ -121,9 +121,10 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
 <option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
 <option value="mh_maternal_death">🩺 Maternal Death / MDSR (MDSR DD-MM-YYYY.xlsx)</option>
+<option value="mh_child_death">👶 Child Death / CDR (CDR DD-MM-YYYY.xlsx)</option>
 <option value="ncd_screening">❤️ NCD Screening (Composite Scoring &amp; ANM/CHO/MO Status)</option>
 <option value="quality_assurance">✅ Quality Assurance (NQAS / Kayakalp / LaQshya)</option>
-<option value="rbsk">👶 RBSK (Mobile Health Team &amp; Child Screening)</option>
+<option value="rbsk">🧒 RBSK (Mobile Health Team &amp; Child Screening)</option>
 <option value="tele_consultation">📞 Tele Consultation (eSanjeevani HWC / MO OPD)</option>
 </select>
 </div>
@@ -524,6 +525,11 @@ const mdsrTxt = mdsrRows.length
 ? `✅ <strong>Maternal Death (MDSR):</strong> ${mdsrRows.length} मामले (${d.mh_maternal_death.updatedAt || d.mh_maternal_death.fileName})`
 : "⚪ <strong>Maternal Death (MDSR):</strong> डेटा प्रतीक्षित";
 
+const cdrRows = d.mh_child_death?.rows || [];
+const cdrTxt = cdrRows.length
+? `✅ <strong>Child Death (CDR):</strong> ${cdrRows.length} मामले (${d.mh_child_death.updatedAt || d.mh_child_death.fileName})`
+: "⚪ <strong>Child Death (CDR):</strong> डेटा प्रतीक्षित";
+
 const ncdTxt = d.ncd_screening?.units
 ? `✅ <strong>NCD Screening:</strong> ${d.ncd_screening.units.length} इकाइयां (${d.ncd_screening.reportTitle || "Updated"})`
 : "⚪ <strong>NCD Screening:</strong> डिफ़ॉल्ट डेटा सक्रिय";
@@ -549,6 +555,7 @@ document.getElementById("newProgramStatus").innerHTML = `
 <div>${ancTxt}</div>
 <div>${instTxt}</div>
 <div>${mdsrTxt}</div>
+<div>${cdrTxt}</div>
 <div>${ncdTxt}</div>
 <div>${qaTxt}</div>
 <div>${rbskTxt}</div>
@@ -684,6 +691,7 @@ mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सी
 mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
 mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें। यह सीधे <b>Program Review Portal → 1. Maternal Health → Maternal Death</b> और <b>MDSR Dashboard</b> दोनों में लाइव हो जाएगी।",
+mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>CDR Excel फ़ाइल</b> चुनें। यह सीधे <b>Program Review Portal → 1. Maternal Health → Child Death (CDR)</b> में आयु वर्ग (0-28d / 29d-1Yr / 1-5Yr), मृत्यु स्थान, रिपोर्टिंग और ऑडिट विश्लेषण के साथ लाइव हो जाएगी।",
 ncd_screening: "💡 <strong>NCD Screening:</strong> सीधे <b>'Composite'</b> शीट वाली Excel फ़ाइल चुनें।",
 quality_assurance: "💡 <strong>Quality Assurance:</strong> NQAS Excel फ़ाइल चुनें।",
 rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।",
@@ -807,6 +815,82 @@ rows: mdsrRows
 
 refreshStatus();
 alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${mdsrRows.length}\nAudited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}\n\nअब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
+return;
+}
+
+if (prog === "mh_child_death") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", cellDates: true });
+const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+// हेडर पंक्ति स्वतः खोजें (ताकि ऊपर यदि शीर्षक पंक्तियां हों तो वे अपने आप हट जाएं)
+let headerIdx = rows.findIndex(r =>
+r.some(cell => /block|विकास|ब्लॉक/i.test(String(cell).trim())) &&
+r.some(cell => /child|baby|infant|deceased|name|age|place|death|शिशु|आयु/i.test(String(cell).trim()))
+);
+if (headerIdx === -1) headerIdx = 0;
+
+const headers = (rows[headerIdx] || []).map((h, idx) => {
+const clean = String(h || "").replace(/[.#$\[\]\/\\]/g, "_").replace(/\s+/g, " ").trim();
+return clean || `COL_${idx + 1}`;
+});
+
+const blockColIdx = headers.findIndex(h => /block|विकास|ब्लॉक/i.test(h));
+const cdrRows = [];
+
+for (let i = headerIdx + 1; i < rows.length; i++) {
+const r = rows[i] || [];
+if (!r.some(c => String(c ?? "").trim() !== "")) continue;
+
+const obj = {};
+let rowTextCombined = "";
+headers.forEach((h, cIdx) => {
+let val = r[cIdx];
+if (val instanceof Date && !isNaN(val)) {
+val = formatFullDateCell(val);
+} else if (typeof val === "number" && /date|dob|dod|तिथि/i.test(h) && val > 30000) {
+val = formatFullDateCell(val);
+} else if (val === undefined || val === null) {
+val = "";
+} else if (typeof val === "string") {
+val = val.trim();
+}
+obj[h] = val;
+rowTextCombined += " " + String(val);
+});
+
+if (/\btotal\b|grand total|योग/i.test(rowTextCombined)) continue;
+
+let blockRaw = blockColIdx !== -1 ? String(r[blockColIdx] || "").trim() : "";
+if (!blockRaw) continue;
+
+let blockClean = blockRaw;
+if (blockClean.toLowerCase() === "masodwal") blockClean = "Masodha";
+if (blockClean.toLowerCase() === "poorabazar") blockClean = "Pura Bazar";
+if (blockClean.toLowerCase() === "hariyangatanganj" || blockClean.toLowerCase() === "hairingtanganj") blockClean = "Haringtonganj";
+
+obj.sno = cdrRows.length + 1;
+obj.block = blockClean;
+cdrRows.push(obj);
+}
+
+if (!cdrRows.length) {
+throw new Error("फ़ाइल में वैध CDR रिकॉर्ड (Block कॉलम सहित) नहीं मिला।");
+}
+
+await set(child(rootRef, "mh_child_death"), {
+updatedAt: dateLabel,
+fileName: file.name,
+totalCases: cdrRows.length,
+rows: cdrRows
+});
+
+refreshStatus();
+alert(`✅ Child Death (CDR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${cdrRows.length}\n\nअब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
 return;
 }
 
