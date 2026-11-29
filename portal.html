@@ -736,7 +736,7 @@
       const key = s.toUpperCase().replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
       if (key.includes("AMANI")) return "Amaniganj";
       if (key.includes("BIKA")) return "Bikapur";
-      if (key.includes("HARING") || key.includes("HARIYANG") || key.includes("HAIRIN")) return "Haringtonganj";
+      if (key.includes("HARING") || key.includes("HARIY") || key.includes("HAIRIN")) return "Haringtonganj";
       if (key.includes("MASOD")) return "Masodha";
       if (key.includes("MAWA") || key.includes("MAVA")) return "Mawai";
       if (key.includes("MAYA")) return "Maya Bazar";
@@ -749,68 +749,32 @@
       return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     }
 
-    function pickField(obj, regexList, fallback = "") {
-      if (!obj || typeof obj !== "object") return fallback;
-      for (const rx of regexList) {
-        for (const [k, v] of Object.entries(obj)) {
-          if (rx.test(k) && v !== undefined && v !== null && String(v).trim() !== "") {
-            return String(v).trim();
-          }
-        }
-      }
-      return fallback;
-    }
-
     function normalizeCdrAgeGroup(r) {
-      const raw = pickField(r, [/age.?group/i, /age.?cat/i, /category/i, /age.?at.?death/i, /age/i, /आयु/i], "");
-      if (!raw) return "Not Specified";
-      const low = raw.toLowerCase().trim();
-      if (/0.?28|neonat|newborn|early.?neo|late.?neo|नवजात/.test(low)) return "0–28 Days (Neonatal)";
-      if (/29.?1|post.?neo|infant|29\s*days|शिशु/.test(low)) return "29 Days–1 Yr (Infant)";
-      if (/1.?5|under.?5|1\s*to\s*5|child|बाल/.test(low)) return "1–5 Years (Child)";
-
-      const numMatch = low.match(/^(\d+(\.\d+)?)\s*(d|day|days|दिन)?$/);
-      if (numMatch) {
-        const d = parseFloat(numMatch[1]);
+      if (r.ageGroup && r.ageGroup !== "Not Specified") return r.ageGroup;
+      const d = Number(r.ageDays);
+      if (Number.isFinite(d) && d >= 0) {
         if (d <= 28) return "0–28 Days (Neonatal)";
         if (d <= 365) return "29 Days–1 Yr (Infant)";
         return "1–5 Years (Child)";
       }
-      const monMatch = low.match(/^(\d+(\.\d+)?)\s*(m|mon|month|months|माह)/);
-      if (monMatch) {
-        const m = parseFloat(monMatch[1]);
-        return m < 12 ? "29 Days–1 Yr (Infant)" : "1–5 Years (Child)";
-      }
-      const yrMatch = low.match(/^(\d+(\.\d+)?)\s*(y|yr|yrs|year|years|वर्ष)/);
-      if (yrMatch) {
-        const y = parseFloat(yrMatch[1]);
-        return y < 1 ? "29 Days–1 Yr (Infant)" : "1–5 Years (Child)";
-      }
-      return raw;
+      return "Not Specified";
     }
 
     function normalizeCdrPlace(r) {
-      const raw = pickField(r, [/place.?of.?death/i, /death.?place/i, /place/i, /location/i, /स्थान/i], "");
-      const low = raw.toLowerCase().trim();
-      if (!low) return "Not Specified";
-      if (/transit|way|refer|ambu|108|102|रास्ते/.test(low)) return "Transit";
-      if (/home|house|घर|निवास/.test(low)) return "Home";
-      if (/hosp|facil|chc|phc|dh|mc|medical|sc|hwc|priv|sncu|nbsu|अस्पताल|चिकित्सालय/.test(low)) return "Health Facility";
-      return raw;
+      const s = String(r.place || "").trim();
+      if (!s) return "Not Specified";
+      const low = s.toLowerCase();
+      if (low.includes("transit")) return "Transit";
+      if (low.includes("home")) return "Home";
+      if (low.includes("private") || low.includes("other")) return "Private / Other Facility";
+      if (low.includes("health facility") || low.includes("facility")) return "Health Facility";
+      return s;
     }
 
     function normalizeCdrReason(r) {
-      const raw = pickField(r, [/cause/i, /reason/i, /diagnosis/i, /disease/i, /symptom/i, /कारण/i], "");
-      if (!raw) return "Not Specified";
-      const low = raw.toLowerCase().trim();
-      if (/sepsis|septic/i.test(low)) return "Sepsis / Infection";
-      if (/pneumo|ari|resp/i.test(low)) return "Pneumonia / ARI";
-      if (/asphyxia|birth.?asph/i.test(low)) return "Birth Asphyxia";
-      if (/prematur|preterm|lbw|low.?birth/i.test(low)) return "Prematurity / LBW";
-      if (/diarrh|dehydr/i.test(low)) return "Diarrhoea";
-      if (/congenital|anomal|malform/i.test(low)) return "Congenital Anomaly";
-      if (/fever|pyrexia|malaria|dengue/i.test(low)) return "High Fever / Infection";
-      return raw;
+      const s = String(r.reason || r.cause || "").replace(/\s+/g, " ").trim();
+      if (!s || /^(na|n\/a|no|nil|none|mna|not specified|-|\.+)$/i.test(s)) return "Not Specified";
+      return s;
     }
 
     function getRecordsForProgram(key) {
@@ -1283,34 +1247,23 @@
         kpi3LabelText = "सर्वाधिक शिशु मृत्यु (Highest)";
         kpi4LabelText = "न्यूनतम शिशु मृत्यु (Lowest)";
 
-        const enriched = filtered.map((r, i) => {
-          const rawBlk = pickField(r, [/block/i, /विकास.?खण्ड/i, /ब्लॉक/i], "Other");
-          const blk = normalizeAyodhyaBlock(rawBlk) || "Other";
-          const ageGrp = normalizeCdrAgeGroup(r);
-          const place = normalizeCdrPlace(r);
-          const reason = normalizeCdrReason(r);
-          const childName = pickField(r, [/child/i, /baby/i, /infant/i, /deceased/i, /name/i, /शिशु/i, /नाम/i], "Child / Baby");
-          const parentName = pickField(r, [/mother/i, /father/i, /parent/i, /husband/i, /माता/i, /पिता/i], "-");
-          const ageRaw = pickField(r, [/age.?at.?death/i, /age/i, /आयु/i], ageGrp);
-          const gender = pickField(r, [/sex/i, /gender/i, /लिंग/i], "-");
-          const deathDate = pickField(r, [/death.?date/i, /dod/i, /date/i, /तिथि/i], "-");
-          const facility = pickField(r, [/facility/i, /hospital/i, /chc/i, /phc/i, /sc/i, /village/i, /इकाई/i], "-");
-          const reportingPerson = pickField(r, [/report/i, /informant/i, /asha/i, /anm/i, /cho/i, /सूचक/i], "-");
-          return {
-            sno: i + 1,
-            block: blk,
-            ageGrp,
-            place,
-            reason,
-            childName,
-            parentName,
-            ageRaw,
-            gender,
-            deathDate,
-            facility,
-            reportingPerson
-          };
-        });
+        const enriched = filtered.map((r, i) => ({
+          sno: i + 1,
+          block: normalizeAyodhyaBlock(r.block) || "Other",
+          village: r.village || "-",
+          childName: r.childName || "Baby",
+          gender: r.gender || "-",
+          motherName: r.motherName || "-",
+          fatherName: r.fatherName || "-",
+          dob: r.dob || "-",
+          deathDate: r.deathDate || "-",
+          ageDisplay: r.ageDisplay || "-",
+          ageGrp: normalizeCdrAgeGroup(r),
+          place: normalizeCdrPlace(r),
+          facility: r.facility || "-",
+          reason: normalizeCdrReason(r),
+          submittedBy: r.submittedBy || "-"
+        }));
 
         const grp = new Map();
         enriched.forEach(r => {
@@ -1321,7 +1274,7 @@
           if (r.ageGrp.startsWith("0–28")) g.neo += 1;
           else if (r.ageGrp.startsWith("29 Days")) g.inf += 1;
           else if (r.ageGrp.startsWith("1–5")) g.child += 1;
-          if (r.place === "Health Facility") g.fac += 1;
+          if (r.place === "Health Facility" || r.place === "Private / Other Facility") g.fac += 1;
           else if (r.place === "Home") g.home += 1;
         });
 
@@ -1335,7 +1288,8 @@
         const neoCnt = enriched.filter(r => r.ageGrp.startsWith("0–28")).length;
         const infCnt = enriched.filter(r => r.ageGrp.startsWith("29 Days")).length;
         const childCnt = enriched.filter(r => r.ageGrp.startsWith("1–5")).length;
-        const facilityCnt = enriched.filter(r => r.place === "Health Facility").length;
+        const govtFacCnt = enriched.filter(r => r.place === "Health Facility").length;
+        const pvtFacCnt = enriched.filter(r => r.place === "Private / Other Facility").length;
         const transitCnt = enriched.filter(r => r.place === "Transit").length;
         const homeCnt = enriched.filter(r => r.place === "Home").length;
 
@@ -1346,8 +1300,8 @@
         };
         kpi2 = {
           label: "स्थान-वार मृत्यु (Place of Death)",
-          val: `Facility: ${facilityCnt} | Home: ${homeCnt}`,
-          sub: `Transit: ${transitCnt} (${totDeaths ? Math.round((facilityCnt / totDeaths) * 100) : 0}% Institutional)`
+          val: `Facility: ${govtFacCnt + pvtFacCnt} | Home: ${homeCnt}`,
+          sub: `Govt: ${govtFacCnt} | Pvt: ${pvtFacCnt} | Transit: ${transitCnt}`
         };
 
         // 1. Age Group Breakdown Box (Click to filter)
@@ -1383,9 +1337,9 @@
         document.getElementById("cdrPlaceBox").innerHTML = sortedPlaces.length ? sortedPlaces.map(([pl, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
           const isSelected = selPlace === pl;
-          const icon = pl === "Health Facility" ? "🏥" : (pl === "Transit" ? "🚑" : (pl === "Home" ? "🏠" : "📍"));
-          const barCls = pl === "Health Facility" ? "bg-blue-600" : (pl === "Transit" ? "bg-purple-600" : "bg-slate-600");
-          const txtCls = pl === "Health Facility" ? "text-blue-700" : (pl === "Transit" ? "text-purple-700" : "text-slate-700");
+          const icon = pl === "Health Facility" ? "🏥" : (pl === "Private / Other Facility" ? "🏨" : (pl === "Transit" ? "🚑" : (pl === "Home" ? "🏠" : "📍")));
+          const barCls = pl === "Health Facility" ? "bg-blue-600" : (pl === "Private / Other Facility" ? "bg-teal-600" : (pl === "Transit" ? "bg-purple-600" : "bg-slate-600"));
+          const txtCls = pl === "Health Facility" ? "text-blue-700" : (pl === "Private / Other Facility" ? "text-teal-700" : (pl === "Transit" ? "text-purple-700" : "text-slate-700"));
           return `
             <div onclick="filterByPlace('${pl.replace(/'/g, "\\'")}')"
               class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-100'}">
@@ -1429,40 +1383,46 @@
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">S.No</th>
-                <th class="p-3">Block</th>
-                <th class="p-3">Child &amp; Mother/Father</th>
-                <th class="p-3">Age Group</th>
+                <th class="p-3">Block &amp; Village</th>
+                <th class="p-3">Child &amp; Parents</th>
+                <th class="p-3">Age Group &amp; Age</th>
                 <th class="p-3 text-center">Gender</th>
-                <th class="p-3">Death Date</th>
+                <th class="p-3">DOB → Death Date</th>
                 <th class="p-3">Place of Death &amp; Facility</th>
                 <th class="p-3">Reason of Death</th>
-                <th class="p-3">Reporting Person</th>
+                <th class="p-3">Submitted By</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${enriched.map((r, i) => {
                 const placeColor = r.place === "Transit"
                   ? "text-purple-700 font-bold"
-                  : (r.place === "Home" ? "text-slate-700 font-bold" : "text-blue-700 font-bold");
+                  : (r.place === "Home" ? "text-slate-700 font-bold" : (r.place.startsWith("Private") ? "text-teal-700 font-bold" : "text-blue-700 font-bold"));
                 return `<tr class="hover:bg-slate-50">
                   <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
-                  <td class="p-3 font-extrabold text-slate-900">${r.block}</td>
+                  <td class="p-3">
+                    <div class="font-extrabold text-slate-900">${r.block}</div>
+                    <div class="text-[10px] text-slate-500">${r.village}</div>
+                  </td>
                   <td class="p-3">
                     <div class="font-bold text-slate-900">${r.childName}</div>
-                    <div class="text-[10px] text-slate-500">C/o ${r.parentName}</div>
+                    <div class="text-[10px] text-slate-500">M: ${r.motherName} | F: ${r.fatherName}</div>
                   </td>
                   <td class="p-3">
                     <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[10px]">${r.ageGrp}</span>
-                    <div class="text-[10px] text-slate-500 mt-0.5">${r.ageRaw !== r.ageGrp ? r.ageRaw : ''}</div>
+                    <div class="text-[10px] text-slate-600 font-semibold mt-0.5">${r.ageDisplay}</div>
                   </td>
                   <td class="p-3 text-center font-semibold">${r.gender}</td>
-                  <td class="p-3 whitespace-nowrap">${r.deathDate}</td>
+                  <td class="p-3 whitespace-nowrap">
+                    <div class="text-[10px] text-slate-500">DOB: ${r.dob}</div>
+                    <div class="font-bold text-slate-800">DOD: ${r.deathDate}</div>
+                  </td>
                   <td class="p-3">
                     <div class="${placeColor}">${r.place}</div>
                     <div class="text-[10px] text-slate-500">${r.facility}</div>
                   </td>
                   <td class="p-3 font-bold ${r.reason === 'Not Specified' ? 'text-slate-400 italic font-normal' : 'text-rose-800'}">${r.reason}</td>
-                  <td class="p-3 text-slate-700">${r.reportingPerson}</td>
+                  <td class="p-3 text-[11px] text-slate-600">${r.submittedBy}</td>
                 </tr>`;
               }).join("")}
             </tbody>
