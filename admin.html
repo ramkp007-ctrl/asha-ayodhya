@@ -215,6 +215,7 @@ const abhaRef = ref(db, "asha_portal_v2/abha_portal");
 
 const teleDateInput = document.getElementById("teleReportDate");
 
+// Ayodhya 11 Blocks + Urban Proper Name Standardization (Mawaiwal, Tarunwal, Bikapwal, Maya Wal, Rudauwal, Hariywal, Milkiwal, Amaniwal, Masodwal, Ayodhya, Pura Wal, Sohawwal)
 function normalizeAyodhyaBlock(raw) {
 const s = String(raw || "").trim();
 if (!s) return "";
@@ -234,21 +235,62 @@ if (key.includes("URBAN") || key === "AYODHYA" || key === "FAIZABAD" || key === 
 return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function parseDayMonthYearCell(val) {
+function parseDmyDateObj(val) {
 if (val instanceof Date && !isNaN(val)) {
-return new Date(val.getFullYear(), val.getMonth(), val.getDate());
+return new Date(Date.UTC(val.getFullYear(), val.getMonth(), val.getDate()));
 }
 if (typeof val === "number" && val > 20000) {
 const d = new Date((val - 25569) * 86400 * 1000);
-return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 }
 const str = String(val || "").trim().split(" ")[0];
-if (!str) return null;
-let m = str.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-m = str.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/);
-if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+let m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+if (m) return new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])));
+m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+if (m) return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 return null;
+}
+
+function computeCdrAgeDetails(dobVal, dodVal) {
+const d1 = parseDmyDateObj(dobVal);
+const d2 = parseDmyDateObj(dodVal);
+if (!d1 || !d2 || d2 < d1) {
+return { ageDays: -1, ageDisplay: "-", ageGroup: "Not Specified" };
+}
+const diffDays = Math.round((d2 - d1) / 86400000);
+let ageGroup = "1–5 Years (Child)";
+if (diffDays <= 28) ageGroup = "0–28 Days (Neonatal)";
+else if (diffDays <= 365) ageGroup = "29 Days–1 Yr (Infant)";
+
+let ageDisplay = "";
+if (diffDays <= 28) ageDisplay = `${diffDays} Days`;
+else if (diffDays < 365) ageDisplay = `${Math.floor(diffDays / 30)} Mon (${diffDays}d)`;
+else ageDisplay = `${(diffDays / 365.25).toFixed(1)} Yrs`;
+
+return { ageDays: diffDays, ageDisplay, ageGroup };
+}
+
+function cleanCdrPlaceDetails(rawPlace) {
+const s = String(rawPlace || "").trim();
+if (!s) return { placeCategory: "Not Specified", facilityDetail: "-" };
+const insideMatch = s.match(/\(([^)]*)\)/);
+const inside = insideMatch ? insideMatch[1].trim() : "";
+const low = s.toLowerCase();
+
+let placeCategory = "Health Facility";
+if (low.startsWith("in transit") || low.includes("transit")) placeCategory = "Transit";
+else if (low.startsWith("home")) placeCategory = "Home";
+else if (low.includes("private") || low.startsWith("others")) placeCategory = "Private / Other Facility";
+else if (low.includes("health facility")) placeCategory = "Health Facility";
+
+const cleanInside = (!inside || /^(na|no mention|-)$/i.test(inside)) ? "-" : inside;
+return { placeCategory, facilityDetail: cleanInside };
+}
+
+function cleanCdrReasonValue(raw) {
+const s = String(raw || "").replace(/\s+/g, " ").trim();
+if (!s || /^(na|n\/a|no|nil|none|mna|not mentioned|-|\.+)$/i.test(s)) return "";
+return s;
 }
 
 function parseFlexibleDate(rawStr) {
@@ -347,7 +389,7 @@ function formatFullDateCell(val) {
 if (val instanceof Date && !isNaN(val)) {
 return `${String(val.getDate()).padStart(2, "0")}-${String(val.getMonth() + 1).padStart(2, "0")}-${val.getFullYear()}`;
 }
-if (typeof val === "number" && val > 30000) {
+if (typeof val === "number" && val > 20000) {
 const d = new Date((val - 25569) * 86400 * 1000);
 return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
 }
@@ -357,7 +399,7 @@ const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
 if (isoMatch) {
 return `${isoMatch[3].padStart(2, "0")}-${isoMatch[2].padStart(2, "0")}-${isoMatch[1]}`;
 }
-return str;
+return str.replace(/\//g, "-");
 }
 
 function parseAmount(raw) {
@@ -724,7 +766,7 @@ mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सी
 mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
 mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें। यह सीधे <b>Program Review Portal → 1. Maternal Health → Maternal Death</b> और <b>MDSR Dashboard</b> दोनों में लाइव हो जाएगी।",
-mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें। यह DOB और DOD से स्वतः <b>Age Group (0-28d / 29d-1Yr / 1-5Yr)</b>, <b>Place of Death</b>, <b>Reason of Death</b> और <b>11 Blocks + Urban</b> के सही नाम निकालकर लाइव कर देगी।",
+mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>DOB व DOD से Age Group</b>, <b>Place of Death</b>, <b>Form 4A/2A Cause of Death</b> और <b>सभी 11 Blocks + Urban</b> को मैप करके सेव कर देगी।",
 ncd_screening: "💡 <strong>NCD Screening:</strong> सीधे <b>'Composite'</b> शीट वाली Excel फ़ाइल चुनें।",
 quality_assurance: "💡 <strong>Quality Assurance:</strong> NQAS Excel फ़ाइल चुनें।",
 rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।",
@@ -858,151 +900,86 @@ const wb = XLSX.read(buf, { type: "array", cellDates: true });
 const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
 const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
 
-// CDR Detailed Report के 2-पंक्ति हेडर की पहचान करें
+// CDR Detailed Report के 2-स्तरीय हेडर (Row 1: Main Header, Row 2: Sub-header) की पहचान
 let headerIdx = rows.findIndex(r =>
 r.some(cell => /^block$/i.test(String(cell).trim())) &&
 r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim()))
 );
 if (headerIdx === -1) headerIdx = 1;
 
-const topHeader = rows[headerIdx] || [];
-const subHeader = rows[headerIdx + 1] || [];
-const hasSubHeader = subHeader.some(cell => /cause\s*of\s*death|final\s*diagnosis|direct\s*cod|form\s*1/i.test(String(cell).trim()));
+const topHdr = rows[headerIdx] || [];
+const subHdr = rows[headerIdx + 1] || [];
+const hasSubHeader = subHdr.some(c => /cause\s*of\s*death|direct\s*cod|final\s*diagnosis|form\s*1/i.test(String(c).trim()));
 const dataStartIdx = hasSubHeader ? headerIdx + 2 : headerIdx + 1;
 
-const findCol = (rxTop, rxSub = null) => {
-for (let c = 0; c < Math.max(topHeader.length, subHeader.length); c++) {
-const t = String(topHeader[c] || "").trim();
-const s = String(subHeader[c] || "").trim();
-if (rxTop && rxTop.test(t)) return c;
-if (rxSub && rxSub.test(s)) return c;
+const findCol = (rxTop, rxSub = null, fallbackIdx = -1) => {
+for (let c = 0; c < Math.max(topHdr.length, subHdr.length); c++) {
+const t = String(topHdr[c] || "").trim();
+const s = String(subHdr[c] || "").trim();
+if (rxSub) {
+if (rxSub.test(s) && (!rxTop || rxTop.test(t) || t === "")) return c;
+} else if (rxTop && rxTop.test(t)) {
+return c;
 }
-return -1;
+}
+return fallbackIdx;
 };
 
-const idxBlock = findCol(/^block$/i);
-const idxVillage = findCol(/^village$/i);
-const idxColony = findCol(/^colony$/i);
-const idxChild = findCol(/child\s*name/i);
-const idxGender = findCol(/^gender$|^sex$/i);
-const idxMother = findCol(/mother\s*name/i);
-const idxFather = findCol(/father\s*name/i);
-const idxDob = findCol(/date.*birth|^dob$/i);
-const idxDod = findCol(/date\s*of\s*death|^dod$/i);
-const idxPlace = findCol(/place\s*of\s*death/i);
-const idxSubBy = findCol(/submitted\s*by/i);
-const idxRepDate = findCol(/reporting\s*date/i);
+const idxBlock = findCol(/^block$/i, null, 3);
+const idxVillage = findCol(/^village$/i, null, 4);
+const idxChild = findCol(/child\s*name/i, null, 9);
+const idxGender = findCol(/^gender$/i, null, 10);
+const idxMother = findCol(/mother\s*name/i, null, 11);
+const idxFather = findCol(/father\s*name/i, null, 12);
+const idxDob = findCol(/date.*birth/i, null, 13);
+const idxDod = findCol(/date.*death/i, null, 14);
+const idxPlace = findCol(/place\s*of\s*death/i, null, 16);
+const idxSubBy = findCol(/submitted\s*by/i, null, 17);
 
-// Cause of Death के सभी संभावित कॉलम (Form 4A/4B Final Diagnosis > Direct COD > Provisional Death > Form 2A/3A/3B)
-const causeColsPriority = [];
-const addCauseCol = (colIdx) => { if (colIdx !== -1 && !causeColsPriority.includes(colIdx)) causeColsPriority.push(colIdx); };
-for (let c = subHeader.length - 1; c >= 0; c--) {
-if (/final\s*diagnosis/i.test(String(subHeader[c] || ""))) addCauseCol(c);
-}
-for (let c = subHeader.length - 1; c >= 0; c--) {
-if (/direct\s*cod/i.test(String(subHeader[c] || ""))) addCauseCol(c);
-}
-for (let c = subHeader.length - 1; c >= 0; c--) {
-if (/provisional\s*diagnosis\s*\(death\)/i.test(String(subHeader[c] || ""))) addCauseCol(c);
-}
-for (let c = 0; c < subHeader.length; c++) {
-if (/cause\s*of\s*death/i.test(String(subHeader[c] || ""))) addCauseCol(c);
-}
-for (let c = subHeader.length - 1; c >= 0; c--) {
-if (/provisional\s*diagnosis\s*\(admission\)|indirect\s*cod/i.test(String(subHeader[c] || ""))) addCauseCol(c);
-}
-
-const invalidCauseSet = new Set(["", "-", "na", "n/a", "no", "nil", "none", "null", "unknown"]);
+// Cause of Death के सभी कॉलम (Form 4A Final/Direct/Prov Death/Indirect & Form 2A)
+const idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26);
+const idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
+const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25);
+const idx4aIndirect = findCol(null, /^indirect\s*cod$/i, 22);
+const idx2aCause = findCol(/form\s*2a/i, /cause\s*of\s*death/i, 19);
 
 const cdrRows = [];
 for (let i = dataStartIdx; i < rows.length; i++) {
 const r = rows[i] || [];
-if (!r.some(c => String(c ?? "").trim() !== "")) continue;
+const rawBlock = String(r[idxBlock] || "").trim();
+if (!rawBlock || /^total$/i.test(rawBlock)) continue;
 
-const blockRaw = idxBlock !== -1 ? String(r[idxBlock] || "").trim() : "";
-if (!blockRaw || /\btotal\b/i.test(blockRaw)) continue;
+const blockClean = normalizeAyodhyaBlock(rawBlock);
+const dobFmt = formatFullDateCell(r[idxDob]);
+const dodFmt = formatFullDateCell(r[idxDod]);
+const { ageDays, ageDisplay, ageGroup } = computeCdrAgeDetails(r[idxDob], r[idxDod]);
+const { placeCategory, facilityDetail } = cleanCdrPlaceDetails(r[idxPlace]);
 
-const blockClean = normalizeAyodhyaBlock(blockRaw);
-
-// DOB और DOD से सटीक आयु (दिनों में) और Age Group निकालें
-const dobObj = idxDob !== -1 ? parseDayMonthYearCell(r[idxDob]) : null;
-const dodObj = idxDod !== -1 ? parseDayMonthYearCell(r[idxDod]) : null;
-let ageDays = null;
-let ageText = "-";
-let ageGroup = "Not Specified";
-
-if (dobObj && dodObj) {
-const diffMs = dodObj.getTime() - dobObj.getTime();
-ageDays = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
-if (ageDays <= 28) {
-ageGroup = "0–28 Days (Neonatal)";
-ageText = `${ageDays} ${ageDays === 1 ? "Day" : "Days"}`;
-} else if (ageDays <= 365) {
-ageGroup = "29 Days–1 Yr (Infant)";
-const months = Math.max(1, Math.floor(ageDays / 30.4375));
-ageText = `${months} ${months === 1 ? "Month" : "Months"} (${ageDays}d)`;
-} else {
-ageGroup = "1–5 Years (Child)";
-const years = (ageDays / 365.25).toFixed(1).replace(/\.0$/, "");
-ageText = `${years} ${years === "1" ? "Year" : "Years"}`;
-}
-}
-
-// Place of Death को साफ करें (जैसे "Others/Private ( Vimal Hospital )" -> Place: "Private / Other", Facility: "Vimal Hospital")
-const rawPlace = idxPlace !== -1 ? String(r[idxPlace] || "").trim() : "";
-let placeCategory = "Not Specified";
-let facilityDetail = "-";
-const parenMatch = rawPlace.match(/^([^(]+)\(([^)]*)\)/);
-const basePlace = (parenMatch ? parenMatch[1] : rawPlace).trim().toLowerCase();
-const insideParen = parenMatch ? parenMatch[2].replace(/\s+/g, " ").trim() : "";
-if (insideParen && insideParen.toUpperCase() !== "NA") facilityDetail = insideParen;
-
-if (basePlace.includes("transit")) {
-placeCategory = "Transit";
-} else if (basePlace.includes("home")) {
-placeCategory = "Home";
-} else if (basePlace.includes("private") || basePlace.includes("other")) {
-placeCategory = "Private / Other Hospital";
-} else if (basePlace.includes("health facility") || basePlace.includes("govt") || basePlace.includes("hospital")) {
-placeCategory = "Govt Health Facility";
-} else if (rawPlace) {
-placeCategory = rawPlace;
-}
-
-// सभी फॉर्म कॉलम में से सबसे सटीक Reason / Cause of Death निकालें
-let reasonClean = "Not Specified";
-for (const cIdx of causeColsPriority) {
-const val = String(r[cIdx] || "").replace(/\s+/g, " ").trim();
-if (val && !invalidCauseSet.has(val.toLowerCase())) {
-reasonClean = val;
-if (/birth\s*axphyxia/i.test(reasonClean)) reasonClean = "Birth Asphyxia";
-break;
-}
-}
-
-const village = idxVillage !== -1 ? String(r[idxVillage] || "").trim() : "";
-const colony = idxColony !== -1 ? String(r[idxColony] || "").trim() : "";
-const address = village || colony || "-";
+const reason =
+cleanCdrReasonValue(r[idx4aFinal]) ||
+cleanCdrReasonValue(r[idx4aDirect]) ||
+cleanCdrReasonValue(r[idx4aProvDeath]) ||
+cleanCdrReasonValue(r[idx4aIndirect]) ||
+cleanCdrReasonValue(r[idx2aCause]) ||
+"Not Specified";
 
 cdrRows.push({
 sno: cdrRows.length + 1,
 block: blockClean,
-address,
-childName: (idxChild !== -1 ? String(r[idxChild] || "").trim() : "") || "Baby",
-gender: (idxGender !== -1 ? String(r[idxGender] || "").trim() : "") || "-",
-motherName: (idxMother !== -1 ? String(r[idxMother] || "").trim() : "") || "-",
-fatherName: (idxFather !== -1 ? String(r[idxFather] || "").trim() : "") || "-",
-dob: idxDob !== -1 ? formatFullDateCell(r[idxDob]) : "-",
-deathDate: idxDod !== -1 ? formatFullDateCell(r[idxDod]) : "-",
+village: String(r[idxVillage] || "-").trim() || "-",
+childName: String(r[idxChild] || "Baby").trim() || "Baby",
+gender: String(r[idxGender] || "-").trim() || "-",
+motherName: String(r[idxMother] || "-").trim() || "-",
+fatherName: String(r[idxFather] || "-").trim() || "-",
+dob: dobFmt,
+deathDate: dodFmt,
 ageDays,
-ageText,
+ageDisplay,
 ageGroup,
 place: placeCategory,
 facility: facilityDetail,
-rawPlace,
-reason: reasonClean,
-submittedBy: (idxSubBy !== -1 ? String(r[idxSubBy] || "").trim() : "") || "-",
-reportDate: idxRepDate !== -1 ? formatFullDateCell(r[idxRepDate]) : "-"
+reason,
+submittedBy: String(r[idxSubBy] || "-").trim() || "-"
 });
 }
 
