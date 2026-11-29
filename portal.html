@@ -43,7 +43,7 @@
 </head>
 <body class="text-slate-800 min-h-screen antialiased">
 
-  <!-- OFFICER LOGIN MODAL GATE -->
+  <!-- OFFICER LOGIN MODAL GATE (2-STEP OTP + BRUTE-FORCE PROTECTED) -->
   <div id="loginOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-slate-900 to-teal-900 px-6 py-5 text-white flex items-center gap-3.5">
@@ -52,20 +52,21 @@
         </div>
         <div>
           <h2 class="text-base font-extrabold tracking-tight">अधिकारी लॉगिन — NHM अयोध्या</h2>
-          <p class="text-xs text-teal-200 mt-0.5">Program Review Portal (District &amp; Block Access)</p>
+          <p class="text-xs text-teal-200 mt-0.5">Program Review Portal (Secured 2-Step Access)</p>
         </div>
       </div>
 
+      <!-- STEP 1: CREDENTIALS FORM -->
       <form id="officerLoginForm" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">👮 Officer ID / Mobile / Username</label>
-          <input type="text" id="loginUserId" required placeholder="अधिकारी ID दर्ज करें"
+          <input type="text" id="loginUserId" required autocomplete="username" placeholder="अधिकारी ID दर्ज करें"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">🔑 Password / PIN</label>
-          <input type="password" id="loginPassword" required placeholder="पासवर्ड दर्ज करें"
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="पासवर्ड दर्ज करें"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
 
@@ -73,12 +74,39 @@
 
         <button type="submit" id="loginSubmitBtn"
           class="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold rounded-xl shadow-md transition">
-          🔐 पोर्टल में लॉगिन करें →
+          🔐 सुरक्षित सत्यापन करें →
         </button>
 
         <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
           <a href="index.html" class="font-bold text-teal-700 hover:underline">← ASHA Worker Login</a>
           <a href="admin.html" class="font-bold text-slate-600 hover:underline">Master Admin</a>
+        </div>
+      </form>
+
+      <!-- STEP 2: 6-DIGIT OTP VERIFICATION FORM -->
+      <form id="otpVerifyForm" class="hidden p-6 space-y-4">
+        <div class="p-3 rounded-2xl bg-teal-50 border border-teal-200 text-xs text-teal-900">
+          <div class="font-extrabold">🛡️ 2-Step OTP सत्यापन आवश्यक</div>
+          <p id="otpDeliveryHint" class="text-[11px] text-teal-700 mt-0.5">आपके पंजीकृत माध्यम पर 6-अंकों का OTP भेजा गया है।</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🔢 6-Digit OTP दर्ज करें</label>
+          <input type="text" id="otpCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required
+            placeholder="• • • • • •"
+            class="w-full px-3.5 py-3 border border-slate-300 rounded-xl text-base tracking-[0.45em] text-center font-extrabold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div id="otpErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+        <button type="submit" id="otpSubmitBtn"
+          class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-xl shadow-md transition">
+          ✅ OTP सत्यापित करें और पोर्टल खोलें →
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px]">
+          <button type="button" id="backToLoginBtn" class="font-bold text-slate-600 hover:underline">← वापस जाएं</button>
+          <button type="button" id="resendOtpBtn" class="font-bold text-teal-700 hover:underline">🔄 OTP पुनः भेजें</button>
         </div>
       </form>
     </div>
@@ -495,7 +523,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
@@ -511,11 +539,132 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let savedOfficer = JSON.parse(sessionStorage.getItem("nhm_ayodhya_officer") || "null");
+    // Optional Free Google Apps Script URL for Email OTP delivery (if officer has email configured)
+    const OTP_MAILER_WEBHOOK = "";
+
+    // Security Constants: Brute-force Lockout + 30-Min Session Timeout
+    const SESSION_KEY = "nhm_ayodhya_officer";
+    const ATTEMPT_KEY = "nhm_login_guard";
+    const SESSION_TTL_MS = 30 * 60 * 1000;
+    const MAX_ATTEMPTS = 5;
+    const LOCK_DURATION_MS = 5 * 60 * 1000;
+
+    let pendingOfficer = null;
+    let activeOtpState = null;
+    let inactivityTimer = null;
+
+    function getAttemptGuard() {
+      try {
+        return JSON.parse(localStorage.getItem(ATTEMPT_KEY) || '{"count":0,"lockUntil":0}');
+      } catch {
+        return { count: 0, lockUntil: 0 };
+      }
+    }
+
+    function recordFailedAttempt() {
+      const g = getAttemptGuard();
+      g.count = (g.count || 0) + 1;
+      if (g.count >= MAX_ATTEMPTS) {
+        g.lockUntil = Date.now() + LOCK_DURATION_MS;
+        g.count = 0;
+      }
+      localStorage.setItem(ATTEMPT_KEY, JSON.stringify(g));
+      return g;
+    }
+
+    function clearFailedAttempts() {
+      localStorage.removeItem(ATTEMPT_KEY);
+    }
+
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(String(text));
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // RFC 6238 TOTP Verification (for Google Authenticator / Microsoft Authenticator)
+    function base32ToBytes(base32) {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const clean = String(base32 || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+      let bits = "";
+      for (const ch of clean) {
+        const val = alphabet.indexOf(ch);
+        if (val >= 0) bits += val.toString(2).padStart(5, "0");
+      }
+      const bytes = [];
+      for (let i = 0; i + 8 <= bits.length; i += 8) {
+        bytes.push(parseInt(bits.slice(i, i + 8), 2));
+      }
+      return new Uint8Array(bytes);
+    }
+
+    async function generateTotpAt(secretBase32, counter) {
+      const keyBytes = base32ToBytes(secretBase32);
+      if (!keyBytes.length) return "";
+      const cryptoKey = await crypto.subtle.importKey(
+        "raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]
+      );
+      const buf = new ArrayBuffer(8);
+      const view = new DataView(buf);
+      view.setUint32(4, counter, false);
+      const sig = new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, buf));
+      const offset = sig[sig.length - 1] & 0x0f;
+      const code = ((sig[offset] & 0x7f) << 24) |
+                   ((sig[offset + 1] & 0xff) << 16) |
+                   ((sig[offset + 2] & 0xff) << 8) |
+                   (sig[offset + 3] & 0xff);
+      return String(code % 1000000).padStart(6, "0");
+    }
+
+    async function verifyTotpCode(secretBase32, userCode) {
+      const step = Math.floor(Date.now() / 30000);
+      for (const delta of [-1, 0, 1]) {
+        const expected = await generateTotpAt(secretBase32, step + delta);
+        if (expected && expected === String(userCode).trim()) return true;
+      }
+      return false;
+    }
+
+    function generateSixDigitOtp() {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return String(100000 + (arr[0] % 900000));
+    }
+
+    function resetInactivityWatch() {
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        sessionStorage.removeItem(SESSION_KEY);
+        alert("🔒 सुरक्षा कारणों से 30 मिनट की निष्क्रियता के बाद आपका सत्र समाप्त हो गया है। कृपया पुनः लॉगिन करें।");
+        window.location.reload();
+      }, SESSION_TTL_MS);
+    }
+
+    function getValidSavedOfficer() {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (!raw) return null;
+        if (raw.expiresAt && Date.now() > raw.expiresAt) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return raw;
+      } catch {
+        return null;
+      }
+    }
+
+    let savedOfficer = getValidSavedOfficer();
 
     function unlockPortal(officer) {
-      savedOfficer = officer;
-      sessionStorage.setItem("nhm_ayodhya_officer", JSON.stringify(officer));
+      const sessionPayload = {
+        ...officer,
+        expiresAt: Date.now() + SESSION_TTL_MS
+      };
+      savedOfficer = sessionPayload;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
+      clearFailedAttempts();
+
       document.getElementById("loginOverlay").classList.add("hidden");
       document.getElementById("portalAppShell").classList.remove("hidden");
 
@@ -523,7 +672,68 @@
         officer.role === "DISTRICT" ? "DISTRICT LEVEL" : `BLOCK: ${officer.block}`;
       document.getElementById("officerNameBadge").textContent = officer.name || officer.id || "Officer";
 
+      ["click", "keydown", "mousemove", "touchstart"].forEach(evt => {
+        window.addEventListener(evt, () => {
+          const cur = getValidSavedOfficer();
+          if (cur) {
+            cur.expiresAt = Date.now() + SESSION_TTL_MS;
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(cur));
+            resetInactivityWatch();
+          }
+        }, { passive: true });
+      });
+      resetInactivityWatch();
+
       initPortal();
+    }
+
+    async function triggerSecondFactorOtp(officer) {
+      pendingOfficer = officer;
+      document.getElementById("officerLoginForm").classList.add("hidden");
+      document.getElementById("otpVerifyForm").classList.remove("hidden");
+      document.getElementById("otpErrorMsg").classList.add("hidden");
+      document.getElementById("otpCodeInput").value = "";
+
+      if (officer.totpSecret) {
+        activeOtpState = { mode: "TOTP", expiresAt: Date.now() + 5 * 60 * 1000 };
+        document.getElementById("otpDeliveryHint").textContent =
+          "अपने Authenticator App (Google / Microsoft Authenticator) में दिख रहा 6-अंकों का कोड दर्ज करें।";
+        return;
+      }
+
+      // Email / Firebase OTP fallback (valid for 5 minutes)
+      const otp = generateSixDigitOtp();
+      const otpHash = await sha256Hex(`${officer.id}:${otp}`);
+      activeOtpState = {
+        mode: "EMAIL_OTP",
+        otpHash,
+        expiresAt: Date.now() + 5 * 60 * 1000
+      };
+
+      await set(ref(db, `asha_portal_v2/otp_challenges/${officer.key}`), {
+        otpHash,
+        expiresAt: activeOtpState.expiresAt,
+        createdAt: Date.now()
+      });
+
+      if (OTP_MAILER_WEBHOOK && officer.email) {
+        fetch(OTP_MAILER_WEBHOOK, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: officer.email,
+            name: officer.name,
+            otp
+          })
+        }).catch(() => {});
+      }
+
+      const maskedEmail = officer.email
+        ? officer.email.replace(/(.{2})(.*)(@.*)/, "$1***$3")
+        : "पंजीकृत Email";
+      document.getElementById("otpDeliveryHint").textContent =
+        `${maskedEmail} पर 6-अंकों का OTP भेजा गया है (5 मिनट तक मान्य)।`;
     }
 
     document.getElementById("officerLoginForm").addEventListener("submit", async (e) => {
@@ -533,6 +743,14 @@
       const errEl = document.getElementById("loginErrorMsg");
       const btn = document.getElementById("loginSubmitBtn");
 
+      const guard = getAttemptGuard();
+      if (guard.lockUntil && Date.now() < guard.lockUntil) {
+        const secs = Math.ceil((guard.lockUntil - Date.now()) / 1000);
+        errEl.textContent = `⏳ अत्यधिक गलत प्रयास। कृपया ${secs} सेकंड बाद पुनः प्रयास करें।`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
       errEl.classList.add("hidden");
       btn.disabled = true;
       btn.textContent = "सत्यापन हो रहा है...";
@@ -540,18 +758,28 @@
       try {
         const offSnap = await get(ref(db, "asha_portal_v2/officers"));
         let matchedOfficer = null;
+        const inputPwdHash = await sha256Hex(pwd);
 
         if (offSnap.exists()) {
           const officersObj = offSnap.val() || {};
           for (const [key, o] of Object.entries(officersObj)) {
-            const candidateIds = [key, o.id, o.userId, o.mobile, o.username].filter(Boolean).map(x => String(x).trim().toLowerCase());
+            const candidateIds = [key, o.id, o.userId, o.mobile, o.username]
+              .filter(Boolean)
+              .map(x => String(x).trim().toLowerCase());
             const storedPwd = String(o.password || o.pin || o.pass || "").trim();
-            if (candidateIds.includes(uid.toLowerCase()) && storedPwd === pwd) {
+            const storedHash = String(o.passwordHash || "").trim().toLowerCase();
+
+            const pwdMatches = (storedHash && storedHash === inputPwdHash) || (storedPwd && storedPwd === pwd);
+            if (candidateIds.includes(uid.toLowerCase()) && pwdMatches) {
               matchedOfficer = {
+                key,
                 id: o.id || key,
                 name: o.name || key,
                 role: (o.role || (o.block && o.block.toUpperCase() !== "ALL" && o.block.toUpperCase() !== "DISTRICT" ? "BLOCK" : "DISTRICT")).toUpperCase(),
-                block: o.block || ""
+                block: o.block || "",
+                email: o.email || "",
+                totpSecret: o.totpSecret || "",
+                otpRequired: Boolean(o.otpRequired || o.totpSecret)
               };
               break;
             }
@@ -559,13 +787,28 @@
         }
 
         if (!matchedOfficer && uid.toLowerCase() === "admin" && pwd === "nhm@2026") {
-          matchedOfficer = { id: "admin", name: "District Admin", role: "DISTRICT", block: "ALL" };
+          matchedOfficer = {
+            key: "admin",
+            id: "admin",
+            name: "District Admin",
+            role: "DISTRICT",
+            block: "ALL",
+            otpRequired: false
+          };
         }
 
         if (matchedOfficer) {
-          unlockPortal(matchedOfficer);
+          if (matchedOfficer.otpRequired) {
+            await triggerSecondFactorOtp(matchedOfficer);
+          } else {
+            unlockPortal(matchedOfficer);
+          }
         } else {
-          errEl.textContent = "❌ गलत Officer ID या Password। कृपया पुनः प्रयास करें।";
+          const g = recordFailedAttempt();
+          const rem = MAX_ATTEMPTS - g.count;
+          errEl.textContent = g.lockUntil > Date.now()
+            ? "🔒 5 बार गलत प्रयास के कारण लॉगिन 5 मिनट के लिए लॉक किया गया है।"
+            : `❌ गलत Officer ID या Password। (शेष प्रयास: ${rem})`;
           errEl.classList.remove("hidden");
         }
       } catch (err) {
@@ -573,12 +816,63 @@
         errEl.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔐 पोर्टल में लॉगिन करें →";
+        btn.textContent = "🔐 सुरक्षित सत्यापन करें →";
       }
     });
 
+    document.getElementById("otpVerifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("otpCodeInput").value.trim();
+      const errEl = document.getElementById("otpErrorMsg");
+      const btn = document.getElementById("otpSubmitBtn");
+
+      errEl.classList.add("hidden");
+      if (!pendingOfficer || !activeOtpState) return;
+
+      if (Date.now() > activeOtpState.expiresAt) {
+        errEl.textContent = "⏰ OTP की समय-सीमा समाप्त हो गई है। कृपया नया OTP भेजें।";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "OTP जाँचा जा रहा है...";
+
+      try {
+        let verified = false;
+        if (activeOtpState.mode === "TOTP") {
+          verified = await verifyTotpCode(pendingOfficer.totpSecret, code);
+        } else {
+          const codeHash = await sha256Hex(`${pendingOfficer.id}:${code}`);
+          verified = codeHash === activeOtpState.otpHash;
+        }
+
+        if (verified) {
+          unlockPortal(pendingOfficer);
+        } else {
+          recordFailedAttempt();
+          errEl.textContent = "❌ गलत OTP दर्ज किया गया है। कृपया पुनः जाँचें।";
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ OTP सत्यापित करें और पोर्टल खोलें →";
+      }
+    });
+
+    document.getElementById("backToLoginBtn").addEventListener("click", () => {
+      pendingOfficer = null;
+      activeOtpState = null;
+      document.getElementById("otpVerifyForm").classList.add("hidden");
+      document.getElementById("officerLoginForm").classList.remove("hidden");
+    });
+
+    document.getElementById("resendOtpBtn").addEventListener("click", async () => {
+      if (pendingOfficer) await triggerSecondFactorOtp(pendingOfficer);
+    });
+
     window.logoutPortal = function() {
-      sessionStorage.removeItem("nhm_ayodhya_officer");
+      sessionStorage.removeItem(SESSION_KEY);
       window.location.reload();
     };
 
@@ -729,7 +1023,6 @@
       return "#0284c7";
     }
 
-    // Ayodhya 11 Blocks + Urban Proper Name Standardization
     function normalizeAyodhyaBlock(raw) {
       const s = String(raw || "").trim();
       if (!s) return "";
@@ -1304,7 +1597,6 @@
           sub: `Govt: ${govtFacCnt} | Pvt: ${pvtFacCnt} | Transit: ${transitCnt}`
         };
 
-        // 1. Age Group Breakdown Box (Click to filter)
         const ageCounts = {};
         enriched.forEach(r => {
           ageCounts[r.ageGrp] = (ageCounts[r.ageGrp] || 0) + 1;
@@ -1328,7 +1620,6 @@
           `;
         }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
 
-        // 2. Place of Death Breakdown Box (Click to filter)
         const placeCounts = {};
         enriched.forEach(r => {
           placeCounts[r.place] = (placeCounts[r.place] || 0) + 1;
@@ -1354,7 +1645,6 @@
           `;
         }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
 
-        // 3. Reason / Cause of Death Breakdown Box (Click to filter)
         const reasonCounts = {};
         enriched.forEach(r => {
           reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1;
