@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Master Admin - NHM अयोध्या डेटा अपलोड एवं प्रबंधन</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+<script src="[https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js](https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js)"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -13,9 +13,12 @@
 <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
 <div>
 <h1 class="text-lg md:text-xl font-bold">NHM अयोध्या — Master Data Uploader &amp; Control</h1>
-<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA, Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, RBSK, QA, Tele Consultation</p>
+<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA (New Format), Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, RBSK, QA, Tele Consultation</p>
 </div>
 <div class="flex flex-wrap gap-2">
+<a href="abha.html" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg">
+🆔 ABHA Dashboard →
+</a>
 <a href="officers-admin.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-xs font-bold rounded-lg">
 👮 अधिकारी प्रबंधन
 </a>
@@ -84,17 +87,28 @@ JSY डेटाबेस जाँचा जा रहा है...
 </div>
 </section>
 
-<!-- ABHA Progress Uploader -->
+<!-- ABHA Progress Uploader (NEW 9-COLUMN FORMAT) -->
 <section class="bg-white p-6 rounded-xl shadow-sm border border-emerald-200 space-y-4">
-<div class="border-b pb-3">
-<h2 class="text-base font-bold text-emerald-950">3. ABHA ID प्रगति डेटा अपलोड</h2>
-<p class="text-[11px] text-slate-500 mt-0.5">कॉलम: Block, SC, Village, Asha Area, ASHA Name, ASHA ID, Population, ABHA Created</p>
+<div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
+<div>
+<h2 class="text-base font-bold text-emerald-950">3. ABHA ID प्रगति डेटा अपलोड (नया फॉर्मेट)</h2>
+<p class="text-[11px] text-slate-500 mt-0.5">कॉलम: <b>Block, Location, VHIR Family, RI Family, Safe Motherhood Family, Total Members, Offline ABHA Numbers, Online ABHA Numbers, Total Seeded ABHA Number</b></p>
 </div>
+<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">New Format V2</span>
+</div>
+
 <input type="file" id="abhaFileInput" accept=".xlsx,.xls,.csv"
 class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800" />
-<button id="uploadAbhaBtn" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow">
-ABHA डेटा अपलोड करें
+
+<div class="flex flex-wrap gap-2">
+<button id="uploadAbhaBtn" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow">
+ABHA डेटा अपलोड करें (Firebase + Dashboard)
 </button>
+<a href="abha.html" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center">
+📊 खोलें →
+</a>
+</div>
+
 <div id="abhaStatus" class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
 ABHA डेटाबेस जाँचा जा रहा है...
 </div>
@@ -193,13 +207,13 @@ PIN रीसेट करें
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getDatabase, ref, update, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js](https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js)";
+import { getDatabase, ref, update, set, get, remove, child } from "[https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js](https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js)";
 
 const firebaseConfig = {
 apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
 authDomain: "asha-payment.firebaseapp.com",
-databaseURL: "https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app",
+databaseURL: "[https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app](https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app)",
 projectId: "asha-payment",
 storageBucket: "asha-payment.firebasestorage.app",
 messagingSenderId: "117935142167",
@@ -215,7 +229,6 @@ const abhaRef = ref(db, "asha_portal_v2/abha_portal");
 
 const teleDateInput = document.getElementById("teleReportDate");
 
-// Ayodhya 11 Blocks + Urban Proper Name Standardization (Mawaiwal, Tarunwal, Bikapwal, Maya Wal, Rudauwal, Hariywal, Milkiwal, Amaniwal, Masodwal, Ayodhya, Pura Wal, Sohawwal)
 function normalizeAyodhyaBlock(raw) {
 const s = String(raw || "").trim();
 if (!s) return "";
@@ -231,7 +244,7 @@ if (key.includes("PURA") || key.includes("POORA")) return "Pura Bazar";
 if (key.includes("RUDAU")) return "Rudauli";
 if (key.includes("SOHAW")) return "Sohawal";
 if (key.includes("TARUN")) return "Tarun";
-if (key.includes("URBAN") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
+if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
 return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
@@ -574,9 +587,14 @@ document.getElementById("jsyStatus").textContent = "अभी कोई JSY ड�
 const abhaData = d.abha_portal;
 if (abhaData && abhaData.records) {
 const uniqueAbhaDates = Array.from(new Set(abhaData.records.map(r => r.date))).join(", ");
-document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA सक्रिय दिनांक:</strong> ${uniqueAbhaDates} (कुल ${abhaData.records.length} आशा क्षेत्र)`;
+const sampleRec = abhaData.records[0] || {};
+const isNewFmt = ("m" in sampleRec || "off" in sampleRec || "vf" in sampleRec);
+const totMembers = abhaData.records.reduce((s, r) => s + (Number(r.m ?? r.pop) || 0), 0);
+const totAbha = abhaData.records.reduce((s, r) => s + ((Number(r.off) || 0) + (Number(r.on) || 0) || (Number(r.created) || 0)), 0);
+const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
+document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA (${isNewFmt ? "नया फॉर्मेट" : "पुराना फॉर्मेट"}) सक्रिय दिनांक:</strong> ${uniqueAbhaDates}<br>📍 कुल इकाइयां: <strong>${abhaData.records.length}</strong> | कुल सदस्य: <strong>${totMembers.toLocaleString("en-IN")}</strong> | निर्मित ABHA: <strong>${totAbha.toLocaleString("en-IN")} (${pct}%)</strong>`;
 } else {
-document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है।";
+document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है (abha.html में 01-12-2026 डिफ़ॉल्ट सक्रिय)।";
 }
 
 const delEkavachRows = d.mh_delivery_ekavach?.rows || [];
@@ -708,56 +726,114 @@ refreshStatus();
 alert(`फ़ाइल "${file.name}" (दिनांक: ${fileDateLabel}) के ${newRecords.length} केंद्रों का डेटा सेव हो गया!`);
 });
 
-// 3. ABHA Upload
+// 3. ABHA Upload (NEW 9-COLUMN FORMAT + FIREBASE + DASHBOARD SYNC)
 document.getElementById("uploadAbhaBtn").addEventListener("click", async () => {
 const file = document.getElementById("abhaFileInput").files[0];
 if (!file) return alert("पहले ABHA Excel/CSV फ़ाइल चुनें।");
 
+const btn = document.getElementById("uploadAbhaBtn");
+btn.disabled = true;
+btn.textContent = "ABHA डेटा प्रोसेस एवं अपलोड हो रहा है...";
+
+try {
 const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-const fileDateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
+const fileDateLabel = dateMatch ? dateMatch[1].replace(/\//g, "-") : file.name.replace(/\.[^.]+$/, "").trim();
 
 const buf = await file.arrayBuffer();
 const wb = XLSX.read(buf, { type: "array" });
-const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
 
-let sumPop = 0, sumCreated = 0;
+let sumVhir = 0, sumRi = 0, sumSm = 0, sumMembers = 0, sumOff = 0, sumOn = 0, sumSeeded = 0;
+
 const newRecords = raw.map(r => {
 const norm = {};
 for (const [k, v] of Object.entries(r)) {
-norm[String(k).trim().toUpperCase()] = v;
+norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
 }
-const pop = Number(String(norm["POPULATION"] || norm["TARGET"] || 0).replace(/,/g, "")) || 0;
-const created = Number(String(norm["ABHA CREATED"] || norm["ABHA_CREATED"] || norm["CREATED"] || 0).replace(/,/g, "")) || 0;
-sumPop += pop;
-sumCreated += created;
+
+const rawBlock = String(norm["BLOCK"] || norm["BLOCK NAME"] || "").trim();
+const location = String(norm["LOCATION"] || norm["SUB CENTER"] || norm["SC"] || "").trim();
+if (!rawBlock || !location || rawBlock.toUpperCase() === "TOTAL") return null;
+
+const b = normalizeAyodhyaBlock(rawBlock);
+const vf = Number(String(norm["VHIR FAMILY"] || 0).replace(/,/g, "")) || 0;
+const rf = Number(String(norm["RI FAMILY"] || 0).replace(/,/g, "")) || 0;
+const sf = Number(String(norm["SAFE MOTHERHOOD FAMILY"] || 0).replace(/,/g, "")) || 0;
+const m = Number(String(norm["TOTAL MEMBERS"] || norm["POPULATION"] || 0).replace(/,/g, "")) || 0;
+const off = Number(String(norm["OFFLINE ABHA NUMBERS"] || norm["OFFLINE ABHA"] || 0).replace(/,/g, "")) || 0;
+const on = Number(String(norm["ONLINE ABHA NUMBERS"] || norm["ONLINE ABHA"] || 0).replace(/,/g, "")) || 0;
+const sd = Number(String(norm["TOTAL SEEDED ABHA NUMBER"] || norm["SEEDED ABHA"] || 0).replace(/,/g, "")) || 0;
+
+sumVhir += vf;
+sumRi += rf;
+sumSm += sf;
+sumMembers += m;
+sumOff += off;
+sumOn += on;
+sumSeeded += sd;
 
 return {
 date: fileDateLabel,
 fileName: file.name,
-block: String(norm["BLOCK"] || "").trim(),
-sc: String(norm["SC"] || norm["SUB CENTER"] || norm["SUB_CENTER"] || "").trim(),
-village: String(norm["VILLAGE"] || "").trim(),
-area: String(norm["ASHA AREA"] || norm["AREA"] || "").trim(),
-ashaName: String(norm["ASHA NAME"] || norm["ASHA_NAME"] || "").trim(),
-ashaId: String(norm["ASHA ID"] || norm["ASHA_ID"] || "").trim(),
-pop,
-created
+b,
+l: location,
+vf,
+rf,
+sf,
+m,
+off,
+on,
+sd
 };
-}).filter(x => x.block && (x.ashaName || x.sc));
+}).filter(Boolean);
+
+if (!newRecords.length) {
+throw new Error("फ़ाइल में नए फॉर्मेट के कॉलम (Block, Location, Total Members, Offline ABHA Numbers, Online ABHA Numbers) नहीं मिले।");
+}
 
 const snap = await get(abhaRef);
 const oldRecords = snap.exists()
-? (snap.val().records || []).filter(r => r.date !== fileDateLabel && !String(r.date).startsWith("ABHA ID_"))
+? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel)
 : [];
 const mergedRecords = [...oldRecords, ...newRecords];
 
 await set(abhaRef, {
+schemaVersion: "ABHA_NEW_FORMAT_V2",
 updatedAt: new Date().toLocaleString("hi-IN"),
 latestDate: fileDateLabel,
 records: mergedRecords
 });
+
+try {
+localStorage.setItem("nhm_ayodhya_abha_v2_records", JSON.stringify(newRecords));
+localStorage.setItem("nhm_ayodhya_abha_v2_meta", JSON.stringify({
+reportDate: fileDateLabel,
+updatedAt: new Date().toISOString(),
+source: file.name,
+rowCount: newRecords.length,
+schema: "ABHA_NEW_FORMAT_V2"
+}));
+} catch (e) {}
+
+const totalCreated = sumOff + sumOn;
+const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) : "0.00";
+
 refreshStatus();
-alert(`✅ अपलोड सफल!\nदिनांक: ${fileDateLabel}\nकुल क्षेत्र: ${newRecords.length}\nकुल जनसंख्या: ${sumPop.toLocaleString("en-IN")}\nनिर्मित ABHA: ${sumCreated.toLocaleString("en-IN")}`);
+alert(
+`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
+`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
+`📍 कुल लोकेशन: ${newRecords.length}\n` +
+`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
+`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
+`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
+`🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
+);
+} catch (err) {
+alert("❌ ABHA अपलोड त्रुटि: " + err.message);
+} finally {
+btn.disabled = false;
+btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Dashboard)";
+}
 });
 
 // 4. SECTION 4 UPLOADER
@@ -900,7 +976,6 @@ const wb = XLSX.read(buf, { type: "array", cellDates: true });
 const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
 const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
 
-// CDR Detailed Report के 2-स्तरीय हेडर (Row 1: Main Header, Row 2: Sub-header) की पहचान
 let headerIdx = rows.findIndex(r =>
 r.some(cell => /^block$/i.test(String(cell).trim())) &&
 r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim()))
@@ -936,7 +1011,6 @@ const idxDod = findCol(/date.*death/i, null, 14);
 const idxPlace = findCol(/place\s*of\s*death/i, null, 16);
 const idxSubBy = findCol(/submitted\s*by/i, null, 17);
 
-// Cause of Death के सभी कॉलम (Form 4A Final/Direct/Prov Death/Indirect & Form 2A)
 const idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26);
 const idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
 const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25);
