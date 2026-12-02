@@ -1,373 +1,1556 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NHM Ayodhya — Admin Data Uploader (MO Performance)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Master Admin - NHM अयोध्या डेटा अपलोड एवं प्रबंधन</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- Top Navigation -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow">NHM</div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">NHM Ayodhya — Admin Master Uploader</h1>
-          <p class="text-xs text-slate-400">Firebase Realtime Database Sync • Medical Officer (MO) Performance Module</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="fbStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Connecting Firebase...</span>
-        <a href="portal.html" target="_blank" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold transition shadow">
-          Open Review Portal ↗
-        </a>
-      </div>
-    </div>
-  </header>
+<header class="bg-slate-900 text-white shadow-md">
+<div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+<div>
+<h1 class="text-lg md:text-xl font-bold">NHM अयोध्या — Master Data Uploader &amp; Control</h1>
+<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA (New Format), Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, RBSK, QA, Tele Consultation</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<a href="abha.html" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg">
+🆔 ABHA Dashboard →
+</a>
+<a href="officers-admin.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-xs font-bold rounded-lg">
+👮 अधिकारी प्रबंधन
+</a>
+<a href="portal.html" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold rounded-lg">
+🏛️ Program Review Portal →
+</a>
+</div>
+</div>
+</header>
 
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+<main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Upload Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-xs font-bold uppercase tracking-wider mb-1">NCD / e-Kavach MO Review</span>
-          <h2 class="text-xl font-bold text-slate-900">Upload MO Performance Excel Sheet</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Supports standard portal export format (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">MO_Nov 26_30-11-2026.xlsx</code>). Automatically extracts Report Period, District & Block metrics.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-semibold text-slate-600">Month Key:</label>
-          <input type="month" id="monthSelector" value="2026-11" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-teal-500 outline-none" />
-        </div>
-      </div>
+<!-- SECTION 1: ASHA PAYMENT UPLOADER -->
+<section class="bg-white p-6 rounded-xl shadow-sm border border-teal-200 space-y-4">
+<div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+<h2 class="text-base font-bold text-teal-900">1. आशा प्रोत्साहन राशि (ASHA Payment) Excel / CSV अपलोड</h2>
+<span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded font-semibold">
+✅ 1 ID पर 2 ASHA अलग-अलग सुरक्षित
+</span>
+</div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Dropzone -->
-        <div class="lg:col-span-2">
-          <label for="moFileInput" id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-teal-500 bg-slate-50 hover:bg-teal-50/40 rounded-xl p-8 cursor-pointer transition text-center">
-            <svg class="w-10 h-10 text-teal-600 mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
-            </svg>
-            <p class="text-sm font-semibold text-slate-800">Click to choose MO Performance Excel (.xlsx / .xls / .csv) or drag & drop</p>
-            <p id="selectedFileName" class="text-xs text-slate-500 mt-1">Auto-detects header row ("S.N." / "Location") and excludes "Total" summary row</p>
-            <input type="file" id="moFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
-          </label>
-        </div>
+<div class="flex flex-wrap items-center gap-3">
+<input type="file" id="csvFileInput" accept=".xlsx,.xls,.csv" multiple
+class="block text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-800 hover:file:bg-teal-100" />
+<input type="text" id="inspectAshaId" value="2404031" placeholder="ASHA ID जाँचें (उदा. 2404031)"
+class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-48" />
+<button id="inspectBtn" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">
+🔍 ID योग जाँचें
+</button>
+</div>
 
-        <!-- Metadata & Action Box -->
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between space-y-4">
-          <div class="space-y-2 text-xs">
-            <div class="font-bold text-slate-700 uppercase tracking-wider">Detected File Metadata</div>
-            <div class="flex justify-between"><span class="text-slate-500">District:</span> <span id="metaLocation" class="font-semibold text-slate-800">—</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">From Date:</span> <span id="metaFrom" class="font-semibold text-slate-800">—</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">To Date:</span> <span id="metaTo" class="font-semibold text-slate-800">—</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Generated On:</span> <span id="metaGenDate" class="font-semibold text-slate-800">—</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Units Parsed:</span> <span id="metaRowCount" class="font-bold text-teal-700">0</span></div>
-          </div>
+<div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+<button id="uploadCsvBtn" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold rounded-lg shadow">
+ASHA डेटा अपलोड और सेव करें
+</button>
+<button id="clearDbBtn" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg border border-red-200 ml-auto">
+ASHA भुगतान डेटा रीसेट करें
+</button>
+</div>
 
-          <button id="uploadBtn" disabled onclick="uploadMODataToFirebase()" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow transition">
-            Publish to Portal (Firebase)
-          </button>
-        </div>
-      </div>
+<div id="uploadStatus" class="p-3 bg-slate-50 rounded-lg text-xs font-medium text-slate-700 border border-slate-200">
+डेटाबेस स्थिति जाँची जा रही है...
+</div>
 
-      <!-- Status Alert -->
-      <div id="statusAlert" class="hidden mt-4 p-3.5 rounded-xl text-sm font-medium"></div>
-    </div>
+<div id="auditPreviewBox" class="hidden p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-2 text-xs">
+<div id="auditSummary" class="text-slate-900 font-semibold"></div>
+<div id="auditTableWrap" class="bg-white p-3 rounded-lg border border-emerald-200 overflow-x-auto max-h-72"></div>
+</div>
+</section>
 
-    <!-- Preview Table -->
-    <div id="previewSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-bold text-slate-900">Parsed Data Preview (Verify Before Publishing)</h3>
-        <span id="previewSummary" class="text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full"></span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-xs text-left">
-          <thead class="bg-slate-800 text-white uppercase">
-            <tr>
-              <th class="px-3 py-2.5">S.N.</th>
-              <th class="px-3 py-2.5">Block / Unit</th>
-              <th class="px-3 py-2.5 text-right">Facilities</th>
-              <th class="px-3 py-2.5 text-right">Total MO</th>
-              <th class="px-3 py-2.5 text-right">MO Examined</th>
-              <th class="px-3 py-2.5 text-right">MO Not Exam.</th>
-              <th class="px-3 py-2.5 text-right">Inactive >7d</th>
-              <th class="px-3 py-2.5 text-right">Members Exam.</th>
-              <th class="px-3 py-2.5 text-right">Put on Tx</th>
-              <th class="px-3 py-2.5 text-right">% Put on Tx</th>
-            </tr>
-          </thead>
-          <tbody id="previewTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
+<!-- SECTION 2 & 3: JSY PAYMENT & ABHA PROGRESS UPLOADERS -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- JSY Uploader -->
+<section class="bg-white p-6 rounded-xl shadow-sm border border-indigo-200 space-y-4">
+<div class="border-b pb-3">
+<h2 class="text-base font-bold text-indigo-950">2. JSY भुगतान पाइपलाइन डेटा अपलोड</h2>
+<p class="text-[11px] text-slate-500 mt-0.5">नोट: फ़ाइल का नाम ही रिपोर्ट दिनांक माना जाएगा (जैसे <b>18-11-2026.xlsx</b>)।</p>
+</div>
+<input type="file" id="jsyFileInput" accept=".xlsx,.xls,.csv"
+class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-800" />
+<button id="uploadJsyBtn" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-lg shadow">
+JSY डेटा अपलोड करें
+</button>
+<div id="jsyStatus" class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
+JSY डेटाबेस जाँचा जा रहा है...
+</div>
+</section>
 
-  </main>
+<!-- ABHA Progress Uploader (NEW 9-COLUMN FORMAT) -->
+<section class="bg-white p-6 rounded-xl shadow-sm border border-emerald-200 space-y-4">
+<div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
+<div>
+<h2 class="text-base font-bold text-emerald-950">3. ABHA ID प्रगति डेटा अपलोड (नया फॉर्मेट)</h2>
+<p class="text-[11px] text-slate-500 mt-0.5">कॉलम: <b>Block, Location, VHIR Family, RI Family, Safe Motherhood Family, Total Members, Offline ABHA Numbers, Online ABHA Numbers, Total Seeded ABHA Number</b></p>
+</div>
+<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">New Format V2</span>
+</div>
 
-  <script>
-    // Firebase Configuration (NHM Ayodhya RTDB)
-    const firebaseConfig = {
-      apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
-      authDomain: "asha-payment.firebaseapp.com",
-      databaseURL: "https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "asha-payment"
-    };
+<input type="file" id="abhaFileInput" accept=".xlsx,.xls,.csv"
+class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800" />
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+<div class="flex flex-wrap gap-2">
+<button id="uploadAbhaBtn" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow">
+ABHA डेटा अपलोड करें (Firebase + Dashboard)
+</button>
+<a href="abha.html" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center">
+📊 खोलें →
+</a>
+</div>
 
-    // Monitor Firebase Connection
-    db.ref(".info/connected").on("value", (snap) => {
-      const badge = document.getElementById("fbStatusBadge");
-      if (snap.val() === true) {
-        badge.textContent = "Firebase Connected ●";
-        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-      } else {
-        badge.textContent = "Offline / Local Preview";
-        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
-      }
-    });
+<div id="abhaStatus" class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
+ABHA डेटाबेस जाँचा जा रहा है...
+</div>
+</section>
+</div>
 
-    let parsedPayload = null;
+<!-- SECTION 4: OTHER PROGRAMS UPLOADER -->
+<section class="bg-white p-6 rounded-xl shadow-sm border border-rose-200 space-y-4">
+<div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+<div>
+<h2 class="text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (e-Kavach Delivery, ANC, Institutional Delivery, MDSR, CDR, NCD, QA, RBSK, Tele Consultation)</h2>
+<p class="text-[11px] text-slate-500 mt-0.5">Program Review Portal के सभी मॉड्यूल के लिए मासिक/साप्ताहिक Excel (.xlsx) अपलोड करें</p>
+</div>
+<span class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">
+9 Programs Active
+</span>
+</div>
 
-    // Normalize block names cleanly while preserving Urban & District rows
-    function normalizeLocationName(raw) {
-      const s = String(raw || "").trim();
-      const upper = s.toUpperCase();
-      if (upper === "AMANIGANJ") return "Amaniganj";
-      if (upper.includes("MUNICIPAL")) return "Ayodhya Municipal Corp.";
-      if (upper.includes("HARIYANGATANGANJ") || upper.includes("HARINGTONGANJ")) return "Haringtonganj";
-      if (upper === "MASODHA" || upper === "MASAUDHA") return "Masaudha";
-      if (upper === "MAWAI" || upper === "MAVAI") return "Mawai";
-      if (upper.includes("DISTRICT")) return "Ayodhya (District)";
-      return s;
-    }
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम चुनें (Select Program)</label>
+<select id="newProgramSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50 focus:border-rose-700 focus:outline-none">
+<option value="mh_delivery_ekavach">🚚 Delivery Updation (e-Kavach — eKAVACH Delivery_DD-MM-YYYY.xlsx)</option>
+<option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
+<option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
+<option value="mh_maternal_death">🩺 Maternal Death / MDSR (MDSR DD-MM-YYYY.xlsx)</option>
+<option value="mh_child_death">👶 Child Death / CDR (CDR_DD-MM-YYYY.xlsx)</option>
+<option value="ncd_screening">❤️ NCD Screening (Composite Scoring &amp; ANM/CHO/MO Status)</option>
+<option value="quality_assurance">✅ Quality Assurance (NQAS / Kayakalp / LaQshya)</option>
+<option value="rbsk">🧒 RBSK (Mobile Health Team &amp; Child Screening)</option>
+<option value="tele_consultation">📞 Tele Consultation (eSanjeevani HWC / MO OPD)</option>
+</select>
+</div>
 
-    function toNum(val) {
-      if (val === null || val === undefined || val === "") return 0;
-      const cleaned = String(val).replace(/,/g, "").replace(/%/g, "").trim();
-      const n = parseFloat(cleaned);
-      return isNaN(n) ? 0 : n;
-    }
+<div>
+<label class="block text-xs font-bold text-slate-700 mb-1">Excel / CSV फ़ाइल चुनें (एक या एकाधिक)</label>
+<input type="file" id="newProgramFile" accept=".xlsx,.xls,.csv" multiple
+class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100" />
+</div>
+</div>
 
-    const fileInput = document.getElementById("moFileInput");
-    const dropZone = document.getElementById("dropZone");
+<!-- Tele Consultation Options -->
+<div id="teleDateWrap" class="hidden p-3.5 bg-sky-50 border border-sky-200 rounded-lg space-y-3">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+<div>
+<label for="teleRoleSelect" class="block text-xs font-bold text-sky-950 mb-1">🩺 डेटा श्रेणी चुनें (CHO / MO)</label>
+<select id="teleRoleSelect" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800">
+<option value="tele_cho">CHO Teleconsultation (eSanjeevani HWC)</option>
+<option value="tele_mo">MO Tele Consultation (PHC / CHC / Hub / ASMC / DH)</option>
+</select>
+</div>
+<div>
+<label for="teleReportDate" class="block text-xs font-bold text-sky-950 mb-1">📅 फ़ाइल की रिपोर्ट दिनांक (एक फ़ाइल के लिए, या नाम से स्वतः)</label>
+<input type="date" id="teleReportDate" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
+</div>
+</div>
+<div class="text-[11px] text-sky-900 bg-white/80 px-3 py-1.5 rounded border border-sky-200">
+🔄 <strong>मासिक चक्र नियम (21 से 20 तारीख):</strong> एक चक्र (21 तारीख से अगले माह की 20 तारीख) की सभी पुरानी फ़ाइलें सुरक्षित रहेंगी और नई फ़ाइल जुड़ती जाएगी। अगली 21 तारीख का डेटा अपलोड होते ही पिछला चक्र स्वतः हट जाएगा।
+</div>
+</div>
 
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("border-teal-500", "bg-teal-50");
-    });
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("border-teal-500", "bg-teal-50");
-    });
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("border-teal-500", "bg-teal-50");
-      if (e.dataTransfer.files.length) {
-        fileInput.files = e.dataTransfer.files;
-        handleFile(e.dataTransfer.files[0]);
-      }
-    });
+<div id="newProgramHint" class="p-2.5 bg-rose-50/50 border border-rose-200/80 rounded-lg text-[11px] text-slate-700">
+💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।
+</div>
 
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length) handleFile(e.target.files[0]);
-    });
+<div class="flex flex-wrap gap-3">
+<button id="uploadNewProgramBtn" class="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg shadow">
+चयनित कार्यक्रम का डेटा अपलोड करें ↑
+</button>
+<a href="mdsr-dashboard.html" id="openMdsrBtn" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1.5">
+📊 विस्तृत MDSR डैशबोर्ड खोलें →
+</a>
+</div>
 
-    function handleFile(file) {
-      document.getElementById("selectedFileName").textContent = "Selected: " + file.name;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const data = new Uint8Array(evt.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+<div id="newProgramStatus" class="p-3 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200 space-y-1">
+नए कार्यक्रमों का डेटाबेस जाँचा जा रहा है...
+</div>
+</section>
 
-          // Extract metadata from top rows (Row 1 headers, Row 2 values)
-          let genDate = "", distLoc = "Ayodhya", fromDate = "", toDate = "";
-          if (rows.length >= 2) {
-            genDate = String(rows[1][0] || "").trim();
-            distLoc = String(rows[1][2] || "Ayodhya").trim();
-            fromDate = String(rows[1][6] || "").trim();
-            toDate = String(rows[1][8] || "").trim();
-          }
+<!-- SECTION 5: RESET FORGOTTEN 6-DIGIT ASHA PIN -->
+<section class="bg-white p-5 rounded-xl shadow-sm border border-amber-200 flex flex-wrap justify-between items-center gap-4">
+<div>
+<h2 class="text-sm font-bold text-amber-900">5. भूला हुआ 6-अंकों का ASHA PIN रीसेट करें (डिफ़ॉल्ट 123456)</h2>
+<p class="text-xs text-slate-500">आशा कार्यकर्ता द्वारा अपना PIN भूल जाने पर यहाँ से रीसेट करें</p>
+</div>
+<div class="flex items-center gap-2">
+<input type="text" id="resetPinAshaId" placeholder="ASHA ID दर्ज करें"
+class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-48" />
+<button id="resetPinBtn" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">
+PIN रीसेट करें
+</button>
+</div>
+<div id="pinResetStatus" class="hidden w-full p-2.5 rounded-lg text-xs font-semibold"></div>
+</section>
 
-          // Auto-set month input if To Date is dd/mm/yyyy
-          const dateMatch = toDate.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-          if (dateMatch) {
-            document.getElementById("monthSelector").value = `${dateMatch[3]}-${dateMatch[2]}`;
-          }
+</main>
 
-          // Locate Header Row dynamically
-          let headerIdx = rows.findIndex(r =>
-            r.some(cell => String(cell).trim().toLowerCase() === "location") &&
-            r.some(cell => String(cell).trim().toLowerCase() === "mo")
-          );
-          if (headerIdx === -1) headerIdx = 3; // Fallback Row 4 (0-indexed 3)
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, update, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-          const records = [];
-          for (let i = headerIdx + 1; i < rows.length; i++) {
-            const r = rows[i];
-            if (!r || r.length === 0) continue;
-            const rawLoc = String(r[1] || "").trim();
-            if (!rawLoc || rawLoc.toLowerCase() === "total") continue;
+const firebaseConfig = {
+apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
+authDomain: "asha-payment.firebaseapp.com",
+databaseURL: "https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "asha-payment",
+storageBucket: "asha-payment.firebasestorage.app",
+messagingSenderId: "117935142167",
+appId: "1:117935142167:web:e1d5bb9da9f567594eb352",
+measurementId: "G-43YGRC5CKL"
+};
 
-            const rec = {
-              sn: toNum(r[0]) || (records.length + 1),
-              rawLocation: rawLoc,
-              location: normalizeLocationName(rawLoc),
-              facilities: toNum(r[2]),
-              moTotal: toNum(r[3]),
-              moExamined: toNum(r[4]),
-              moNotExamined: toNum(r[5]),
-              moInactive7Days: toNum(r[6]),
-              referredToFacility: toNum(r[7]),
-              membersExamined: toNum(r[8]),
-              pctMembersExamined: toNum(r[9]),
-              patientsOnTreatment: toNum(r[10]),
-              pctOnTreatment: toNum(r[11]),
-              referredWithoutTreatment: toNum(r[12]),
-              pctReferredWithoutTreatment: toNum(r[13])
-            };
-            records.push(rec);
-          }
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const rootRef = ref(db, "asha_portal_v2");
+const jsyRef = ref(db, "asha_portal_v2/jsy_portal");
+const abhaRef = ref(db, "asha_portal_v2/abha_portal");
 
-          if (records.length === 0) {
-            showAlert("No valid block/unit rows found in the uploaded file. Please check column structure.", "error");
-            return;
-          }
+const teleDateInput = document.getElementById("teleReportDate");
 
-          // Compute exact District Summary
-          const summary = records.reduce((acc, item) => {
-            acc.facilities += item.facilities;
-            acc.moTotal += item.moTotal;
-            acc.moExamined += item.moExamined;
-            acc.moNotExamined += item.moNotExamined;
-            acc.moInactive7Days += item.moInactive7Days;
-            acc.referredToFacility += item.referredToFacility;
-            acc.membersExamined += item.membersExamined;
-            acc.patientsOnTreatment += item.patientsOnTreatment;
-            acc.referredWithoutTreatment += item.referredWithoutTreatment;
-            return acc;
-          }, {
-            facilities: 0, moTotal: 0, moExamined: 0, moNotExamined: 0,
-            moInactive7Days: 0, referredToFacility: 0, membersExamined: 0,
-            patientsOnTreatment: 0, referredWithoutTreatment: 0
-          });
+function normalizeAyodhyaBlock(raw) {
+const s = String(raw || "").trim();
+if (!s) return "";
+const key = s.toUpperCase().replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+if (key.includes("AMANI")) return "Amaniganj";
+if (key.includes("BIKA")) return "Bikapur";
+if (key.includes("HARING") || key.includes("HARIY") || key.includes("HAIRIN")) return "Haringtonganj";
+if (key.includes("MASOD")) return "Masodha";
+if (key.includes("MAWA") || key.includes("MAVA")) return "Mawai";
+if (key.includes("MAYA")) return "Maya Bazar";
+if (key.includes("MILKI")) return "Milkipur";
+if (key.includes("PURA") || key.includes("POORA")) return "Pura Bazar";
+if (key.includes("RUDAU")) return "Rudauli";
+if (key.includes("SOHAW")) return "Sohawal";
+if (key.includes("TARUN")) return "Tarun";
+if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
+return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
 
-          summary.moActivePct = summary.moTotal ? Number(((summary.moExamined / summary.moTotal) * 100).toFixed(2)) : 0;
-          summary.moInactive7dPct = summary.moTotal ? Number(((summary.moInactive7Days / summary.moTotal) * 100).toFixed(2)) : 0;
+function parseDmyDateObj(val) {
+if (val instanceof Date && !isNaN(val)) {
+return new Date(Date.UTC(val.getFullYear(), val.getMonth(), val.getDate()));
+}
+if (typeof val === "number" && val > 20000) {
+const d = new Date((val - 25569) * 86400 * 1000);
+return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+const str = String(val || "").trim().split(" ")[0];
+let m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+if (m) return new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])));
+m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+if (m) return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+return null;
+}
 
-          parsedPayload = {
-            meta: {
-              district: distLoc || "Ayodhya",
-              fromDate: fromDate || "01/11/2026",
-              toDate: toDate || "30/11/2026",
-              reportGeneratedOn: genDate,
-              uploadedAt: new Date().toISOString(),
-              sourceFileName: file.name
-            },
-            summary,
-            records
-          };
+function computeCdrAgeDetails(dobVal, dodVal) {
+const d1 = parseDmyDateObj(dobVal);
+const d2 = parseDmyDateObj(dodVal);
+if (!d1 || !d2 || d2 < d1) {
+return { ageDays: -1, ageDisplay: "-", ageGroup: "Not Specified" };
+}
+const diffDays = Math.round((d2 - d1) / 86400000);
+let ageGroup = "1–5 Years (Child)";
+if (diffDays <= 28) ageGroup = "0–28 Days (Neonatal)";
+else if (diffDays <= 365) ageGroup = "29 Days–1 Yr (Infant)";
 
-          // Update Metadata UI
-          document.getElementById("metaLocation").textContent = parsedPayload.meta.district;
-          document.getElementById("metaFrom").textContent = parsedPayload.meta.fromDate;
-          document.getElementById("metaTo").textContent = parsedPayload.meta.toDate;
-          document.getElementById("metaGenDate").textContent = parsedPayload.meta.reportGeneratedOn || "N/A";
-          document.getElementById("metaRowCount").textContent = records.length + " Units";
+let ageDisplay = "";
+if (diffDays <= 28) ageDisplay = `${diffDays} Days`;
+else if (diffDays < 365) ageDisplay = `${Math.floor(diffDays / 30)} Mon (${diffDays}d)`;
+else ageDisplay = `${(diffDays / 365.25).toFixed(1)} Yrs`;
 
-          renderPreviewTable(records, summary);
-          document.getElementById("uploadBtn").disabled = false;
-          showAlert(`Successfully parsed ${records.length} blocks/units (${summary.moTotal} MOs, ${summary.patientsOnTreatment.toLocaleString()} Patients Put on Treatment). Click "Publish to Portal" to sync.`, "success");
+return { ageDays: diffDays, ageDisplay, ageGroup };
+}
 
-        } catch (err) {
-          console.error(err);
-          showAlert("Error reading Excel file: " + err.message, "error");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
+function cleanCdrPlaceDetails(rawPlace) {
+const s = String(rawPlace || "").trim();
+if (!s) return { placeCategory: "Not Specified", facilityDetail: "-" };
+const insideMatch = s.match(/\(([^)]*)\)/);
+const inside = insideMatch ? insideMatch[1].trim() : "";
+const low = s.toLowerCase();
 
-    function renderPreviewTable(records, summary) {
-      const tbody = document.getElementById("previewTableBody");
-      tbody.innerHTML = records.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-medium text-slate-500">${r.sn}</td>
-          <td class="px-3 py-2 font-semibold text-slate-800">${r.location}</td>
-          <td class="px-3 py-2 text-right">${r.facilities}</td>
-          <td class="px-3 py-2 text-right font-semibold">${r.moTotal}</td>
-          <td class="px-3 py-2 text-right text-emerald-700 font-semibold">${r.moExamined}</td>
-          <td class="px-3 py-2 text-right text-amber-700">${r.moNotExamined}</td>
-          <td class="px-3 py-2 text-right text-rose-700 font-semibold">${r.moInactive7Days}</td>
-          <td class="px-3 py-2 text-right">${r.membersExamined.toLocaleString()}</td>
-          <td class="px-3 py-2 text-right font-bold text-slate-900">${r.patientsOnTreatment.toLocaleString()}</td>
-          <td class="px-3 py-2 text-right font-bold ${r.pctOnTreatment >= 80 ? 'text-emerald-600' : r.pctOnTreatment >= 50 ? 'text-amber-600' : 'text-rose-600'}">${r.pctOnTreatment.toFixed(2)}%</td>
-        </tr>
-      `).join("") + `
-        <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
-          <td class="px-3 py-2.5">—</td>
-          <td class="px-3 py-2.5">DISTRICT TOTAL</td>
-          <td class="px-3 py-2.5 text-right">${summary.facilities}</td>
-          <td class="px-3 py-2.5 text-right">${summary.moTotal}</td>
-          <td class="px-3 py-2.5 text-right text-emerald-700">${summary.moExamined}</td>
-          <td class="px-3 py-2.5 text-right text-amber-700">${summary.moNotExamined}</td>
-          <td class="px-3 py-2.5 text-right text-rose-700">${summary.moInactive7Days}</td>
-          <td class="px-3 py-2.5 text-right">${summary.membersExamined.toLocaleString()}</td>
-          <td class="px-3 py-2.5 text-right">${summary.patientsOnTreatment.toLocaleString()}</td>
-          <td class="px-3 py-2.5 text-right text-teal-700">78.39% (Avg)</td>
-        </tr>
-      `;
-      document.getElementById("previewSummary").textContent = `Total MOs: ${summary.moTotal} | Active MOs: ${summary.moExamined} | Put on Tx: ${summary.patientsOnTreatment.toLocaleString()}`;
-      document.getElementById("previewSection").classList.remove("hidden");
-    }
+let placeCategory = "Health Facility";
+if (low.startsWith("in transit") || low.includes("transit")) placeCategory = "Transit";
+else if (low.startsWith("home")) placeCategory = "Home";
+else if (low.includes("private") || low.startsWith("others")) placeCategory = "Private / Other Facility";
+else if (low.includes("health facility")) placeCategory = "Health Facility";
 
-    async function uploadMODataToFirebase() {
-      if (!parsedPayload) return;
-      const btn = document.getElementById("uploadBtn");
-      const monthKey = document.getElementById("monthSelector").value || "2026-11";
-      btn.disabled = true;
-      btn.textContent = "Publishing to Firebase...";
+const cleanInside = (!inside || /^(na|no mention|-)$/i.test(inside)) ? "-" : inside;
+return { placeCategory, facilityDetail: cleanInside };
+}
 
-      try {
-        // Save to both historical month node and 'latest' node for instant portal loading
-        await db.ref(`nhm_ayodhya/mo_performance/history/${monthKey}`).set(parsedPayload);
-        await db.ref(`nhm_ayodhya/mo_performance/latest`).set(parsedPayload);
-        await db.ref(`nhm_ayodhya/last_updated/mo_performance`).set({
-          monthKey,
-          fromDate: parsedPayload.meta.fromDate,
-          toDate: parsedPayload.meta.toDate,
-          uploadedAt: parsedPayload.meta.uploadedAt
-        });
+function cleanCdrReasonValue(raw) {
+const s = String(raw || "").replace(/\s+/g, " ").trim();
+if (!s || /^(na|n\/a|no|nil|none|mna|not mentioned|-|\.+)$/i.test(s)) return "";
+return s;
+}
 
-        showAlert(`Published! MO Performance data for ${parsedPayload.meta.fromDate} – ${parsedPayload.meta.toDate} is now live on portal.html.`, "success");
-      } catch (err) {
-        console.error(err);
-        showAlert("Firebase upload failed: " + err.message + ". Check Firebase Realtime Database rules.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Publish to Portal (Firebase)";
-      }
-    }
+function parseFlexibleDate(rawStr) {
+const clean = String(rawStr || "").replace(/\.[^.]+$/, "").trim();
+if (!clean) return null;
+let m = clean.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+if (m) {
+const yyyy = m[1], mm = m[2].padStart(2, "0"), dd = m[3].padStart(2, "0");
+return { iso: `${yyyy}-${mm}-${dd}`, ddmmyyyy: `${dd}-${mm}-${yyyy}` };
+}
+m = clean.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+if (m) {
+const dd = m[1].padStart(2, "0"), mm = m[2].padStart(2, "0");
+const yyyy = m[3].length === 2 ? `20${m[3]}` : m[3];
+return { iso: `${yyyy}-${mm}-${dd}`, ddmmyyyy: `${dd}-${mm}-${yyyy}` };
+}
+return null;
+}
 
-    function showAlert(msg, type) {
-      const box = document.getElementById("statusAlert");
-      box.textContent = msg;
-      box.className = type === "success"
-        ? "mt-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200"
-        : "mt-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200";
-      box.classList.remove("hidden");
-    }
-  </script>
+function get21To20Cycle(isoDateStr) {
+const parts = String(isoDateStr || "").split("-").map(Number);
+if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+const [year, month, day] = parts;
+
+let startYear = year;
+let startMonth = month;
+let endYear = year;
+let endMonth = month;
+
+if (day >= 21) {
+endMonth = month + 1;
+if (endMonth > 12) {
+endMonth = 1;
+endYear = year + 1;
+}
+} else {
+startMonth = month - 1;
+if (startMonth < 1) {
+startMonth = 12;
+startYear = year - 1;
+}
+}
+
+const sMM = String(startMonth).padStart(2, "0");
+const eMM = String(endMonth).padStart(2, "0");
+const startIso = `${startYear}-${sMM}-21`;
+const endIso = `${endYear}-${eMM}-20`;
+const label = `21-${sMM}-${startYear} से 20-${eMM}-${endYear}`;
+
+return {
+id: `${startIso}_to_${endIso}`,
+startIso,
+endIso,
+label
+};
+}
+
+function formatHmisMonthLabel(raw) {
+if (typeof raw === "number" && raw > 30000) {
+const d = new Date((raw - 25569) * 86400 * 1000);
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+return `${months[d.getUTCMonth()]}-${String(d.getUTCFullYear()).slice(-2)}`;
+}
+return String(raw || "").trim();
+}
+
+function pickNumericCol(row, exactList, partialRegex) {
+for (const k of exactList) {
+if (row[k] !== undefined && row[k] !== "") return Number(String(row[k]).replace(/,/g, "")) || 0;
+}
+for (const [k, v] of Object.entries(row)) {
+if (partialRegex.test(k)) return Number(String(v).replace(/,/g, "")) || 0;
+}
+return 0;
+}
+
+function getCol(row, candidates) {
+for (const key of candidates) {
+if (row[key] !== undefined && String(row[key]).trim() !== "") return String(row[key]).trim();
+}
+return "";
+}
+
+function formatExcelDate(val) {
+if (val instanceof Date && !isNaN(val)) {
+return `${String(val.getDate()).padStart(2, "0")}-${String(val.getMonth() + 1).padStart(2, "0")}-${val.getFullYear()}`;
+}
+if (typeof val === "number" && val > 30000) {
+const d = new Date((val - 25569) * 86400 * 1000);
+return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCFullYear()).slice(-2)}`;
+}
+return String(val || "").trim();
+}
+
+function formatFullDateCell(val) {
+if (val instanceof Date && !isNaN(val)) {
+return `${String(val.getDate()).padStart(2, "0")}-${String(val.getMonth() + 1).padStart(2, "0")}-${val.getFullYear()}`;
+}
+if (typeof val === "number" && val > 20000) {
+const d = new Date((val - 25569) * 86400 * 1000);
+return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+}
+const str = String(val || "").trim().split(" ")[0];
+if (!str) return "-";
+const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+if (isoMatch) {
+return `${isoMatch[3].padStart(2, "0")}-${isoMatch[2].padStart(2, "0")}-${isoMatch[1]}`;
+}
+return str.replace(/\//g, "-");
+}
+
+function parseAmount(raw) {
+const num = parseFloat(String(raw || "0").replace(/,/g, "").replace(/[^\d.-]/g, "").trim());
+return Number.isFinite(num) ? num : 0;
+}
+
+function normalizeMonth(raw) {
+const str = String(raw || "").trim();
+if (!str) return "";
+if (/^\d{5}(\.\d+)?$/.test(str)) {
+const serial = Math.floor(Number(str));
+if (serial > 30000 && serial < 70000) {
+const date = new Date((serial - 25569) * 86400 * 1000);
+return `${String(date.getUTCMonth() + 1).padStart(2, "0")}-${date.getUTCFullYear()}`;
+}
+}
+const map = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+const m1 = str.match(/^([A-Za-z]{3})[-/\s](\d{2,4})$/);
+if (m1 && map[m1[1].toLowerCase()]) {
+const yy = m1[2].length === 2 ? `20${m1[2]}` : m1[2];
+return `${map[m1[1].toLowerCase()]}-${yy}`;
+}
+const mDate = str.match(/^\d{1,2}[-/](\d{1,2})[-/](\d{4})$/);
+if (mDate) return `${mDate[1].padStart(2, "0")}-${mDate[2]}`;
+const m3 = str.match(/^(\d{1,2})[-/](\d{4})$/);
+if (m3) return `${m3[1].padStart(2, "0")}-${m3[2]}`;
+return str;
+}
+
+function sanitizeFirebaseKey(str) {
+return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
+}
+
+function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
+function normalizeIdentityName(name) { return String(name || "").replace(/\s+/g, " ").trim().toUpperCase(); }
+function toWorkerList(entry) {
+if (!entry || typeof entry !== "object") return [];
+if (Array.isArray(entry)) return entry.filter(w => w && typeof w === "object");
+if ("n" in entry || "p" in entry || "id" in entry) return [entry];
+return Object.values(entry).filter(w => w && typeof w === "object");
+}
+
+async function readPrimarySheetOnly(file, statusEl) {
+const buffer = await file.arrayBuffer();
+const workbook = XLSX.read(buffer, { type: "array", raw: true });
+const firstSheetName = workbook.SheetNames[0];
+if (statusEl) statusEl.textContent = `फ़ाइल "${file.name}" की शीट "${firstSheetName}" पढ़ी जा रही है...`;
+await new Promise(r => setTimeout(r, 15));
+const jsonRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], { defval: "" });
+const fallbackMonth = normalizeMonth(firstSheetName);
+return jsonRows.map(r => {
+const obj = {};
+for (const [k, v] of Object.entries(r)) obj[String(k).trim().toUpperCase()] = v;
+if (!obj["MONTH"] && !obj["PAY_MONTH"] && !obj["BILL_MONTH"]) obj["MONTH"] = fallbackMonth;
+return obj;
+});
+}
+
+function processRowsIntoData(combinedRows, existing) {
+const headsList = [...(existing.heads || [])];
+const headIndexMap = new Map();
+headsList.forEach((item, idx) => headIndexMap.set(`${item.p}|||${item.h}`, idx));
+const monthsSet = new Set((existing.months || []).map(normalizeMonth).filter(Boolean));
+const workerBuckets = new Map();
+
+for (const [idKey, entry] of Object.entries(existing.workers || {})) {
+const list = toWorkerList(entry);
+const nameMap = new Map();
+list.forEach(w => nameMap.set(normalizeIdentityName(w.n) || "UNKNOWN", JSON.parse(JSON.stringify(w))));
+if (nameMap.size > 0) workerBuckets.set(idKey, nameMap);
+}
+
+const uploadingMonths = new Set();
+for (const row of combinedRows) {
+const m = normalizeMonth(getCol(row, ["MONTH", "PAY_MONTH", "BILL_MONTH"]));
+if (m) uploadingMonths.add(m);
+}
+
+for (const nameMap of workerBuckets.values()) {
+for (const w of nameMap.values()) {
+if (!w.p) continue;
+for (const hIdx of Object.keys(w.p)) {
+const cleanMonthMap = {};
+for (const [rawM, val] of Object.entries(w.p[hIdx])) {
+const normM = normalizeMonth(rawM);
+if (!uploadingMonths.has(normM)) cleanMonthMap[normM] = Number(val) || 0;
+}
+w.p[hIdx] = cleanMonthMap;
+}
+}
+}
+
+for (const row of combinedRows) {
+const rawId = getCol(row, ["ASHA_ID", "ASHA ID", "ASHAID", "ID"]);
+const idKey = safeKey(rawId);
+if (!idKey || idKey.includes("TOTAL")) continue;
+const rawName = getCol(row, ["ASHA_NAME", "ASHA NAME", "NAME"]).replace(/\s+/g, " ").trim();
+if (rawName.toUpperCase().includes("TOTAL")) continue;
+const nameKey = normalizeIdentityName(rawName) || "UNKNOWN";
+const month = normalizeMonth(getCol(row, ["MONTH", "PAY_MONTH", "BILL_MONTH"]));
+if (month) monthsSet.add(month);
+const program = getCol(row, ["PROGRAM NAME", "PROGRAM", "SCHEME", "PROG_NAME"]) || "Other";
+const head = getCol(row, ["HEAD", "HEAD NAME", "INCENTIVE HEAD", "ACTIVITY"]).replace(/\s+/g, " ");
+if (!head || head.toUpperCase() === "TOTAL") continue;
+
+const headKey = `${program}|||${head}`;
+let hIdx = headIndexMap.get(headKey);
+if (hIdx === undefined) {
+hIdx = headsList.length;
+headIndexMap.set(headKey, hIdx);
+headsList.push({ p: program, h: head });
+}
+
+if (!workerBuckets.has(idKey)) workerBuckets.set(idKey, new Map());
+const nameMap = workerBuckets.get(idKey);
+let w = nameMap.get(nameKey);
+if (!w) {
+w = {
+id: rawId, n: rawName,
+b: getCol(row, ["BLOCK", "BLOCK NAME"]),
+s: getCol(row, ["SC", "SUB CENTER", "SUB_CENTER", "SUBCENTER"]),
+v: getCol(row, ["VILLAGE", "VILLAGE NAME"]),
+t: 0, p: {}
+};
+nameMap.set(nameKey, w);
+}
+const amount = parseAmount(getCol(row, ["AMOUNT", "PAID_AMOUNT", "NET_AMOUNT", "TOTAL"]));
+if (amount > 0 && month) {
+if (!w.p) w.p = {};
+if (!w.p[hIdx]) w.p[hIdx] = {};
+w.p[hIdx][month] = (Number(w.p[hIdx][month]) || 0) + amount;
+}
+}
+
+const finalWorkers = {};
+let totalAllWorkers = 0, totalIndividualAshas = 0, duplicateIdCount = 0;
+for (const [idKey, nameMap] of workerBuckets.entries()) {
+const list = Array.from(nameMap.values());
+list.forEach(w => {
+let grandTotal = 0;
+if (w.p) {
+for (const hIdx of Object.keys(w.p)) {
+for (const m of Object.keys(w.p[hIdx])) grandTotal += Number(w.p[hIdx][m]) || 0;
+}
+}
+w.t = grandTotal;
+totalAllWorkers += grandTotal;
+totalIndividualAshas++;
+});
+if (list.length > 1) { duplicateIdCount++; finalWorkers[idKey] = list; }
+else if (list.length === 1) finalWorkers[idKey] = list[0];
+}
+
+return { payload: { heads: headsList, months: Array.from(monthsSet).sort(), workers: finalWorkers }, totalAllWorkers, totalIndividualAshas, duplicateIdCount };
+}
+
+async function refreshStatus() {
+const snap = await get(rootRef);
+const statusEl = document.getElementById("uploadStatus");
+if (snap.exists()) {
+const d = snap.val();
+let totalAshas = 0;
+for (const entry of Object.values(d.workers || {})) totalAshas += toWorkerList(entry).length;
+const offCount = Object.keys(d.officers || {}).length;
+statusEl.innerHTML = `📊 <strong>ASHA डेटाबेस:</strong> ${totalAshas.toLocaleString()} आशा • 👮 ${offCount} अधिकारी • माह: <strong>${(d.months || []).join(", ") || "-"}</strong>`;
+
+const jsyData = d.jsy_portal;
+if (jsyData && jsyData.records) {
+const uniqueDates = Array.from(new Set(jsyData.records.map(r => r.date))).join(", ");
+document.getElementById("jsyStatus").innerHTML = `✅ <strong>JSY सक्रिय दिनांक:</strong> ${uniqueDates} (कुल ${jsyData.records.length} रिकॉर्ड)`;
+} else {
+document.getElementById("jsyStatus").textContent = "अभी कोई JSY डेटा अपलोड नहीं है।";
+}
+
+const abhaData = d.abha_portal;
+if (abhaData && abhaData.records) {
+const uniqueAbhaDates = Array.from(new Set(abhaData.records.map(r => r.date))).join(", ");
+const sampleRec = abhaData.records[0] || {};
+const isNewFmt = ("m" in sampleRec || "off" in sampleRec || "vf" in sampleRec);
+const totMembers = abhaData.records.reduce((s, r) => s + (Number(r.m ?? r.pop) || 0), 0);
+const totAbha = abhaData.records.reduce((s, r) => s + ((Number(r.off) || 0) + (Number(r.on) || 0) || (Number(r.created) || 0)), 0);
+const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
+document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA (${isNewFmt ? "नया फॉर्मेट" : "पुराना फॉर्मेट"}) सक्रिय दिनांक:</strong> ${uniqueAbhaDates}<br>📍 कुल इकाइयां: <strong>${abhaData.records.length}</strong> | कुल सदस्य: <strong>${totMembers.toLocaleString("en-IN")}</strong> | निर्मित ABHA: <strong>${totAbha.toLocaleString("en-IN")} (${pct}%)</strong>`;
+} else {
+document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है (abha.html में 01-12-2026 डिफ़ॉल्ट सक्रिय)।";
+}
+
+const delEkavachRows = d.mh_delivery_ekavach?.rows || [];
+const delEkavachTxt = delEkavachRows.length
+? `✅ <strong>Delivery (e-Kavach):</strong> ${delEkavachRows.length} इकाइयां (${d.mh_delivery_ekavach.latestDate || d.mh_delivery_ekavach.fileName})`
+: "⚪ <strong>Delivery (e-Kavach):</strong> डेटा प्रतीक्षित";
+
+const ancRows = d.mh_anc_ekavach?.rows || [];
+const ancTxt = ancRows.length
+? `✅ <strong>ANC (e-Kavach):</strong> ${ancRows.length} इकाइयां (${d.mh_anc_ekavach.latestDate || d.mh_anc_ekavach.fileName})`
+: "⚪ <strong>ANC (e-Kavach):</strong> डेटा प्रतीक्षित";
+
+const instRows = d.mh_inst_delivery?.rows || [];
+const instMonths = Array.from(new Set(instRows.map(r => r.month).filter(Boolean))).join(", ");
+const instTxt = instRows.length
+? `✅ <strong>Institutional Delivery:</strong> ${instRows.length} रिकॉर्ड (${instMonths || d.mh_inst_delivery.fileName})`
+: "⚪ <strong>Institutional Delivery:</strong> डेटा प्रतीक्षित";
+
+const mdsrRows = d.mh_maternal_death?.rows || [];
+const mdsrTxt = mdsrRows.length
+? `✅ <strong>Maternal Death (MDSR):</strong> ${mdsrRows.length} मामले (${d.mh_maternal_death.updatedAt || d.mh_maternal_death.fileName})`
+: "⚪ <strong>Maternal Death (MDSR):</strong> डेटा प्रतीक्षित";
+
+const cdrRows = d.mh_child_death?.rows || [];
+const cdrTxt = cdrRows.length
+? `✅ <strong>Child Death (CDR):</strong> ${cdrRows.length} मामले (${d.mh_child_death.updatedAt || d.mh_child_death.fileName})`
+: "⚪ <strong>Child Death (CDR):</strong> डेटा प्रतीक्षित";
+
+const ncdTxt = d.ncd_screening?.units
+? `✅ <strong>NCD Screening:</strong> ${d.ncd_screening.units.length} इकाइयां (${d.ncd_screening.reportTitle || "Updated"})`
+: "⚪ <strong>NCD Screening:</strong> डिफ़ॉल्ट डेटा सक्रिय";
+const qaTxt = d.quality_assurance?.rows
+? `✅ <strong>Quality Assurance:</strong> ${d.quality_assurance.rows.length} इकाइयां (${d.quality_assurance.fileName})`
+: "⚪ <strong>Quality Assurance:</strong> डिफ़ॉल्ट 154 इकाइयां सक्रिय";
+const rbskTxt = d.rbsk?.rows
+? `✅ <strong>RBSK:</strong> ${d.rbsk.rows.length} रिकॉर्ड (${d.rbsk.fileName})`
+: "⚪ <strong>RBSK:</strong> डेटा प्रतीक्षित";
+
+const choDates = Array.isArray(d.tele_cho?.availableDates) ? d.tele_cho.availableDates.filter(Boolean) : [];
+const moDates = Array.isArray(d.tele_mo?.availableDates) ? d.tele_mo.availableDates.filter(Boolean) : [];
+const choTxt = choDates.length ? `CHO: ${choDates.length} दिन (${d.tele_cho.cycleLabel || (d.tele_cho.latestDate || choDates[choDates.length - 1])})` : "";
+const moTxt = moDates.length ? `MO: ${moDates.length} दिन (${d.tele_mo.cycleLabel || (d.tele_mo.latestDate || moDates[moDates.length - 1])})` : "";
+const teleSummary = [choTxt, moTxt].filter(Boolean).join(" | ");
+const teleTxt = teleSummary
+? `✅ <strong>Tele Consultation:</strong> ${teleSummary}`
+: "⚪ <strong>Tele Consultation:</strong> डेटा प्रतीक्षित";
+
+document.getElementById("newProgramStatus").innerHTML = `
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
+<div>${delEkavachTxt}</div>
+<div>${ancTxt}</div>
+<div>${instTxt}</div>
+<div>${mdsrTxt}</div>
+<div>${cdrTxt}</div>
+<div>${ncdTxt}</div>
+<div>${qaTxt}</div>
+<div>${rbskTxt}</div>
+<div>${teleTxt}</div>
+</div>
+`;
+}
+}
+
+// 1. ASHA Upload
+document.getElementById("uploadCsvBtn").addEventListener("click", async () => {
+const files = document.getElementById("csvFileInput").files;
+const statusEl = document.getElementById("uploadStatus");
+if (!files.length) return alert("पहले ASHA Excel/CSV फ़ाइल चुनें।");
+const existingSnap = await get(rootRef);
+const existing = existingSnap.exists() ? existingSnap.val() : { heads: [], months: [], workers: {} };
+let combinedRows = [];
+for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
+const { payload, totalAllWorkers, totalIndividualAshas } = processRowsIntoData(combinedRows, existing);
+await update(rootRef, payload);
+statusEl.innerHTML = `✅ <strong>ASHA अपलोड सफल!</strong> ${totalIndividualAshas.toLocaleString()} आशा • कुल राशि: ₹${Math.round(totalAllWorkers).toLocaleString("en-IN")}`;
+});
+
+// Inspect ASHA ID
+document.getElementById("inspectBtn").addEventListener("click", async () => {
+const files = document.getElementById("csvFileInput").files;
+const targetId = document.getElementById("inspectAshaId").value.trim();
+const statusEl = document.getElementById("uploadStatus");
+if (!files.length) return alert("पहले फ़ाइल चुनें।");
+let combinedRows = [];
+for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
+const { payload } = processRowsIntoData(combinedRows, { heads: [], months: [], workers: {} });
+const matchedList = toWorkerList(payload.workers[safeKey(targetId)]);
+document.getElementById("auditSummary").textContent = matchedList.length
+? matchedList.map(w => `${w.n} (${w.b}): ₹${w.t.toLocaleString("en-IN")}`).join(" | ")
+: `ID "${targetId}" फ़ाइल में नहीं मिली।`;
+document.getElementById("auditPreviewBox").classList.remove("hidden");
+});
+
+// 2. JSY Upload
+document.getElementById("uploadJsyBtn").addEventListener("click", async () => {
+const file = document.getElementById("jsyFileInput").files[0];
+if (!file) return alert("पहले JSY Excel/CSV फ़ाइल चुनें।");
+
+const fileDateLabel = file.name.replace(/\.[^.]+$/, "").trim();
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array" });
+const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+
+const newRecords = raw.map(r => ({
+date: fileDateLabel || formatExcelDate(r.Date || r.DATE),
+fileName: file.name,
+block: String(r.Block || r.BLOCK || "").trim(),
+facility: String(r.facility_name_id || r.FACILITY_NAME_ID || r.Facility || "").trim(),
+del: Number(r.total_deliveries || 0),
+pin: Number(r.pin_verified || 0),
+jsy: Number(r.jsy_verified || 0),
+reg: Number(r.beneficiaries_registered || 0),
+moic: Number(r.moic_approvals || 0),
+prop: Number(r.proposals_initiated || 0),
+pay: Number(r.payments_made || 0)
+})).filter(x => x.block && x.facility);
+
+const snap = await get(jsyRef);
+const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r.date !== fileDateLabel) : [];
+const mergedRecords = [...oldRecords, ...newRecords];
+
+await set(jsyRef, {
+updatedAt: new Date().toLocaleString("hi-IN"),
+latestDate: fileDateLabel,
+records: mergedRecords
+});
+refreshStatus();
+alert(`फ़ाइल "${file.name}" (दिनांक: ${fileDateLabel}) के ${newRecords.length} केंद्रों का डेटा सेव हो गया!`);
+});
+
+// 3. ABHA Upload (NEW 9-COLUMN FORMAT + FIREBASE + DASHBOARD SYNC)
+document.getElementById("uploadAbhaBtn").addEventListener("click", async () => {
+const file = document.getElementById("abhaFileInput").files[0];
+if (!file) return alert("पहले ABHA Excel/CSV फ़ाइल चुनें।");
+
+const btn = document.getElementById("uploadAbhaBtn");
+btn.disabled = true;
+btn.textContent = "ABHA डेटा प्रोसेस एवं अपलोड हो रहा है...";
+
+try {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const fileDateLabel = dateMatch ? dateMatch[1].replace(/\//g, "-") : file.name.replace(/\.[^.]+$/, "").trim();
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array" });
+const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+
+let sumVhir = 0, sumRi = 0, sumSm = 0, sumMembers = 0, sumOff = 0, sumOn = 0, sumSeeded = 0;
+
+const newRecords = raw.map(r => {
+const norm = {};
+for (const [k, v] of Object.entries(r)) {
+norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+}
+
+const rawBlock = String(norm["BLOCK"] || norm["BLOCK NAME"] || "").trim();
+const location = String(norm["LOCATION"] || norm["SUB CENTER"] || norm["SC"] || "").trim();
+if (!rawBlock || !location || rawBlock.toUpperCase() === "TOTAL") return null;
+
+const b = normalizeAyodhyaBlock(rawBlock);
+const vf = Number(String(norm["VHIR FAMILY"] || 0).replace(/,/g, "")) || 0;
+const rf = Number(String(norm["RI FAMILY"] || 0).replace(/,/g, "")) || 0;
+const sf = Number(String(norm["SAFE MOTHERHOOD FAMILY"] || 0).replace(/,/g, "")) || 0;
+const m = Number(String(norm["TOTAL MEMBERS"] || norm["POPULATION"] || 0).replace(/,/g, "")) || 0;
+const off = Number(String(norm["OFFLINE ABHA NUMBERS"] || norm["OFFLINE ABHA"] || 0).replace(/,/g, "")) || 0;
+const on = Number(String(norm["ONLINE ABHA NUMBERS"] || norm["ONLINE ABHA"] || 0).replace(/,/g, "")) || 0;
+const sd = Number(String(norm["TOTAL SEEDED ABHA NUMBER"] || norm["SEEDED ABHA"] || 0).replace(/,/g, "")) || 0;
+
+sumVhir += vf;
+sumRi += rf;
+sumSm += sf;
+sumMembers += m;
+sumOff += off;
+sumOn += on;
+sumSeeded += sd;
+
+return {
+date: fileDateLabel,
+fileName: file.name,
+b,
+l: location,
+vf,
+rf,
+sf,
+m,
+off,
+on,
+sd
+};
+}).filter(Boolean);
+
+if (!newRecords.length) {
+throw new Error("फ़ाइल में नए फॉर्मेट के कॉलम (Block, Location, Total Members, Offline ABHA Numbers, Online ABHA Numbers) नहीं मिले।");
+}
+
+const snap = await get(abhaRef);
+const oldRecords = snap.exists()
+? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel)
+: [];
+const mergedRecords = [...oldRecords, ...newRecords];
+
+await set(abhaRef, {
+schemaVersion: "ABHA_NEW_FORMAT_V2",
+updatedAt: new Date().toLocaleString("hi-IN"),
+latestDate: fileDateLabel,
+records: mergedRecords
+});
+
+const totalCreated = sumOff + sumOn;
+const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) : "0.00";
+
+refreshStatus();
+alert(
+`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
+`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
+`📍 कुल लोकेशन: ${newRecords.length}\n` +
+`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
+`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
+`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
+`🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
+);
+} catch (err) {
+alert("❌ ABHA अपलोड त्रुटि: " + err.message);
+} finally {
+btn.disabled = false;
+btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Dashboard)";
+}
+});
+
+// 4. SECTION 4 UPLOADER
+const PROGRAM_HINTS = {
+mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।",
+mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
+mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
+mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें। यह सीधे <b>Program Review Portal → 1. Maternal Health → Maternal Death</b> और <b>MDSR Dashboard</b> दोनों में लाइव हो जाएगी।",
+mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>DOB व DOD से Age Group</b>, <b>Place of Death</b>, <b>Form 4A/2A Cause of Death</b> और <b>सभी 11 Blocks + Urban</b> को मैप करके सेव कर देगी।",
+ncd_screening: "💡 <strong>NCD Screening:</strong> सीधे <b>'Composite'</b> शीट वाली Excel फ़ाइल चुनें।",
+quality_assurance: "💡 <strong>Quality Assurance:</strong> NQAS Excel फ़ाइल चुनें।",
+rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।",
+tele_consultation: "💡 <strong>Tele Consultation (21 से 20 मासिक चक्र):</strong> CHO के लिए <b>CHO_DD-MM-YYYY.xlsx</b> और MO के लिए <b>MOTC_DD-MM-YYYY.xlsx</b> अपलोड करें। एक ही चक्र (21 से 20 तारीख) की सभी पुरानी फ़ाइलें सुरक्षित रहेंगी और नई फ़ाइल जुड़ती जाएगी।"
+};
+
+document.getElementById("newProgramSelect").addEventListener("change", (e) => {
+const val = e.target.value;
+document.getElementById("newProgramHint").innerHTML = PROGRAM_HINTS[val] || "";
+const dateWrap = document.getElementById("teleDateWrap");
+const mdsrLinkBtn = document.getElementById("openMdsrBtn");
+if (val === "tele_consultation") {
+dateWrap.classList.remove("hidden");
+} else {
+dateWrap.classList.add("hidden");
+}
+if (val === "mh_maternal_death") {
+mdsrLinkBtn.classList.remove("hidden");
+} else {
+mdsrLinkBtn.classList.add("hidden");
+}
+});
+
+document.getElementById("newProgramFile").addEventListener("change", (e) => {
+if (document.getElementById("newProgramSelect").value !== "tele_consultation") return;
+const f = e.target.files[0];
+if (!f) {
+if (teleDateInput) teleDateInput.value = "";
+return;
+}
+const upperName = f.name.toUpperCase();
+const roleSel = document.getElementById("teleRoleSelect");
+if (roleSel) {
+if (upperName.includes("MO")) roleSel.value = "tele_mo";
+else if (upperName.includes("CHO")) roleSel.value = "tele_cho";
+}
+const parsedDate = parseFlexibleDate(f.name);
+if (teleDateInput) {
+teleDateInput.value = parsedDate ? parsedDate.iso : "";
+}
+});
+
+document.getElementById("uploadNewProgramBtn").addEventListener("click", async () => {
+const prog = document.getElementById("newProgramSelect").value;
+const files = document.getElementById("newProgramFile").files;
+const file = files[0];
+const btn = document.getElementById("uploadNewProgramBtn");
+if (!file) return alert("कृपया पहले Excel / CSV फ़ाइल चुनें।");
+
+btn.disabled = true;
+btn.textContent = "प्रोसेस एवं अपलोड हो रहा है...";
+
+try {
+if (prog === "mh_maternal_death") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", cellDates: true });
+const sheetName = wb.SheetNames.includes("MDSR Report") ? "MDSR Report" : wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+let headerIdx = rows.findIndex(r =>
+r.some(cell => String(cell).trim().toLowerCase() === "block") &&
+r.some(cell => String(cell).trim().toLowerCase().includes("deceased"))
+);
+if (headerIdx === -1) headerIdx = 3;
+
+const mdsrRows = [];
+for (let i = headerIdx + 1; i < rows.length; i++) {
+const r = rows[i];
+const blockRaw = String(r[1] || "").trim();
+const nameRaw = String(r[2] || "").trim();
+if (!blockRaw && !nameRaw) continue;
+if (blockRaw.toUpperCase() === "TOTAL") continue;
+
+let blockClean = normalizeAyodhyaBlock(blockRaw);
+
+let causeClean = String(r[8] || "").trim() || "Not Specified";
+if (causeClean.toLowerCase() === "cordiac arrest") causeClean = "Cardiac Arrest";
+if (causeClean.toLowerCase() === "obstract labour") causeClean = "Obstructed Labour";
+
+const auditRaw = String(r[15] || "").trim().toLowerCase();
+const auditClean = (auditRaw === "yes" || auditRaw === "y") ? "Yes" : "No";
+
+mdsrRows.push({
+sno: Number(r[0]) || (mdsrRows.length + 1),
+block: blockClean,
+name: nameRaw || "Unknown",
+age: Number(r[3]) || 0,
+husband: String(r[4] || "-").trim(),
+deathDate: formatFullDateCell(r[5]),
+place: String(r[6] || "Not Specified").trim(),
+facility: String(r[7] || "Not Specified").trim(),
+cause: causeClean,
+reviewer: String(r[9] || "-").trim(),
+submittedBy: String(r[10] || "-").trim(),
+reportDate: formatFullDateCell(r[11]),
+timing: String(r[12] || "Not Specified").trim(),
+designation: String(r[13] || "-").trim(),
+reportingPerson: String(r[14] || "-").trim(),
+audit: auditClean
+});
+}
+
+if (!mdsrRows.length) {
+throw new Error("फ़ाइल में वैध MDSR रिकॉर्ड (Block एवं Deceased Name) नहीं मिला।");
+}
+
+const auditYesCount = mdsrRows.filter(x => x.audit === "Yes").length;
+const auditNoCount = mdsrRows.length - auditYesCount;
+
+await set(child(rootRef, "mh_maternal_death"), {
+updatedAt: dateLabel,
+fileName: file.name,
+totalCases: mdsrRows.length,
+rows: mdsrRows
+});
+
+refreshStatus();
+alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${mdsrRows.length}\nAudited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}\n\nअब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
+return;
+}
+
+if (prog === "mh_child_death") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", cellDates: true });
+const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+let headerIdx = rows.findIndex(r =>
+r.some(cell => /^block$/i.test(String(cell).trim())) &&
+r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim()))
+);
+if (headerIdx === -1) headerIdx = 1;
+
+const topHdr = rows[headerIdx] || [];
+const subHdr = rows[headerIdx + 1] || [];
+const hasSubHeader = subHdr.some(c => /cause\s*of\s*death|direct\s*cod|final\s*diagnosis|form\s*1/i.test(String(c).trim()));
+const dataStartIdx = hasSubHeader ? headerIdx + 2 : headerIdx + 1;
+
+const findCol = (rxTop, rxSub = null, fallbackIdx = -1) => {
+for (let c = 0; c < Math.max(topHdr.length, subHdr.length); c++) {
+const t = String(topHdr[c] || "").trim();
+const s = String(subHdr[c] || "").trim();
+if (rxSub) {
+if (rxSub.test(s) && (!rxTop || rxTop.test(t) || t === "")) return c;
+} else if (rxTop && rxTop.test(t)) {
+return c;
+}
+}
+return fallbackIdx;
+};
+
+const idxBlock = findCol(/^block$/i, null, 3);
+const idxVillage = findCol(/^village$/i, null, 4);
+const idxChild = findCol(/child\s*name/i, null, 9);
+const idxGender = findCol(/^gender$/i, null, 10);
+const idxMother = findCol(/mother\s*name/i, null, 11);
+const idxFather = findCol(/father\s*name/i, null, 12);
+const idxDob = findCol(/date.*birth/i, null, 13);
+const idxDod = findCol(/date.*death/i, null, 14);
+const idxPlace = findCol(/place\s*of\s*death/i, null, 16);
+const idxSubBy = findCol(/submitted\s*by/i, null, 17);
+
+const idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26);
+const idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
+const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25);
+const idx4aIndirect = findCol(null, /^indirect\s*cod$/i, 22);
+const idx2aCause = findCol(/form\s*2a/i, /cause\s*of\s*death/i, 19);
+
+const cdrRows = [];
+for (let i = dataStartIdx; i < rows.length; i++) {
+const r = rows[i] || [];
+const rawBlock = String(r[idxBlock] || "").trim();
+if (!rawBlock || /^total$/i.test(rawBlock)) continue;
+
+const blockClean = normalizeAyodhyaBlock(rawBlock);
+const dobFmt = formatFullDateCell(r[idxDob]);
+const dodFmt = formatFullDateCell(r[idxDod]);
+const { ageDays, ageDisplay, ageGroup } = computeCdrAgeDetails(r[idxDob], r[idxDod]);
+const { placeCategory, facilityDetail } = cleanCdrPlaceDetails(r[idxPlace]);
+
+const reason =
+cleanCdrReasonValue(r[idx4aFinal]) ||
+cleanCdrReasonValue(r[idx4aDirect]) ||
+cleanCdrReasonValue(r[idx4aProvDeath]) ||
+cleanCdrReasonValue(r[idx4aIndirect]) ||
+cleanCdrReasonValue(r[idx2aCause]) ||
+"Not Specified";
+
+cdrRows.push({
+sno: cdrRows.length + 1,
+block: blockClean,
+village: String(r[idxVillage] || "-").trim() || "-",
+childName: String(r[idxChild] || "Baby").trim() || "Baby",
+gender: String(r[idxGender] || "-").trim() || "-",
+motherName: String(r[idxMother] || "-").trim() || "-",
+fatherName: String(r[idxFather] || "-").trim() || "-",
+dob: dobFmt,
+deathDate: dodFmt,
+ageDays,
+ageDisplay,
+ageGroup,
+place: placeCategory,
+facility: facilityDetail,
+reason,
+submittedBy: String(r[idxSubBy] || "-").trim() || "-"
+});
+}
+
+if (!cdrRows.length) {
+throw new Error("फ़ाइल में वैध CDR रिकॉर्ड (Block कॉलम सहित) नहीं मिला।");
+}
+
+await set(child(rootRef, "mh_child_death"), {
+updatedAt: dateLabel,
+fileName: file.name,
+totalCases: cdrRows.length,
+rows: cdrRows
+});
+
+refreshStatus();
+alert(`✅ Child Death (CDR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${cdrRows.length}\n\nअब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
+return;
+}
+
+if (prog === "mh_delivery_ekavach") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) {
+clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+}
+const block = String(clean["BLOCK NAME"] || clean["BLOCK"] || "").trim();
+const facility = String(clean["FACILITY"] || clean["LOCATION"] || clean["SC"] || "").trim();
+const pubDel = Number(clean["DELIVERIES AT PUBLIC FACILITY"] || 0) || 0;
+const pvtDel = Number(clean["DELIVERIES AT PRIVATE FACILITY"] || 0) || 0;
+const instDel = Number(clean["INSTITUTIONAL DELIVERIES"] || 0) || 0;
+const homeDel = Number(clean["HOME DELIVERIES"] || 0) || 0;
+const oosDel = Number(clean["DELIVERIES AT OUT OF STATE FACILITY"] || 0) || 0;
+const totalDel = Number(clean["TOTAL NO. OF DELIVERIES"] || clean["TOTAL DELIVERIES"] || 0) || 0;
+
+return { date: dateLabel, block, facility, pubDel, pvtDel, instDel, homeDel, oosDel, totalDel };
+}).filter(x => x.block && x.facility && x.block.toUpperCase() !== "TOTAL");
+
+if (!parsed.length) throw new Error("फ़ाइल में वैध Block Name और Facility कॉलम नहीं मिला।");
+
+const delRef = child(rootRef, "mh_delivery_ekavach");
+const prevSnap = await get(delRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+const keptOld = prevRows.filter(r => r && r.date !== dateLabel);
+const merged = [...keptOld, ...parsed];
+
+const sumTot = parsed.reduce((s, x) => s + x.totalDel, 0);
+const sumInst = parsed.reduce((s, x) => s + x.instDel, 0);
+
+await set(delRef, {
+updatedAt: new Date().toLocaleString("hi-IN"),
+latestDate: dateLabel,
+fileName: file.name,
+rows: merged
+});
+
+refreshStatus();
+alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
+return;
+}
+
+if (prog === "mh_anc_ekavach") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
+
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) {
+clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+}
+const block = String(clean["BLOCK"] || "").trim();
+const location = String(clean["LOCATION"] || clean["SC"] || clean["SUB CENTER"] || "").trim();
+const ancReg = Number(clean["ANC REGISTRATION"] || 0) || 0;
+const firstTri = Number(clean["ANC REGISTRATION IN 1ST TRIMESTER"] || 0) || 0;
+const ancServ = Number(clean["PW RECEIVED ANC SERVICES"] || 0) || 0;
+const fourAnc = Number(clean["PW RECEIVED 4 OR MORE ANC"] || 0) || 0;
+const hb11 = Number(clean["PW HAVING HB<11"] || 0) || 0;
+const hb7 = Number(clean["PW HAVING HB<7"] || 0) || 0;
+const hrp = Number(clean["HRP IDENTIFICATION"] || 0) || 0;
+
+return { date: dateLabel, block, location, ancReg, firstTri, ancServ, fourAnc, hb11, hb7, hrp };
+}).filter(x => x.block && x.location && x.block.toUpperCase() !== "TOTAL");
+
+if (!parsed.length) throw new Error("फ़ाइल में वैध Block और Location कॉलम नहीं मिला।");
+
+const ancRef = child(rootRef, "mh_anc_ekavach");
+const prevSnap = await get(ancRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+const keptOld = prevRows.filter(r => r && r.date !== dateLabel);
+const merged = [...keptOld, ...parsed];
+
+const sumReg = parsed.reduce((s, x) => s + x.ancReg, 0);
+const sum1st = parsed.reduce((s, x) => s + x.firstTri, 0);
+
+await set(ancRef, {
+updatedAt: new Date().toLocaleString("hi-IN"),
+latestDate: dateLabel,
+fileName: file.name,
+rows: merged
+});
+
+refreshStatus();
+alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
+return;
+}
+
+if (prog === "mh_inst_delivery") {
+let incomingRecords = [];
+for (const f of files) {
+const buf = await f.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+const fallbackMonth = f.name.replace(/\.[^.]+$/, "").trim();
+
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) {
+clean[String(k).replace(/\s+/g, " ").trim()] = v;
+}
+const month = formatHmisMonthLabel(clean["Month"] || clean["MONTH"]) || fallbackMonth;
+const block = String(clean["Block Name"] || clean["Block"] || clean["BLOCK"] || "").trim();
+const facilityType = String(clean["Facility Type"] || clean["Type"] || "").trim();
+const facilityName = String(clean["Facility Name"] || clean["Facility"] || "").trim();
+const ownership = String(clean["Ownership"] || clean["OWNERSHIP"] || "").trim();
+
+const instDel = pickNumericCol(
+clean,
+["2.2. :: Number of Institutional Deliveries conducted (Including C-Sections)", "2.2. :: Number of Institutional Deliveries conducted"],
+/^2\.2\.|institutional\s*deliver/i
+);
+const cSection = pickNumericCol(
+clean,
+["3.1. :: Total number of C -Section deliveries performed", "3.1. :: Total number of C-Section deliveries performed"],
+/^3\.1\.|total.*c\s*-?\s*section/i
+);
+const nightCs = pickNumericCol(
+clean,
+["3.1.1. :: Out of total C-sections, number performed at night (8 PM- 8 AM)", "3.1.1. :: Out of total C-sections, number performed at night (8 PM-8 AM)"],
+/^3\.1\.1\.|night.*8\s*pm/i
+);
+
+return { month, block, facilityType, facilityName, ownership, instDel, cSection, nightCs };
+}).filter(x => x.block && x.facilityName && x.block.toUpperCase() !== "TOTAL");
+
+incomingRecords = incomingRecords.concat(parsed);
+}
+
+if (!incomingRecords.length) {
+throw new Error("फ़ाइल में वैध Block Name और Facility Name नहीं मिला।");
+}
+
+const instRef = child(rootRef, "mh_inst_delivery");
+const prevSnap = await get(instRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+
+const uploadingMonths = new Set(incomingRecords.map(r => r.month));
+const keptOld = prevRows.filter(r => r && !uploadingMonths.has(r.month));
+const merged = [...keptOld, ...incomingRecords];
+
+const sumDel = incomingRecords.reduce((s, r) => s + r.instDel, 0);
+const sumCs = incomingRecords.reduce((s, r) => s + r.cSection, 0);
+
+await set(instRef, {
+updatedAt: new Date().toLocaleString("hi-IN"),
+fileName: files[files.length - 1].name,
+rows: merged
+});
+
+refreshStatus();
+alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!\nमाह: ${Array.from(uploadingMonths).join(", ")}\nकुल इकाइयां: ${incomingRecords.length}\nकुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
+return;
+}
+
+if (prog === "tele_consultation") {
+let teleRole = document.getElementById("teleRoleSelect")?.value || "tele_cho";
+const manualSelectedIso = document.getElementById("teleReportDate")?.value;
+let allIncomingRows = [];
+let totalUploadedTC = 0;
+const uploadedDatesSet = new Set();
+
+for (const f of files) {
+const fBuf = await f.arrayBuffer();
+const fWb = XLSX.read(fBuf, { type: "array", raw: false });
+const firstSheet = fWb.Sheets[fWb.SheetNames[0]];
+const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+const parsedFromFile = parseFlexibleDate(f.name);
+let parsedDate = parsedFromFile || (files.length === 1 && manualSelectedIso ? parseFlexibleDate(manualSelectedIso) : null);
+
+if (!parsedDate && rawJson.length > 0) {
+const rowDateRaw = rawJson[0]["Date"] || rawJson[0]["DATE"] || rawJson[0]["Report Date"] || "";
+parsedDate = parseFlexibleDate(rowDateRaw);
+}
+
+if (!parsedDate || !parsedDate.iso) {
+throw new Error(`फ़ाइल "${f.name}" में दिनांक नहीं मिली! कृपया फ़ाइल के नाम में दिनांक रखें (जैसे CHO_28-11-2026.xlsx) या ऊपर दिनांक चुनें।`);
+}
+
+if (rawJson.length > 0) {
+const headersUpper = Object.keys(rawJson[0]).map(k => k.trim().toUpperCase());
+if (headersUpper.includes("MO NAME") || headersUpper.includes("DOCTOR NAME")) {
+teleRole = "tele_mo";
+const roleSel = document.getElementById("teleRoleSelect");
+if (roleSel) roleSel.value = "tele_mo";
+}
+}
+
+const isoDate = parsedDate.iso;
+const displayDate = parsedDate.ddmmyyyy;
+uploadedDatesSet.add(isoDate);
+
+const parsedRows = rawJson.map(row => {
+const upperMap = {};
+for (const [k, v] of Object.entries(row)) {
+const trimmedKey = sanitizeFirebaseKey(k || "COL") || "COL";
+upperMap[trimmedKey.toUpperCase()] = v === undefined || v === null ? "" : (typeof v === "string" ? v.trim() : v);
+}
+
+const block = String(upperMap["BLOCK"] || upperMap["BLOCK NAME"] || "").trim();
+const facility = String(upperMap["FACILITY NAME"] || upperMap["FACILITY"] || upperMap["HWC"] || "").trim();
+const user = String(upperMap["MO NAME"] || upperMap["USER NAME"] || upperMap["CHO NAME"] || upperMap["DOCTOR NAME"] || upperMap["NAME"] || "").trim();
+const tc = Number(String(upperMap["TELE CONSULTATION"] || upperMap["TOTAL TELECONSULTATION"] || upperMap["TELECONSULTATION"] || upperMap["TC"] || 0).replace(/,/g, "")) || 0;
+
+totalUploadedTC += tc;
+return { isoDate, date: displayDate, block, facility, user, tc };
+}).filter(r => r.block && r.block.toUpperCase() !== "TOTAL");
+
+allIncomingRows = allIncomingRows.concat(parsedRows);
+}
+
+if (allIncomingRows.length === 0) {
+throw new Error("फ़ाइल में वैध Block / Tele Consultation डेटा नहीं मिला।");
+}
+
+const sortedIncomingIso = Array.from(uploadedDatesSet).sort();
+const latestIncomingIso = sortedIncomingIso[sortedIncomingIso.length - 1];
+const activeCycle = get21To20Cycle(latestIncomingIso);
+
+const validIncomingRows = allIncomingRows.filter(
+r => r.isoDate >= activeCycle.startIso && r.isoDate <= activeCycle.endIso
+);
+const validIncomingIsoSet = new Set(validIncomingRows.map(r => r.isoDate));
+
+const roleRef = child(rootRef, teleRole);
+const roleSnap = await get(roleRef);
+const prevRoleData = roleSnap.exists() ? roleSnap.val() : {};
+
+const existingRows = (Array.isArray(prevRoleData.rows) ? prevRoleData.rows : [])
+.map(r => {
+if (!r) return null;
+const p = parseFlexibleDate(r.isoDate || r.date || r.Date);
+if (!p) return null;
+return {
+isoDate: p.iso,
+date: p.ddmmyyyy,
+block: String(r.block || r.Block || "").trim(),
+facility: String(r.facility || r["Facility Name"] || "").trim(),
+user: String(r.user || r.userName || r["MO Name"] || r["User Name"] || "").trim(),
+tc: Number(r.tc ?? r["Tele Consultation"] ?? 0) || 0
+};
+})
+.filter(r =>
+r &&
+r.block &&
+r.isoDate >= activeCycle.startIso &&
+r.isoDate <= activeCycle.endIso &&
+!validIncomingIsoSet.has(r.isoDate)
+);
+
+const mergedRows = [...existingRows, ...validIncomingRows];
+const validDatesSet = new Set(mergedRows.map(r => r.isoDate).filter(Boolean));
+const sortedIsoDates = Array.from(validDatesSet).sort();
+const finalLatestIso = sortedIsoDates[sortedIsoDates.length - 1] || latestIncomingIso;
+const finalLatestDisplay = parseFlexibleDate(finalLatestIso)?.ddmmyyyy || "";
+
+await set(roleRef, {
+updatedAt: finalLatestDisplay,
+latestDate: finalLatestDisplay,
+latestIsoDate: finalLatestIso,
+cycleId: activeCycle.id,
+cycleStartIso: activeCycle.startIso,
+cycleEndIso: activeCycle.endIso,
+cycleLabel: activeCycle.label,
+availableDates: sortedIsoDates,
+rows: mergedRows
+});
+
+refreshStatus();
+alert(
+`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!\n` +
+`📅 सक्रिय मासिक चक्र: ${activeCycle.label}\n` +
+`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन\n` +
+`📊 अभी अपलोड हुए रिकॉर्ड: ${validIncomingRows.length} (TC: ${totalUploadedTC.toLocaleString("en-IN")})`
+);
+return;
+}
+
+const buffer = await file.arrayBuffer();
+const wb = XLSX.read(buffer, { type: "array", raw: false });
+
+if (prog === "ncd_screening") {
+const sheetName = wb.SheetNames.includes("Composite") ? "Composite" : wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
+
+let unitColIdx = 2;
+let headerRowIdx = 2;
+for (let rIdx = 0; rIdx < Math.min(8, rows.length); rIdx++) {
+const row = rows[rIdx] || [];
+const foundIdx = row.findIndex(cell => String(cell || "").trim().toUpperCase() === "UNIT");
+if (foundIdx !== -1) {
+unitColIdx = foundIdx;
+headerRowIdx = rIdx;
+break;
+}
+}
+
+const off = unitColIdx - 2;
+const titleCell = (rows[headerRowIdx - 1] || []).find(c => c && String(c).trim().length > 5);
+const reportTitle = titleCell ? String(titleCell).trim() : "Ayodhya - NCD Composite Scoring Report";
+
+let district = null;
+const units = [];
+
+for (let i = headerRowIdx + 2; i < rows.length; i++) {
+const r = rows[i] || [];
+const unitName = r[2 + off] ? String(r[2 + off]).trim() : "";
+if (!unitName || !isNaN(Number(unitName))) continue;
+
+const record = {
+rank: Number(r[1 + off]) || 0,
+unit: unitName,
+pop30: Math.round(Number(r[3 + off]) || 0),
+targetFY: Math.round(Number(r[5 + off]) || 0),
+htn: Math.round(Number(r[6 + off]) || 0),
+htnPct: Number(((Number(r[7 + off]) || 0) * 100).toFixed(2)),
+dm: Math.round(Number(r[9 + off]) || 0),
+dmPct: Number(((Number(r[10 + off]) || 0) * 100).toFixed(2)),
+suspected: Math.round(Number(r[12 + off]) || 0),
+suspectedPct: Number(((Number(r[13 + off]) || 0) * 100).toFixed(2)),
+treatment: Math.round(Number(r[15 + off]) || 0),
+treatmentPct: Number(((Number(r[16 + off]) || 0) * 100).toFixed(2)),
+followUp: Math.round(Number(r[18 + off]) || 0),
+control: Math.round(Number(r[21 + off]) || 0),
+anmTotal: Math.round(Number(r[24 + off]) || 0),
+anmDone: Math.round(Number(r[25 + off]) || 0),
+anmPct: Number(((Number(r[26 + off]) || 0) * 100).toFixed(2)),
+choTotal: Math.round(Number(r[28 + off]) || 0),
+choDone: Math.round(Number(r[29 + off]) || 0),
+choPct: Number(((Number(r[30 + off]) || 0) * 100).toFixed(2)),
+moTotal: Math.round(Number(r[32 + off]) || 0),
+moDone: Math.round(Number(r[33 + off]) || 0),
+moPct: Number(((Number(r[34 + off]) || 0) * 100).toFixed(2)),
+score: Number(((Number(r[36 + off]) || 0) * 100).toFixed(2))
+};
+
+if (unitName.toLowerCase() === "ayodhya") {
+district = record;
+} else {
+units.push(record);
+}
+}
+
+units.sort((a, b) => b.score - a.score);
+units.forEach((u, idx) => u.rank = idx + 1);
+
+await set(child(rootRef, "ncd_screening"), {
+reportTitle,
+updatedAt: new Date().toLocaleString("hi-IN"),
+fileName: file.name,
+district,
+units
+});
+
+refreshStatus();
+alert(`✅ NCD Screening अपलोड सफल!\nकुल इकाइयां: ${units.length}\nजनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
+
+} else if (prog === "quality_assurance") {
+const firstSheet = wb.Sheets[wb.SheetNames[0]];
+const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+const normBlock = (b) => {
+const s = String(b || "").trim().toUpperCase();
+const map = {
+"MAVAI": "MAWAI",
+"PURA BAZAR": "POORA BAZAR",
+"HARIYANGATANGANJ": "HARINGTANGANJ",
+"HAIRINGTANGANJ": "HARINGTANGANJ",
+"CHC POORA BAZAR": "POORA BAZAR",
+"CHC BIKAPUR": "BIKAPUR",
+"SRIRAM HOSPITAL": "DH / DISTRICT HOSPITAL",
+"DWH": "DH / DISTRICT HOSPITAL"
+};
+return map[s] || s;
+};
+
+const normStatus = (st) => {
+const s = String(st || "").trim().toUpperCase();
+if (s.includes("CONDITIONAL")) return "Conditional";
+if (s.includes("CERTIFIED")) return "Quality Certified";
+if (s.includes("DEFFERED") || s.includes("DEFERRED")) return "Deferred";
+return s;
+};
+
+const normType = (t) => {
+const s = String(t || "").trim().toUpperCase();
+if (s.includes("DH")) return "DH Level";
+if (s.includes("CHC")) return "CHC";
+return "AAM-SC";
+};
+
+const cleanRows = rawRows.map((r, idx) => {
+const norm = {};
+for (const [k, v] of Object.entries(r)) {
+norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+}
+const rawDt = norm["DATE OF ASSESSMENT"] || norm["DATE"] || "";
+return {
+sn: Number(norm["SN"]) || idx + 1,
+block: normBlock(norm["BLOCK"]),
+facility: String(norm["FACILITY NAME"] || norm["FACILITY"] || "").trim(),
+type: normType(norm["TYPE OF FACILITY (DH/CHC/PHC/ UPHC/AAM- SC)"] || norm["TYPE"]),
+packages: Number(norm["NO. OF DEPARTMENT /PACKAGES ASSESSED"] || norm["NO. OF DEPARTMENT/PACKAGES ASSESSED"] || norm["PACKAGES"] || 0) || 0,
+status: normStatus(norm["CERTIFCATION STATUS (FULLY CERTIFIED/CONDITIONAL)"] || norm["CERTIFICATION STATUS"] || norm["STATUS"]),
+date: typeof rawDt === "number" ? formatExcelDate(rawDt) : String(rawDt || "").trim(),
+fy: String(norm["FY YEAR"] || norm["FY"] || "").trim()
+};
+}).filter(x => x.facility);
+
+await set(child(rootRef, "quality_assurance"), {
+updatedAt: new Date().toLocaleString("hi-IN"),
+fileName: file.name,
+rows: cleanRows
+});
+
+refreshStatus();
+alert(`✅ Quality Assurance (NQAS) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
+
+} else {
+const firstSheet = wb.Sheets[wb.SheetNames[0]];
+const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+const safeRows = rawJson.map(row => {
+const cleanObj = {};
+for (const [k, v] of Object.entries(row)) {
+const cleanKey = sanitizeFirebaseKey(k || "COL") || "COL";
+cleanObj[cleanKey] = v === undefined || v === null ? "" : v;
+}
+return cleanObj;
+});
+
+await set(child(rootRef, prog), {
+updatedAt: new Date().toLocaleString("hi-IN"),
+fileName: file.name,
+rows: safeRows
+});
+
+refreshStatus();
+alert(`✅ ${prog.toUpperCase()} अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल पंक्तियां: ${safeRows.length}`);
+}
+} catch (err) {
+alert("❌ त्रुटि: " + err.message);
+} finally {
+btn.disabled = false;
+btn.textContent = "चयनित कार्यक्रम का डेटा अपलोड करें ↑";
+}
+});
+
+// Reset ASHA PIN
+document.getElementById("resetPinBtn").addEventListener("click", async () => {
+const rawId = document.getElementById("resetPinAshaId").value.trim();
+const box = document.getElementById("pinResetStatus");
+box.classList.remove("hidden");
+if (!rawId) return;
+const workerRef = child(rootRef, `workers/${safeKey(rawId)}`);
+const snap = await get(workerRef);
+if (!snap.exists()) {
+box.className = "w-full p-2.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700";
+box.textContent = `❌ ASHA ID "${rawId}" नहीं मिली।`;
+return;
+}
+const val = snap.val();
+if (Array.isArray(val)) {
+for (let i = 0; i < val.length; i++) await remove(child(workerRef, `${i}/pin`));
+} else await remove(child(workerRef, "pin"));
+box.className = "w-full p-2.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800";
+box.textContent = `✅ ID ${rawId} का PIN रीसेट हो गया (डिफ़ॉल्ट 123456)।`;
+});
+
+document.getElementById("clearDbBtn").addEventListener("click", async () => {
+if (!confirm("केवल ASHA भुगतान डेटा साफ़ करें? (Officers, JSY, ABHA, NCD और QA सुरक्षित रहेंगे)")) return;
+await update(rootRef, { heads: null, months: null, workers: null });
+refreshStatus();
+});
+
+refreshStatus();
+</script>
 </body>
 </html>
