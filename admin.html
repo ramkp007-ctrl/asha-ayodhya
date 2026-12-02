@@ -13,9 +13,12 @@
 <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
 <div>
 <h1 class="text-lg md:text-xl font-bold">NHM अयोध्या — Master Data Uploader &amp; Control</h1>
-<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA (New Format), Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, RBSK, QA, Tele Consultation</p>
+<p class="text-xs text-slate-300">ASHA Payment, JSY, ABHA (New Format), Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, MO Performance, RBSK, QA, Tele Consultation</p>
 </div>
 <div class="flex flex-wrap gap-2">
+<a href="mo-performance.html" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-xs font-bold rounded-lg">
+👨‍⚕️ MO Performance →
+</a>
 <a href="abha.html" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg">
 🆔 ABHA Dashboard →
 </a>
@@ -119,11 +122,11 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <section class="bg-white p-6 rounded-xl shadow-sm border border-rose-200 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
 <div>
-<h2 class="text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (e-Kavach Delivery, ANC, Institutional Delivery, MDSR, CDR, NCD, QA, RBSK, Tele Consultation)</h2>
+<h2 class="text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (e-Kavach Delivery, ANC, Institutional Delivery, MDSR, CDR, NCD, MO Performance, QA, RBSK, Tele Consultation)</h2>
 <p class="text-[11px] text-slate-500 mt-0.5">Program Review Portal के सभी मॉड्यूल के लिए मासिक/साप्ताहिक Excel (.xlsx) अपलोड करें</p>
 </div>
 <span class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">
-9 Programs Active
+10 Programs Active
 </span>
 </div>
 
@@ -131,6 +134,7 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <div>
 <label class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम चुनें (Select Program)</label>
 <select id="newProgramSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50 focus:border-rose-700 focus:outline-none">
+<option value="mo_performance">👨‍⚕️ MO Performance (e-Kavach — MO_Nov 26_30-11-2026.xlsx)</option>
 <option value="mh_delivery_ekavach">🚚 Delivery Updation (e-Kavach — eKAVACH Delivery_DD-MM-YYYY.xlsx)</option>
 <option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
 <option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
@@ -171,13 +175,16 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:ro
 </div>
 
 <div id="newProgramHint" class="p-2.5 bg-rose-50/50 border border-rose-200/80 rounded-lg text-[11px] text-slate-700">
-💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।
+💡 <strong>MO Performance (e-Kavach):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>From Date, To Date, Health Facilities, Total MO, MO Examined, Inactive &gt;7 Days, Members Examined, Patients Put on Treatment</b> पढ़कर <b>MO Performance Dashboard</b> और <b>Program Review Portal</b> में लाइव कर देगी।
 </div>
 
 <div class="flex flex-wrap gap-3">
 <button id="uploadNewProgramBtn" class="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg shadow">
 चयनित कार्यक्रम का डेटा अपलोड करें ↑
 </button>
+<a href="mo-performance.html" id="openMoPerfBtn" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1.5">
+👨‍⚕️ MO Performance डैशबोर्ड खोलें →
+</a>
 <a href="mdsr-dashboard.html" id="openMdsrBtn" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center gap-1.5">
 📊 विस्तृत MDSR डैशबोर्ड खोलें →
 </a>
@@ -245,7 +252,16 @@ if (key.includes("RUDAU")) return "Rudauli";
 if (key.includes("SOHAW")) return "Sohawal";
 if (key.includes("TARUN")) return "Tarun";
 if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
-return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+return s.toLowerCase().replace(/\w/g, c => c.toUpperCase());
+}
+
+function normalizeMoLocation(raw) {
+const s = String(raw || "").trim();
+const upper = s.toUpperCase();
+if (!s) return "";
+if (upper.includes("MUNICIPAL")) return "Urban (Ayodhya Municipal Corp.)";
+if (upper.includes("DISTRICT")) return "Ayodhya (District)";
+return normalizeAyodhyaBlock(s);
 }
 
 function parseDmyDateObj(val) {
@@ -444,7 +460,7 @@ return str;
 }
 
 function sanitizeFirebaseKey(str) {
-return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
+return String(str || "").replace(/[.#$[\]/\]/g, "_").replace(/\s+/g, " ").trim();
 }
 
 function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
@@ -601,6 +617,11 @@ document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA (${isNewFmt 
 document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है (abha.html में 01-12-2026 डिफ़ॉल्ट सक्रिय)।";
 }
 
+const moPerfRows = d.mo_performance?.records || [];
+const moPerfTxt = moPerfRows.length
+? `✅ <strong>MO Performance:</strong> ${moPerfRows.length} इकाइयां (${d.mo_performance.fromDate || ""} – ${d.mo_performance.toDate || d.mo_performance.fileName})`
+: "⚪ <strong>MO Performance:</strong> Nov 2026 डिफ़ॉल्ट सक्रिय";
+
 const delEkavachRows = d.mh_delivery_ekavach?.rows || [];
 const delEkavachTxt = delEkavachRows.length
 ? `✅ <strong>Delivery (e-Kavach):</strong> ${delEkavachRows.length} इकाइयां (${d.mh_delivery_ekavach.latestDate || d.mh_delivery_ekavach.fileName})`
@@ -648,6 +669,7 @@ const teleTxt = teleSummary
 
 document.getElementById("newProgramStatus").innerHTML = `
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
+<div>${moPerfTxt}</div>
 <div>${delEkavachTxt}</div>
 <div>${ancTxt}</div>
 <div>${instTxt}</div>
@@ -813,12 +835,18 @@ const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) :
 
 refreshStatus();
 alert(
-`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
-`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
-`📍 कुल लोकेशन: ${newRecords.length}\n` +
-`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
-`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
-`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
+`✅ नया ABHA फॉर्मेट अपलोड सफल!
+` +
+`📅 रिपोर्ट दिनांक: ${fileDateLabel}
+` +
+`📍 कुल लोकेशन: ${newRecords.length}
+` +
+`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}
+` +
+`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)
+` +
+`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}
+` +
 `🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
 );
 } catch (err) {
@@ -831,6 +859,7 @@ btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Da
 
 // 4. SECTION 4 UPLOADER
 const PROGRAM_HINTS = {
+mo_performance: "💡 <strong>MO Performance (e-Kavach):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>From Date, To Date, Health Facilities, Total MO, MO Examined, Inactive &gt;7 Days, Members Examined, Patients Put on Treatment</b> पढ़कर <b>MO Performance Dashboard</b> और <b>Program Review Portal</b> में लाइव कर देगी।",
 mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
@@ -847,6 +876,7 @@ const val = e.target.value;
 document.getElementById("newProgramHint").innerHTML = PROGRAM_HINTS[val] || "";
 const dateWrap = document.getElementById("teleDateWrap");
 const mdsrLinkBtn = document.getElementById("openMdsrBtn");
+const moPerfLinkBtn = document.getElementById("openMoPerfBtn");
 if (val === "tele_consultation") {
 dateWrap.classList.remove("hidden");
 } else {
@@ -856,6 +886,11 @@ if (val === "mh_maternal_death") {
 mdsrLinkBtn.classList.remove("hidden");
 } else {
 mdsrLinkBtn.classList.add("hidden");
+}
+if (val === "mo_performance") {
+moPerfLinkBtn.classList.remove("hidden");
+} else {
+moPerfLinkBtn.classList.add("hidden");
 }
 });
 
@@ -889,6 +924,113 @@ btn.disabled = true;
 btn.textContent = "प्रोसेस एवं अपलोड हो रहा है...";
 
 try {
+if (prog === "mo_performance") {
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+
+let genDate = "", distLoc = "Ayodhya", fromDate = "", toDate = "";
+if (rows.length >= 2) {
+genDate = String(rows[1][0] || "").trim();
+distLoc = String(rows[1][2] || "Ayodhya").trim();
+fromDate = String(rows[1][6] || "").trim();
+toDate = String(rows[1][8] || "").trim();
+}
+
+let monthKey = "2026-11";
+const dm = toDate.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+if (dm) monthKey = `${dm[3]}-${dm[2].padStart(2, "0")}`;
+
+let headerIdx = rows.findIndex(r =>
+r.some(cell => String(cell).trim().toLowerCase() === "location") &&
+r.some(cell => String(cell).trim().toLowerCase() === "mo")
+);
+if (headerIdx === -1) headerIdx = 3;
+
+const toNum = (v) => {
+const n = parseFloat(String(v ?? "0").replace(/,/g, "").replace(/%/g, "").trim());
+return Number.isFinite(n) ? n : 0;
+};
+
+const moRecords = [];
+for (let i = headerIdx + 1; i < rows.length; i++) {
+const r = rows[i] || [];
+const rawLoc = String(r[1] || "").trim();
+if (!rawLoc || rawLoc.toLowerCase() === "total") continue;
+
+moRecords.push({
+sn: toNum(r[0]) || (moRecords.length + 1),
+rawLocation: rawLoc,
+location: normalizeMoLocation(rawLoc),
+facilities: toNum(r[2]),
+moTotal: toNum(r[3]),
+moExamined: toNum(r[4]),
+moNotExamined: toNum(r[5]),
+moInactive7Days: toNum(r[6]),
+referredToFacility: toNum(r[7]),
+membersExamined: toNum(r[8]),
+pctMembersExamined: toNum(r[9]),
+patientsOnTreatment: toNum(r[10]),
+pctOnTreatment: toNum(r[11]),
+referredWithoutTreatment: toNum(r[12]),
+pctReferredWithoutTreatment: toNum(r[13])
+});
+}
+
+if (!moRecords.length) {
+throw new Error("फ़ाइल में वैध Location एवं MO कॉलम नहीं मिला।");
+}
+
+const sumFacilities = moRecords.reduce((s, x) => s + x.facilities, 0);
+const sumMoTotal = moRecords.reduce((s, x) => s + x.moTotal, 0);
+const sumMoExam = moRecords.reduce((s, x) => s + x.moExamined, 0);
+const sumMoNotExam = moRecords.reduce((s, x) => s + x.moNotExamined, 0);
+const sumInactive7d = moRecords.reduce((s, x) => s + x.moInactive7Days, 0);
+const sumMembersExam = moRecords.reduce((s, x) => s + x.membersExamined, 0);
+const sumPutOnTx = moRecords.reduce((s, x) => s + x.patientsOnTreatment, 0);
+
+const moPayload = {
+updatedAt: new Date().toLocaleString("hi-IN"),
+fileName: file.name,
+district: distLoc || "Ayodhya",
+fromDate: fromDate || "01/11/2026",
+toDate: toDate || "30/11/2026",
+reportGeneratedOn: genDate,
+monthKey,
+summary: {
+facilities: sumFacilities,
+moTotal: sumMoTotal,
+moExamined: sumMoExam,
+moNotExamined: sumMoNotExam,
+moInactive7Days: sumInactive7d,
+membersExamined: sumMembersExam,
+patientsOnTreatment: sumPutOnTx
+},
+records: moRecords
+};
+
+const moRootRef = child(rootRef, "mo_performance");
+await set(moRootRef, moPayload);
+await set(child(moRootRef, `history/${monthKey}`), moPayload);
+
+refreshStatus();
+alert(
+`✅ MO Performance अपलोड सफल!
+` +
+`📅 अवधि: ${moPayload.fromDate} से ${moPayload.toDate}
+` +
+`🏥 कुल स्वास्थ्य इकाइयां: ${sumFacilities} | कुल MO: ${sumMoTotal}
+` +
+`👨‍⚕️ सक्रिय MO (Examined): ${sumMoExam} | Inactive >7d: ${sumInactive7d}
+` +
+`💊 Put on Treatment: ${sumPutOnTx.toLocaleString("en-IN")}
+
+` +
+`अब ऊपर 'MO Performance →' बटन पर क्लिक करके डैशबोर्ड देखें।`
+);
+return;
+}
+
 if (prog === "mh_maternal_death") {
 const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
 const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
@@ -956,7 +1098,12 @@ rows: mdsrRows
 });
 
 refreshStatus();
-alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${mdsrRows.length}\nAudited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}\n\nअब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
+alert(`✅ Maternal Death (MDSR) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल मामले: ${mdsrRows.length}
+Audited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}
+
+अब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
 return;
 }
 
@@ -1062,7 +1209,11 @@ rows: cdrRows
 });
 
 refreshStatus();
-alert(`✅ Child Death (CDR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${cdrRows.length}\n\nअब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
+alert(`✅ Child Death (CDR) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल मामले: ${cdrRows.length}
+
+अब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
 return;
 }
 
@@ -1110,7 +1261,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
+alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!
+दिनांक: ${dateLabel}
+कुल इकाइयां: ${parsed.length}
+कुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1159,7 +1313,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
+alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!
+दिनांक: ${dateLabel}
+कुल इकाइयां: ${parsed.length}
+कुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1226,7 +1383,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!\nमाह: ${Array.from(uploadingMonths).join(", ")}\nकुल इकाइयां: ${incomingRecords.length}\nकुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
+alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!
+माह: ${Array.from(uploadingMonths).join(", ")}
+कुल इकाइयां: ${incomingRecords.length}
+कुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1346,9 +1506,12 @@ rows: mergedRows
 
 refreshStatus();
 alert(
-`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!\n` +
-`📅 सक्रिय मासिक चक्र: ${activeCycle.label}\n` +
-`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन\n` +
+`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!
+` +
+`📅 सक्रिय मासिक चक्र: ${activeCycle.label}
+` +
+`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन
+` +
 `📊 अभी अपलोड हुए रिकॉर्ड: ${validIncomingRows.length} (TC: ${totalUploadedTC.toLocaleString("en-IN")})`
 );
 return;
@@ -1431,7 +1594,9 @@ units
 });
 
 refreshStatus();
-alert(`✅ NCD Screening अपलोड सफल!\nकुल इकाइयां: ${units.length}\nजनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
+alert(`✅ NCD Screening अपलोड सफल!
+कुल इकाइयां: ${units.length}
+जनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
 
 } else if (prog === "quality_assurance") {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1492,7 +1657,9 @@ rows: cleanRows
 });
 
 refreshStatus();
-alert(`✅ Quality Assurance (NQAS) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
+alert(`✅ Quality Assurance (NQAS) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
 
 } else {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1513,7 +1680,9 @@ rows: safeRows
 });
 
 refreshStatus();
-alert(`✅ ${prog.toUpperCase()} अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल पंक्तियां: ${safeRows.length}`);
+alert(`✅ ${prog.toUpperCase()} अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल पंक्तियां: ${safeRows.length}`);
 }
 } catch (err) {
 alert("❌ त्रुटि: " + err.message);
