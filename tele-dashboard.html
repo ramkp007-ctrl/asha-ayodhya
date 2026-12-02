@@ -72,16 +72,16 @@
       </div>
     </div>
 
-    <!-- FILTERS: PERIOD + HOLIDAYS + BLOCK + STATUS + SEARCH -->
+    <!-- FILTERS: REPORT DATE + HOLIDAYS + BLOCK + STATUS + SEARCH -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 no-print">
       <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">📅 संचयी अवधि (Sundays घटाकर)</label>
-        <input type="text" id="cumulativePeriodDisplay" readonly
-          class="w-full px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold text-indigo-900 bg-indigo-50/70" />
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">📅 रिपोर्ट दिनांक (21 से इस तिथि तक)</label>
+        <input type="date" id="reportDatePicker" onchange="onReportDateOrHolidayChange()"
+          class="w-full px-3 py-2 border border-indigo-300 rounded-xl text-xs font-extrabold text-indigo-950 bg-indigo-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
       </div>
       <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">🏖️ सरकारी छुट्टियाँ (Holidays)</label>
-        <input type="number" id="holidayInput" min="0" max="15" value="0" onchange="recomputeWorkingDays(); renderDashboard()" oninput="recomputeWorkingDays(); renderDashboard()"
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">🏖️ सरकारी छुट्टियाँ (Sundays के अलावा)</label>
+        <input type="number" id="holidayInput" min="0" max="15" value="0" onchange="onReportDateOrHolidayChange(true)" oninput="onReportDateOrHolidayChange(true)"
           class="w-full px-3 py-2 border border-amber-300 rounded-xl text-xs font-extrabold text-amber-900 bg-amber-50/60 focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
       </div>
       <div>
@@ -236,16 +236,31 @@
     const urlTabParam = (urlParams.get("tab") || urlParams.get("type") || "").toLowerCase();
     const initialTab = (urlTabParam === "tele_mo" || urlTabParam === "mo") ? "tele_mo" : "tele_cho";
 
+    // Fixed UP Gazetted Holidays (MM-DD format; non-Sundays)
+    const UP_FIXED_HOLIDAYS = new Set([
+      "01-26", // Republic Day
+      "04-14", // Ambedkar Jayanti
+      "08-15", // Independence Day
+      "10-02", // Gandhi Jayanti
+      "11-24", // Guru Nanak Jayanti / Kartik Purnima (2026)
+      "12-25"  // Christmas
+    ]);
+
     let rawRows = [];
     let renderedRows = [];
     let currentTab = initialTab;
     let chartInstance = null;
 
-    let baseCalendarDays = 1;
-    let baseSundayCount = 0;
     let activeWorkingDays = 1;
-    let activeCycleStartDisplay = "";
     let activeReportDisplayDate = "";
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function toIsoDate(rawStr) {
       const s = String(rawStr || "").trim();
@@ -295,27 +310,46 @@
 
       let totalCalendarDays = 0;
       let sundayCount = 0;
+      let detectedHolidays = 0;
+
       const cursor = new Date(dStart.getTime());
       while (cursor <= dReport) {
         totalCalendarDays++;
-        if (cursor.getUTCDay() === 0) sundayCount++;
+        const dow = cursor.getUTCDay();
+        if (dow === 0) {
+          sundayCount++;
+        } else {
+          const mmdd = `${String(cursor.getUTCMonth() + 1).padStart(2, "0")}-${String(cursor.getUTCDate()).padStart(2, "0")}`;
+          if (UP_FIXED_HOLIDAYS.has(mmdd)) detectedHolidays++;
+        }
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
 
-      return { startIso, endIso, label, totalCalendarDays, sundayCount };
+      return { startIso, endIso, label, totalCalendarDays, sundayCount, detectedHolidays };
     }
 
-    window.recomputeWorkingDays = function() {
-      const holidays = Math.max(0, Number(document.getElementById("holidayInput").value || 0) || 0);
-      activeWorkingDays = Math.max(1, baseCalendarDays - baseSundayCount - holidays);
+    window.onReportDateOrHolidayChange = function(manualHolidayEdit = false) {
+      const pickedIso = document.getElementById("reportDatePicker").value || getTodayIso();
+      const cycle = get21To20CycleDetails(pickedIso);
+      if (!cycle) return;
 
-      document.getElementById("workingDaysBadge").textContent =
-        `✅ Working Days: ${activeWorkingDays} दिन (कुल ${baseCalendarDays} - ${baseSundayCount} Sun - ${holidays} Holiday)`;
-
-      if (activeCycleStartDisplay && activeReportDisplayDate) {
-        document.getElementById("cumulativePeriodDisplay").value =
-          `${activeCycleStartDisplay} → ${activeReportDisplayDate} (${activeWorkingDays} Working Days)`;
+      const holInput = document.getElementById("holidayInput");
+      if (!manualHolidayEdit) {
+        holInput.value = cycle.detectedHolidays;
       }
+      const holidays = Math.max(0, Number(holInput.value || 0) || 0);
+
+      activeWorkingDays = Math.max(1, cycle.totalCalendarDays - cycle.sundayCount - holidays);
+      activeReportDisplayDate = formatDisplayDate(pickedIso);
+
+      document.getElementById("cycleHeaderBadge").textContent = `सक्रिय चक्र: ${cycle.label}`;
+      document.getElementById("workingDaysBadge").textContent =
+        `✅ Working Days: ${activeWorkingDays} दिन (कुल ${cycle.totalCalendarDays} - ${cycle.sundayCount} Sun - ${holidays} Holiday)`;
+
+      document.getElementById("metaSubTitle").textContent =
+        `चक्र: ${cycle.label} • संचयी अवधि: ${formatDisplayDate(cycle.startIso)} से ${activeReportDisplayDate} तक (${activeWorkingDays} Working Days)`;
+
+      window.renderDashboard();
     };
 
     function normalizeFacilityKey(fac) {
@@ -381,35 +415,29 @@
         ? data.rows
         : (Array.isArray(data.records) ? data.records : Object.values(data.rows || data.records || {}));
 
-      const latestIsoInDb = toIsoDate(data.latestIsoDate || data.latestDate || (sourceList[0]?.isoDate || sourceList[0]?.date));
-      const activeCycle = get21To20CycleDetails(latestIsoInDb);
+      // Detect valid report date (fallback to today's date if file name had no date)
+      const allDates = sourceList.map(r => toIsoDate(r?.isoDate || r?.date || r?.Date)).filter(Boolean).sort();
+      const detectedIso = toIsoDate(data.latestIsoDate || data.latestDate) || allDates[allDates.length - 1] || getTodayIso();
 
-      baseCalendarDays = Number(data.totalCalendarDays) || (activeCycle ? activeCycle.totalCalendarDays : 1);
-      baseSundayCount = Number(data.sundayCount) ?? (activeCycle ? activeCycle.sundayCount : 0);
-      const savedHolidays = Number(data.holidayCount) || 0;
+      document.getElementById("reportDatePicker").value = detectedIso;
+      const cycle = get21To20CycleDetails(detectedIso);
+      const savedHolidays = (data.holidayCount !== undefined && data.holidayCount !== null)
+        ? Number(data.holidayCount)
+        : (cycle ? cycle.detectedHolidays : 0);
       document.getElementById("holidayInput").value = savedHolidays;
 
-      activeCycleStartDisplay = activeCycle ? formatDisplayDate(activeCycle.startIso) : "";
-      activeReportDisplayDate = formatDisplayDate(latestIsoInDb) || data.latestDate || "";
-
-      window.recomputeWorkingDays();
-
+      // Filter only latest cumulative snapshot if multiple dates existed in old DB
+      const latestRowIso = allDates[allDates.length - 1] || "";
       rawRows = sourceList
         .filter(r => r && typeof r === "object")
         .map(r => ({
-          isoDate: toIsoDate(r.isoDate || r.date || r.Date || latestIsoInDb),
+          isoDate: toIsoDate(r.isoDate || r.date || r.Date),
           block: String(r.block || r.Block || "").trim(),
           facility: String(r.facility || r["Facility Name"] || "").trim(),
           user: String(r.user || r.userName || r["MO Name"] || r["User Name"] || "").trim(),
           tc: Number(r.tc ?? r["Tele Consultation"] ?? 0) || 0
         }))
-        .filter(r => r.block && (!latestIsoInDb || r.isoDate === latestIsoInDb));
-
-      if (activeCycle) {
-        document.getElementById("cycleHeaderBadge").textContent = `सक्रिय चक्र: ${activeCycle.label}`;
-        document.getElementById("metaSubTitle").textContent =
-          `मासिक चक्र: ${activeCycle.label} • संचयी रिपोर्ट: ${activeCycleStartDisplay} से ${activeReportDisplayDate} तक (रविवार व छुट्टियाँ घटाकर)`;
-      }
+        .filter(r => r.block && (!latestRowIso || !r.isoDate || r.isoDate === latestRowIso));
 
       const blocks = Array.from(new Set(rawRows.map(r => r.block).filter(Boolean))).sort();
       const blockSel = document.getElementById("blockFilterSelect");
@@ -424,7 +452,7 @@
         }
       }
 
-      window.renderDashboard();
+      window.onReportDateOrHolidayChange(true);
     };
 
     window.renderDashboard = function() {
