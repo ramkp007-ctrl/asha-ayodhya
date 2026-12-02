@@ -460,7 +460,7 @@ return str;
 }
 
 function sanitizeFirebaseKey(str) {
-return String(str || "").replace(/[.#$[\]/\]/g, "_").replace(/\s+/g, " ").trim();
+return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
 }
 
 function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
