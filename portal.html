@@ -154,7 +154,7 @@
         <span id="officerNameBadge" class="text-[10px] text-slate-400 font-semibold truncate">Officer</span>
       </div>
 
-      <!-- 5-PROGRAM COLLAPSIBLE NAVIGATION TREE -->
+      <!-- COLLAPSIBLE NAVIGATION TREE -->
       <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 text-xs">
 
         <!-- 1. MATERNAL HEALTH -->
@@ -288,6 +288,13 @@
           </div>
         </div>
 
+        <!-- 6. HUMAN RESOURCE (RESTRICTED: ADMIN & AUTHORIZED OFFICERS ONLY) -->
+        <button onclick="selectSubProgram('hr_dashboard')" id="nav_hr_dashboard"
+          class="hidden nav-sub-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-purple-950/80 border border-purple-700/60 font-extrabold text-purple-200 hover:bg-purple-900 hover:text-white transition text-left">
+          <span class="flex items-center gap-1.5">🔒 6. Human Resource (HR)</span>
+          <span id="cnt_hr_dashboard" class="text-[10px] bg-purple-500/30 text-purple-100 px-1.5 py-0.5 rounded font-bold">—</span>
+        </button>
+
       </nav>
 
       <!-- Sidebar Bottom Quick Links -->
@@ -344,29 +351,24 @@
 
       <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1 w-full">
 
-        <!-- FILTER & THRESHOLD LEGEND BAR (MOBILE RESPONSIVE) -->
+        <!-- FILTER & THRESHOLD LEGEND BAR -->
         <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 no-print">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2">
-            <!-- Month / Date / Audit / Age Filter -->
             <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900">
             </select>
 
-            <!-- Status / Place Filter -->
             <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900">
               <option value="ALL">🏥 Place of Death: All</option>
             </select>
 
-            <!-- Cause Filter -->
             <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900">
               <option value="ALL">🩺 Cause of Death: All</option>
             </select>
 
-            <!-- Block Filter -->
             <select id="wsBlockFilter" onchange="renderActiveProgram()" class="w-full lg:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800">
               <option value="ALL">All 11 Blocks (जनपद अयोध्या)</option>
             </select>
 
-            <!-- Search Input + Excel Button Row on Mobile -->
             <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
               <input type="text" id="wsSearchInput" oninput="renderActiveProgram()" placeholder="🔍 ब्लॉक, इकाई या नाम खोजें..."
                 class="flex-1 lg:w-52 px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50" />
@@ -412,6 +414,33 @@
             <div id="kpi4Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सुधार की आवश्यकता (Lowest)</div>
             <div id="kpi4Val" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate">—</div>
             <div id="kpi4Sub" class="text-[11px] text-rose-600 mt-0.5">—</div>
+          </div>
+        </div>
+
+        <!-- HR DEEP ANALYTICAL PANEL (CADRE, FACILITY TIER, PROGRAM & SERVICE BOOK AUDIT) -->
+        <div id="hrAnalysisGrid" class="hidden grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-purple-950 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">🩺 संवर्ग-वार (Cadre &amp; Attrition)</h3>
+              <span class="text-[10px] text-purple-200">Click to Filter</span>
+            </div>
+            <div id="hrCadreBox" class="p-3 space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">🏥 सुविधा स्तर (Facility SubCategory)</h3>
+              <span class="text-[10px] text-indigo-200">Sub Center / CHC / PHC / DH</span>
+            </div>
+            <div id="hrFacilityTierBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">📒 Service Book, Program &amp; Data Audit</h3>
+              <span class="text-[10px] text-amber-200">Compliance &amp; Alerts</span>
+            </div>
+            <div id="hrComplianceBox" class="p-3.5 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -569,7 +598,6 @@
     const db = getDatabase(app);
 
     const OTP_MAILER_WEBHOOK = "";
-
     const SESSION_KEY = "nhm_ayodhya_officer";
     const ATTEMPT_KEY = "nhm_login_guard";
     const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -581,27 +609,19 @@
     let inactivityTimer = null;
 
     function getAttemptGuard() {
-      try {
-        return JSON.parse(localStorage.getItem(ATTEMPT_KEY) || '{"count":0,"lockUntil":0}');
-      } catch {
-        return { count: 0, lockUntil: 0 };
-      }
+      try { return JSON.parse(localStorage.getItem(ATTEMPT_KEY) || '{"count":0,"lockUntil":0}'); }
+      catch { return { count: 0, lockUntil: 0 }; }
     }
 
     function recordFailedAttempt() {
       const g = getAttemptGuard();
       g.count = (g.count || 0) + 1;
-      if (g.count >= MAX_ATTEMPTS) {
-        g.lockUntil = Date.now() + LOCK_DURATION_MS;
-        g.count = 0;
-      }
+      if (g.count >= MAX_ATTEMPTS) { g.lockUntil = Date.now() + LOCK_DURATION_MS; g.count = 0; }
       localStorage.setItem(ATTEMPT_KEY, JSON.stringify(g));
       return g;
     }
 
-    function clearFailedAttempts() {
-      localStorage.removeItem(ATTEMPT_KEY);
-    }
+    function clearFailedAttempts() { localStorage.removeItem(ATTEMPT_KEY); }
 
     async function sha256Hex(text) {
       const enc = new TextEncoder().encode(String(text));
@@ -618,27 +638,19 @@
         if (val >= 0) bits += val.toString(2).padStart(5, "0");
       }
       const bytes = [];
-      for (let i = 0; i + 8 <= bits.length; i += 8) {
-        bytes.push(parseInt(bits.slice(i, i + 8), 2));
-      }
+      for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
       return new Uint8Array(bytes);
     }
 
     async function generateTotpAt(secretBase32, counter) {
       const keyBytes = base32ToBytes(secretBase32);
       if (!keyBytes.length) return "";
-      const cryptoKey = await crypto.subtle.importKey(
-        "raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]
-      );
+      const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
       const buf = new ArrayBuffer(8);
-      const view = new DataView(buf);
-      view.setUint32(4, counter, false);
+      new DataView(buf).setUint32(4, counter, false);
       const sig = new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, buf));
       const offset = sig[sig.length - 1] & 0x0f;
-      const code = ((sig[offset] & 0x7f) << 24) |
-                   ((sig[offset + 1] & 0xff) << 16) |
-                   ((sig[offset + 2] & 0xff) << 8) |
-                   (sig[offset + 3] & 0xff);
+      const code = ((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff);
       return String(code % 1000000).padStart(6, "0");
     }
 
@@ -670,23 +682,21 @@
       try {
         const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
         if (!raw) return null;
-        if (raw.expiresAt && Date.now() > raw.expiresAt) {
-          sessionStorage.removeItem(SESSION_KEY);
-          return null;
-        }
+        if (raw.expiresAt && Date.now() > raw.expiresAt) { sessionStorage.removeItem(SESSION_KEY); return null; }
         return raw;
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     let savedOfficer = getValidSavedOfficer();
 
+    function isOfficerHrAuthorized() {
+      if (!savedOfficer) return false;
+      if (String(savedOfficer.id || "").toLowerCase() === "admin" || String(savedOfficer.key || "").toLowerCase() === "admin") return true;
+      return portalData.officers?.[savedOfficer.key]?.hrAccess === true;
+    }
+
     function unlockPortal(officer) {
-      const sessionPayload = {
-        ...officer,
-        expiresAt: Date.now() + SESSION_TTL_MS
-      };
+      const sessionPayload = { ...officer, expiresAt: Date.now() + SESSION_TTL_MS };
       savedOfficer = sessionPayload;
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
       clearFailedAttempts();
@@ -694,22 +704,16 @@
       document.getElementById("loginOverlay").classList.add("hidden");
       document.getElementById("portalAppShell").classList.remove("hidden");
 
-      document.getElementById("roleBadge").textContent =
-        officer.role === "DISTRICT" ? "DISTRICT LEVEL" : `BLOCK: ${officer.block}`;
+      document.getElementById("roleBadge").textContent = officer.role === "DISTRICT" ? "DISTRICT LEVEL" : `BLOCK: ${officer.block}`;
       document.getElementById("officerNameBadge").textContent = officer.name || officer.id || "Officer";
 
       ["click", "keydown", "mousemove", "touchstart"].forEach(evt => {
         window.addEventListener(evt, () => {
           const cur = getValidSavedOfficer();
-          if (cur) {
-            cur.expiresAt = Date.now() + SESSION_TTL_MS;
-            sessionStorage.setItem(SESSION_KEY, JSON.stringify(cur));
-            resetInactivityWatch();
-          }
+          if (cur) { cur.expiresAt = Date.now() + SESSION_TTL_MS; sessionStorage.setItem(SESSION_KEY, JSON.stringify(cur)); resetInactivityWatch(); }
         }, { passive: true });
       });
       resetInactivityWatch();
-
       initPortal();
     }
 
@@ -722,43 +726,22 @@
 
       if (officer.totpSecret) {
         activeOtpState = { mode: "TOTP", expiresAt: Date.now() + 5 * 60 * 1000 };
-        document.getElementById("otpDeliveryHint").textContent =
-          "अपने Authenticator App (Google / Microsoft Authenticator) में दिख रहा 6-अंकों का कोड दर्ज करें।";
+        document.getElementById("otpDeliveryHint").textContent = "अपने Authenticator App में दिख रहा 6-अंकों का कोड दर्ज करें।";
         return;
       }
 
       const otp = generateSixDigitOtp();
       const otpHash = await sha256Hex(`${officer.id}:${otp}`);
-      activeOtpState = {
-        mode: "EMAIL_OTP",
-        otpHash,
-        expiresAt: Date.now() + 5 * 60 * 1000
-      };
+      activeOtpState = { mode: "EMAIL_OTP", otpHash, expiresAt: Date.now() + 5 * 60 * 1000 };
 
-      await set(ref(db, `asha_portal_v2/otp_challenges/${officer.key}`), {
-        otpHash,
-        expiresAt: activeOtpState.expiresAt,
-        createdAt: Date.now()
-      });
+      await set(ref(db, `asha_portal_v2/otp_challenges/${officer.key}`), { otpHash, expiresAt: activeOtpState.expiresAt, createdAt: Date.now() });
 
       if (OTP_MAILER_WEBHOOK && officer.email) {
-        fetch(OTP_MAILER_WEBHOOK, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: officer.email,
-            name: officer.name,
-            otp
-          })
-        }).catch(() => {});
+        fetch(OTP_MAILER_WEBHOOK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: officer.email, name: officer.name, otp }) }).catch(() => {});
       }
 
-      const maskedEmail = officer.email
-        ? officer.email.replace(/(.{2})(.*)(@.*)/, "$1***$3")
-        : "पंजीकृत Email";
-      document.getElementById("otpDeliveryHint").textContent =
-        `${maskedEmail} पर 6-अंकों का OTP भेजा गया है (5 मिनट तक मान्य)।`;
+      const maskedEmail = officer.email ? officer.email.replace(/(.{2})(.*)(@.*)/, "$1***$3") : "पंजीकृत Email";
+      document.getElementById("otpDeliveryHint").textContent = `${maskedEmail} पर 6-अंकों का OTP भेजा गया है (5 मिनट तक मान्य)।`;
     }
 
     document.getElementById("officerLoginForm").addEventListener("submit", async (e) => {
@@ -788,22 +771,16 @@
         if (offSnap.exists()) {
           const officersObj = offSnap.val() || {};
           for (const [key, o] of Object.entries(officersObj)) {
-            const candidateIds = [key, o.id, o.userId, o.mobile, o.username]
-              .filter(Boolean)
-              .map(x => String(x).trim().toLowerCase());
+            const candidateIds = [key, o.id, o.userId, o.mobile, o.username].filter(Boolean).map(x => String(x).trim().toLowerCase());
             const storedPwd = String(o.password || o.pin || o.pass || "").trim();
             const storedHash = String(o.passwordHash || "").trim().toLowerCase();
 
             const pwdMatches = (storedHash && storedHash === inputPwdHash) || (storedPwd && storedPwd === pwd);
             if (candidateIds.includes(uid.toLowerCase()) && pwdMatches) {
               matchedOfficer = {
-                key,
-                id: o.id || key,
-                name: o.name || key,
+                key, id: o.id || key, name: o.name || key,
                 role: (o.role || (o.block && o.block.toUpperCase() !== "ALL" && o.block.toUpperCase() !== "DISTRICT" ? "BLOCK" : "DISTRICT")).toUpperCase(),
-                block: o.block || "",
-                email: o.email || "",
-                totpSecret: o.totpSecret || "",
+                block: o.block || "", email: o.email || "", totpSecret: o.totpSecret || "",
                 otpRequired: Boolean(o.otpRequired || o.totpSecret)
               };
               break;
@@ -812,28 +789,16 @@
         }
 
         if (!matchedOfficer && uid.toLowerCase() === "admin" && pwd === "nhm@2026") {
-          matchedOfficer = {
-            key: "admin",
-            id: "admin",
-            name: "District Admin",
-            role: "DISTRICT",
-            block: "ALL",
-            otpRequired: false
-          };
+          matchedOfficer = { key: "admin", id: "admin", name: "District Admin", role: "DISTRICT", block: "ALL", otpRequired: false };
         }
 
         if (matchedOfficer) {
-          if (matchedOfficer.otpRequired) {
-            await triggerSecondFactorOtp(matchedOfficer);
-          } else {
-            unlockPortal(matchedOfficer);
-          }
+          if (matchedOfficer.otpRequired) await triggerSecondFactorOtp(matchedOfficer);
+          else unlockPortal(matchedOfficer);
         } else {
           const g = recordFailedAttempt();
           const rem = MAX_ATTEMPTS - g.count;
-          errEl.textContent = g.lockUntil > Date.now()
-            ? "🔒 5 बार गलत प्रयास के कारण लॉगिन 5 मिनट के लिए लॉक किया गया है।"
-            : `❌ गलत Officer ID या Password। (शेष प्रयास: ${rem})`;
+          errEl.textContent = g.lockUntil > Date.now() ? "🔒 5 बार गलत प्रयास के कारण लॉगिन 5 मिनट के लिए लॉक किया गया है।" : `❌ गलत Officer ID या Password। (शेष प्रयास: ${rem})`;
           errEl.classList.remove("hidden");
         }
       } catch (err) {
@@ -853,7 +818,6 @@
 
       errEl.classList.add("hidden");
       if (!pendingOfficer || !activeOtpState) return;
-
       if (Date.now() > activeOtpState.expiresAt) {
         errEl.textContent = "⏰ OTP की समय-सीमा समाप्त हो गई है। कृपया नया OTP भेजें।";
         errEl.classList.remove("hidden");
@@ -862,23 +826,12 @@
 
       btn.disabled = true;
       btn.textContent = "OTP जाँचा जा रहा है...";
-
       try {
-        let verified = false;
-        if (activeOtpState.mode === "TOTP") {
-          verified = await verifyTotpCode(pendingOfficer.totpSecret, code);
-        } else {
-          const codeHash = await sha256Hex(`${pendingOfficer.id}:${code}`);
-          verified = codeHash === activeOtpState.otpHash;
-        }
-
-        if (verified) {
-          unlockPortal(pendingOfficer);
-        } else {
-          recordFailedAttempt();
-          errEl.textContent = "❌ गलत OTP दर्ज किया गया है। कृपया पुनः जाँचें।";
-          errEl.classList.remove("hidden");
-        }
+        let verified = activeOtpState.mode === "TOTP"
+          ? await verifyTotpCode(pendingOfficer.totpSecret, code)
+          : (await sha256Hex(`${pendingOfficer.id}:${code}`)) === activeOtpState.otpHash;
+        if (verified) unlockPortal(pendingOfficer);
+        else { recordFailedAttempt(); errEl.textContent = "❌ गलत OTP दर्ज किया गया है।"; errEl.classList.remove("hidden"); }
       } finally {
         btn.disabled = false;
         btn.textContent = "✅ OTP सत्यापित करें और पोर्टल खोलें →";
@@ -886,8 +839,7 @@
     });
 
     document.getElementById("backToLoginBtn").addEventListener("click", () => {
-      pendingOfficer = null;
-      activeOtpState = null;
+      pendingOfficer = null; activeOtpState = null;
       document.getElementById("otpVerifyForm").classList.add("hidden");
       document.getElementById("officerLoginForm").classList.remove("hidden");
     });
@@ -896,28 +848,19 @@
       if (pendingOfficer) await triggerSecondFactorOtp(pendingOfficer);
     });
 
-    window.logoutPortal = function() {
-      sessionStorage.removeItem(SESSION_KEY);
-      window.location.reload();
-    };
-
+    window.logoutPortal = function() { sessionStorage.removeItem(SESSION_KEY); window.location.reload(); };
     window.toggleAccordion = function(menuId, arrowId) {
-      const menu = document.getElementById(menuId);
-      const arrow = document.getElementById(arrowId);
-      menu.classList.toggle("hidden");
-      arrow.classList.toggle("-rotate-90");
+      document.getElementById(menuId).classList.toggle("hidden");
+      document.getElementById(arrowId).classList.toggle("-rotate-90");
     };
 
     window.toggleSidebar = function() {
       const sb = document.getElementById("leftSidebar");
       const bd = document.getElementById("sidebarBackdrop");
       const expandBtn = document.getElementById("expandSidebarBtn");
-
       if (window.innerWidth >= 1024) {
         const isCollapsed = sb.classList.toggle("sidebar-collapsed");
-        if (expandBtn) {
-          expandBtn.classList.toggle("hidden", !isCollapsed);
-        }
+        if (expandBtn) expandBtn.classList.toggle("hidden", !isCollapsed);
       } else {
         sb.classList.toggle("-translate-x-full");
         bd.classList.toggle("hidden");
@@ -1019,6 +962,14 @@
         sub: "माह-वार (Month-wise) MO Examined vs Not Examined, Members Examined, Under Treatment एवं Referred समीक्षा",
         dbNode: "mo_performance",
         mode: "mo_exam"
+      },
+      hr_dashboard: {
+        category: "6. Human Resource (Restricted Access)",
+        badgeClass: "bg-purple-100 text-purple-900",
+        title: "Human Resource (HR) — eHRMS Manpower, Attrition, Service Book & Program Analytics",
+        sub: "Cadre-wise कार्यरत बनाम इस्तीफ़ा (Attrition), Facility Tier वितरण, Service Book लंबित स्थिति एवं eHRMS डेटा ऑडिट",
+        dbNode: "hr_analytics",
+        mode: "hr"
       }
     };
 
@@ -1141,23 +1092,21 @@
           portalData = snap.val() || {};
         }
 
+        // Toggle Restricted HR Tab visibility based on Authorization
+        const hrAllowed = isOfficerHrAuthorized();
+        const hrNavBtn = document.getElementById("nav_hr_dashboard");
+        if (hrNavBtn) hrNavBtn.classList.toggle("hidden", !hrAllowed);
+
         flatAshaWorkers = [];
         for (const entry of Object.values(portalData.workers || {})) {
           toWorkerList(entry).forEach(w => {
             flatAshaWorkers.push({
-              id: w.id || "",
-              name: w.n || "Unknown",
-              block: (w.b || "Other").trim(),
-              sc: (w.s || "-").trim(),
-              village: (w.v || "-").trim(),
-              total: Number(w.t) || 0,
-              p: w.p || {}
+              id: w.id || "", name: w.n || "Unknown", block: (w.b || "Other").trim(),
+              sc: (w.s || "-").trim(), village: (w.v || "-").trim(), total: Number(w.t) || 0, p: w.p || {}
             });
           });
         }
-        if (flatAshaWorkers.length > 0) {
-          document.getElementById("cnt_asha").textContent = flatAshaWorkers.length.toLocaleString("en-IN");
-        }
+        if (flatAshaWorkers.length > 0) document.getElementById("cnt_asha").textContent = flatAshaWorkers.length.toLocaleString("en-IN");
 
         const instRows = portalData.mh_inst_delivery?.rows || [];
         if (instRows.length > 0) document.getElementById("cnt_mh_inst_delivery").textContent = `${instRows.length}`;
@@ -1183,19 +1132,29 @@
             if (k === "qa") {
               const cert = list.filter(x => x.status === "Quality Certified").length;
               cntEl.textContent = `${cert}/${list.length}`;
+            } else if (k === "hr_dashboard") {
+              const act = list.filter(x => x.status === "Active").length;
+              cntEl.textContent = `${act}`;
             } else {
               cntEl.textContent = `${list.length}`;
             }
           }
         });
 
-        selectSubProgram("jsy");
+        const urlProg = new URLSearchParams(window.location.search).get("prog");
+        const initialProg = (urlProg && PROGRAMS[urlProg] && (urlProg !== "hr_dashboard" || hrAllowed)) ? urlProg : "jsy";
+        selectSubProgram(initialProg);
       } catch (e) {
         console.error(e);
       }
     }
 
     window.selectSubProgram = function(key) {
+      if (key === "hr_dashboard" && !isOfficerHrAuthorized()) {
+        alert("⛔ आपको Human Resource (HR) डैशबोर्ड देखने की अनुमति नहीं है।");
+        return selectSubProgram("jsy");
+      }
+
       activeProg = key;
 
       document.querySelectorAll(".nav-sub-btn").forEach(btn => btn.classList.remove("active"));
@@ -1204,6 +1163,12 @@
 
       const fullMdsrBtn = document.getElementById("wsFullMdsrLink");
       if (fullMdsrBtn) fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
+
+      const hrGrid = document.getElementById("hrAnalysisGrid");
+      if (hrGrid) {
+        hrGrid.classList.toggle("hidden", key !== "hr_dashboard");
+        hrGrid.classList.toggle("grid", key === "hr_dashboard");
+      }
 
       const abhaGrid = document.getElementById("abhaAnalysisGrid");
       if (abhaGrid) {
@@ -1237,7 +1202,13 @@
 
       const legendBar = document.getElementById("wsLegendBar");
       const chartSub = document.getElementById("wsChartSub");
-      if (meta.mode === "mo_exam") {
+      if (meta.mode === "hr") {
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1 text-purple-800"><span class="w-2.5 h-2.5 rounded-full bg-purple-700 inline-block"></span> Active Staff Count (Designation-wise)</span>
+          <span class="flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Attrition / Resigned Tracked</span>
+        `;
+        chartSub.textContent = "पदनाम-वार (Designation-wise) कुल कार्यरत कर्मचारियों की संख्या (Top से Bottom)";
+      } else if (meta.mode === "mo_exam") {
         legendBar.innerHTML = `
           <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> &ge;200 Examined</span>
           <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 50–199 Examined</span>
@@ -1265,19 +1236,43 @@
       if (meta.mode === "asha") {
         const months = (portalData.months || []).join(", ");
         document.getElementById("wsUpdatedBadge").textContent = months ? `माह: ${months}` : "ASHA Portal Live";
-      } else if (meta.mode === "mo_exam") {
-        document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "Live"}`;
+      } else if (meta.mode === "hr") {
+        document.getElementById("wsUpdatedBadge").textContent = `eHRMS Date: ${mod.reportDate || mod.updatedAt || "Live"}`;
       } else {
         document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "N/A"}`;
       }
 
       const records = getRecordsForProgram(key);
-
       const dateSel = document.getElementById("wsDateFilter");
       const placeSel = document.getElementById("wsPlaceFilter");
       const causeSel = document.getElementById("wsCauseFilter");
+      const sel = document.getElementById("wsBlockFilter");
 
-      if ((meta.mode === "jsy" || meta.mode === "abha") && records.length) {
+      if (meta.mode === "hr") {
+        const cadres = Array.from(new Set(records.map(r => r.cadre).filter(Boolean))).sort();
+        dateSel.innerHTML = `<option value="ALL">🩺 Cadre: All (${cadres.length})</option>` +
+          cadres.map(c => `<option value="${c}">${c}</option>`).join("");
+        dateSel.classList.remove("hidden");
+
+        placeSel.innerHTML = `
+          <option value="ALL">📊 Status: All (${records.length})</option>
+          <option value="Active">✅ Active Only</option>
+          <option value="Resigned">⚠️ Resigned (Attrition)</option>
+          <option value="SB_PENDING">📒 Service Book Not Prepared</option>
+          <option value="ANOMALY">🚨 eHRMS Date/Age Anomaly</option>
+        `;
+        placeSel.classList.remove("hidden");
+
+        const programsList = Array.from(new Set(records.map(r => r.program).filter(Boolean))).sort();
+        causeSel.innerHTML = `<option value="ALL">📋 Program: All (${programsList.length})</option>` +
+          programsList.map(p => `<option value="${p}">${p}</option>`).join("");
+        causeSel.classList.remove("hidden");
+
+        const subCats = Array.from(new Set(records.map(r => r.subCategory).filter(Boolean))).sort();
+        sel.disabled = false;
+        sel.innerHTML = `<option value="ALL">🏥 All Facility Tiers (${subCats.length})</option>` +
+          subCats.map(sc => `<option value="${sc}">${sc}</option>`).join("");
+      } else if ((meta.mode === "jsy" || meta.mode === "abha") && records.length) {
         const dates = Array.from(new Set(records.map(r => r.date).filter(Boolean)));
         dateSel.innerHTML = dates.map(d => `<option value="${d}">📅 दिनांक: ${d}</option>`).join("");
         if (mod.latestDate && dates.includes(mod.latestDate)) dateSel.value = mod.latestDate;
@@ -1285,18 +1280,13 @@
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "mo_exam") {
-        // Month Dropdown populated from Month column / file name
         const months = Array.from(new Set(records.map(r => String(r.month || "Nov-26").trim()).filter(Boolean)));
         dateSel.innerHTML = months.map(m => `<option value="${m}">📅 Month: ${m}</option>`).join("") +
           (months.length > 1 ? `<option value="ALL">📅 All Months (${months.length})</option>` : "");
-        if (mod.monthLabel && months.includes(mod.monthLabel)) {
-          dateSel.value = mod.monthLabel;
-        } else if (months.length) {
-          dateSel.value = months[months.length - 1];
-        }
+        if (mod.monthLabel && months.includes(mod.monthLabel)) dateSel.value = mod.monthLabel;
+        else if (months.length) dateSel.value = months[months.length - 1];
         dateSel.classList.remove("hidden");
 
-        // Status Dropdown (MO Examined vs MO Not Examined)
         placeSel.innerHTML = `
           <option value="ALL">👨‍⚕️ Status: All MOs</option>
           <option value="MO Examined">✅ MO Examined (Active)</option>
@@ -1312,32 +1302,21 @@
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "mdsr") {
-        dateSel.innerHTML = `
-          <option value="ALL">📋 Audit Status: All</option>
-          <option value="Yes">✅ Audited (Yes)</option>
-          <option value="No">⚠️ Pending Audit (No)</option>
-        `;
+        dateSel.innerHTML = `<option value="ALL">📋 Audit Status: All</option><option value="Yes">✅ Audited (Yes)</option><option value="No">⚠️ Pending Audit (No)</option>`;
         dateSel.classList.remove("hidden");
         placeSel.classList.add("hidden");
-
         const causes = Array.from(new Set(records.map(r => r.cause || "Not Specified"))).sort();
-        causeSel.innerHTML = `<option value="ALL">🩺 Cause of Death: All</option>` +
-          causes.map(c => `<option value="${c}">${c}</option>`).join("");
+        causeSel.innerHTML = `<option value="ALL">🩺 Cause of Death: All</option>` + causes.map(c => `<option value="${c}">${c}</option>`).join("");
         causeSel.classList.remove("hidden");
       } else if (meta.mode === "cdr") {
         const ageGroups = Array.from(new Set(records.map(r => normalizeCdrAgeGroup(r)))).sort();
-        dateSel.innerHTML = `<option value="ALL">👶 Age Group: All</option>` +
-          ageGroups.map(ag => `<option value="${ag}">${ag}</option>`).join("");
+        dateSel.innerHTML = `<option value="ALL">👶 Age Group: All</option>` + ageGroups.map(ag => `<option value="${ag}">${ag}</option>`).join("");
         dateSel.classList.remove("hidden");
-
         const places = Array.from(new Set(records.map(r => normalizeCdrPlace(r)))).sort();
-        placeSel.innerHTML = `<option value="ALL">🏥 Place of Death: All</option>` +
-          places.map(pl => `<option value="${pl}">${pl}</option>`).join("");
+        placeSel.innerHTML = `<option value="ALL">🏥 Place of Death: All</option>` + places.map(pl => `<option value="${pl}">${pl}</option>`).join("");
         placeSel.classList.remove("hidden");
-
         const reasons = Array.from(new Set(records.map(r => normalizeCdrReason(r)))).sort();
-        causeSel.innerHTML = `<option value="ALL">🩺 Reason of Death: All</option>` +
-          reasons.map(rs => `<option value="${rs}">${rs}</option>`).join("");
+        causeSel.innerHTML = `<option value="ALL">🩺 Reason of Death: All</option>` + reasons.map(rs => `<option value="${rs}">${rs}</option>`).join("");
         causeSel.classList.remove("hidden");
       } else {
         dateSel.classList.add("hidden");
@@ -1345,23 +1324,24 @@
         causeSel.classList.add("hidden");
       }
 
-      const blocks = Array.from(new Set(records.map(r => {
-        if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
-        if (meta.mode === "mo_exam") return String(r.block || "District / Other").trim();
-        const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
-        const rawB = String(r[blockField] || "").trim();
-        return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
-      }).filter(Boolean))).sort();
+      if (meta.mode !== "hr") {
+        const blocks = Array.from(new Set(records.map(r => {
+          if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
+          if (meta.mode === "mo_exam") return String(r.block || "District / Other").trim();
+          const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
+          const rawB = String(r[blockField] || "").trim();
+          return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+        }).filter(Boolean))).sort();
 
-      const sel = document.getElementById("wsBlockFilter");
-      sel.disabled = false;
-      sel.innerHTML = `<option value="ALL">All ${blocks.length || 13} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
-        blocks.map(b => `<option value="${b}">${b}</option>`).join("");
+        sel.disabled = false;
+        sel.innerHTML = `<option value="ALL">All ${blocks.length || 13} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
+          blocks.map(b => `<option value="${b}">${b}</option>`).join("");
 
-      if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
-        const officerNorm = normalizeAyodhyaBlock(savedOfficer.block);
-        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase().includes(officerNorm.toLowerCase()));
-        if (m) { sel.value = m; sel.disabled = true; }
+        if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
+          const officerNorm = normalizeAyodhyaBlock(savedOfficer.block);
+          const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase().includes(officerNorm.toLowerCase()));
+          if (m) { sel.value = m; sel.disabled = true; }
+        }
       }
 
       renderActiveProgram();
@@ -1392,38 +1372,33 @@
       if ((meta.mode === "jsy" || meta.mode === "abha") && selDate) {
         records = records.filter(r => r.date === selDate);
       } else if (meta.mode === "mo_exam") {
-        if (selDate && selDate !== "ALL") {
-          records = records.filter(r => String(r.month || "Nov-26").trim() === selDate);
-        }
-        if (selPlace && selPlace !== "ALL") {
-          records = records.filter(r => String(r.type || "").trim() === selPlace);
-        }
+        if (selDate && selDate !== "ALL") records = records.filter(r => String(r.month || "Nov-26").trim() === selDate);
+        if (selPlace && selPlace !== "ALL") records = records.filter(r => String(r.type || "").trim() === selPlace);
       } else if (meta.mode === "mdsr") {
-        if (selDate && selDate !== "ALL") {
-          records = records.filter(r => String(r.audit || "").toLowerCase() === selDate.toLowerCase());
-        }
-        if (selCause && selCause !== "ALL") {
-          records = records.filter(r => (r.cause || "Not Specified") === selCause);
-        }
+        if (selDate && selDate !== "ALL") records = records.filter(r => String(r.audit || "").toLowerCase() === selDate.toLowerCase());
+        if (selCause && selCause !== "ALL") records = records.filter(r => (r.cause || "Not Specified") === selCause);
       } else if (meta.mode === "cdr") {
-        if (selDate && selDate !== "ALL") {
-          records = records.filter(r => normalizeCdrAgeGroup(r) === selDate);
-        }
-        if (selPlace && selPlace !== "ALL") {
-          records = records.filter(r => normalizeCdrPlace(r) === selPlace);
-        }
-        if (selCause && selCause !== "ALL") {
-          records = records.filter(r => normalizeCdrReason(r) === selCause);
-        }
+        if (selDate && selDate !== "ALL") records = records.filter(r => normalizeCdrAgeGroup(r) === selDate);
+        if (selPlace && selPlace !== "ALL") records = records.filter(r => normalizeCdrPlace(r) === selPlace);
+        if (selCause && selCause !== "ALL") records = records.filter(r => normalizeCdrReason(r) === selCause);
       }
 
       const filtered = records.filter(r => {
+        if (meta.mode === "hr") {
+          if (selDate && selDate !== "ALL" && r.cadre !== selDate) return false;
+          if (selBlk && selBlk !== "ALL" && r.subCategory !== selBlk) return false;
+          if (selCause && selCause !== "ALL" && r.program !== selCause) return false;
+          if (selPlace === "Active" && r.status !== "Active") return false;
+          if (selPlace === "Resigned" && r.status !== "Resigned") return false;
+          if (selPlace === "SB_PENDING" && r.sbStatus === "Verified") return false;
+          if (selPlace === "ANOMALY" && !r.anomaly) return false;
+          if (searchQ && !Object.values(r).join(" ").toLowerCase().includes(searchQ)) return false;
+          return true;
+        }
         let b = "";
-        if (meta.mode === "abha") {
-          b = normalizeAyodhyaBlock(r.b || r.block || "");
-        } else if (meta.mode === "mo_exam") {
-          b = String(r.block || "District / Other").trim();
-        } else {
+        if (meta.mode === "abha") b = normalizeAyodhyaBlock(r.b || r.block || "");
+        else if (meta.mode === "mo_exam") b = String(r.block || "District / Other").trim();
+        else {
           const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
           const rawB = String(r[blockField] || "").trim();
           b = meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
@@ -1442,7 +1417,129 @@
       let kpi4LabelText = "सुधार की आवश्यकता (Lowest)";
       let tableHtml = "";
 
-      if (meta.mode === "mo_exam") {
+      if (meta.mode === "hr") {
+        valueMode = "hr_count";
+        kpi3LabelText = "सर्वाधिक कार्यरत पद (Largest Designation)";
+        kpi4LabelText = "न्यूनतम कार्यरत पद (Smallest Designation)";
+
+        const desigMap = new Map();
+        filtered.forEach(r => {
+          const d = r.designation || "Other";
+          if (!desigMap.has(d)) desigMap.set(d, { name: d, active: 0, resigned: 0 });
+          const g = desigMap.get(d);
+          if (r.status === "Active") g.active += 1; else g.resigned += 1;
+        });
+
+        ranked = Array.from(desigMap.values()).map(g => ({
+          name: g.name,
+          val: g.active,
+          subText: `Active: ${g.active} | Resigned: ${g.resigned}`
+        })).sort((a, b) => b.val - a.val);
+
+        const activeRows = filtered.filter(r => r.status === "Active");
+        const resignedRows = filtered.filter(r => r.status === "Resigned");
+        const sbVerified = activeRows.filter(r => r.sbStatus === "Verified").length;
+        const sbPending = activeRows.length - sbVerified;
+        const sbPct = activeRows.length ? ((sbVerified / activeRows.length) * 100).toFixed(1) : "0.0";
+        const femCnt = activeRows.filter(r => r.gender === "Female").length;
+        const maleCnt = activeRows.filter(r => r.gender === "Male").length;
+        const avgTenure = activeRows.length ? (activeRows.reduce((s, r) => s + (r.tenure || 0), 0) / activeRows.length).toFixed(1) : "0.0";
+        const anomalyCnt = filtered.filter(r => r.anomaly).length;
+
+        kpi1 = { label: "कुल कार्यरत बल (Active Staff)", val: `${activeRows.length} / ${filtered.length}`, sub: `Resigned: ${resignedRows.length} | Avg Tenure: ${avgTenure} Yrs` };
+        kpi2 = { label: "Service Book Verified %", val: `${sbPct}% (${sbVerified})`, sub: `Not Prepared: ${sbPending} | eHRMS Alerts: ${anomalyCnt}` };
+
+        const cadreAgg = {};
+        filtered.forEach(r => {
+          if (!cadreAgg[r.cadre]) cadreAgg[r.cadre] = { act: 0, res: 0 };
+          if (r.status === "Active") cadreAgg[r.cadre].act += 1; else cadreAgg[r.cadre].res += 1;
+        });
+        document.getElementById("hrCadreBox").innerHTML = Object.entries(cadreAgg)
+          .sort((a, b) => b[1].act - a[1].act)
+          .map(([c, st]) => {
+            const p = activeRows.length ? Math.round((st.act / activeRows.length) * 100) : 0;
+            return `<div onclick="document.getElementById('wsDateFilter').value='${c.replace(/'/g, "\'")}'; renderActiveProgram();" class="cursor-pointer p-2 rounded-xl border border-slate-100 hover:bg-purple-50/70">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-slate-900">${c}</span>
+                <span class="text-purple-800">${st.act} Active (${p}%) • <span class="text-rose-600">Res: ${st.res}</span></span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-purple-700 h-full rounded-full" style="width:${p}%"></div>
+              </div>
+            </div>`;
+          }).join("");
+
+        const tierAgg = {};
+        filtered.forEach(r => {
+          if (!tierAgg[r.subCategory]) tierAgg[r.subCategory] = { act: 0, res: 0 };
+          if (r.status === "Active") tierAgg[r.subCategory].act += 1; else tierAgg[r.subCategory].res += 1;
+        });
+        document.getElementById("hrFacilityTierBox").innerHTML = Object.entries(tierAgg)
+          .sort((a, b) => b[1].act - a[1].act)
+          .map(([sc, st]) => {
+            const p = activeRows.length ? Math.round((st.act / activeRows.length) * 100) : 0;
+            return `<div onclick="document.getElementById('wsBlockFilter').value='${sc.replace(/'/g, "\'")}'; renderActiveProgram();" class="cursor-pointer p-2 rounded-xl border border-slate-100 hover:bg-indigo-50/70">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-slate-900">${sc}</span>
+                <span class="text-indigo-800">${st.act} Active • <span class="text-rose-600">Res: ${st.res}</span></span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-indigo-600 h-full rounded-full" style="width:${p}%"></div>
+              </div>
+            </div>`;
+          }).join("");
+
+        document.getElementById("hrComplianceBox").innerHTML = `
+          <div onclick="document.getElementById('wsPlaceFilter').value='SB_PENDING'; renderActiveProgram();" class="cursor-pointer flex justify-between p-2 rounded-xl bg-amber-50/80 border border-amber-200 hover:bg-amber-100">
+            <span class="font-bold text-amber-950">📒 Service Book Not Prepared</span>
+            <span class="font-extrabold text-amber-800">${sbPending} (${activeRows.length ? ((sbPending / activeRows.length) * 100).toFixed(1) : 0}%)</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-teal-50/70 border border-teal-100">
+            <span class="font-bold text-teal-950">👩‍⚕️ Female vs 👨‍⚕️ Male (Active)</span>
+            <span class="font-extrabold text-teal-800">${femCnt} F (${activeRows.length ? ((femCnt / activeRows.length) * 100).toFixed(0) : 0}%) / ${maleCnt} M</span>
+          </div>
+          <div onclick="document.getElementById('wsPlaceFilter').value='ANOMALY'; renderActiveProgram();" class="cursor-pointer flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100">
+            <span class="font-bold text-rose-950">🚨 eHRMS Date / Age Anomalies</span>
+            <span class="font-extrabold text-rose-700">${anomalyCnt} Records →</span>
+          </div>
+        `;
+
+        tableHtml = `
+          <table class="w-full text-xs text-left border-collapse min-w-[980px]">
+            <thead class="bg-slate-900 text-white sticky top-0">
+              <tr>
+                <th class="p-3">#</th><th class="p-3">Place of Posting</th><th class="p-3">Facility Tier</th>
+                <th class="p-3">Cadre</th><th class="p-3">Designation</th><th class="p-3">Employee Name</th>
+                <th class="p-3">eHRMS Code</th><th class="p-3">Gender / Age</th><th class="p-3">DOJ (Tenure)</th>
+                <th class="p-3">Program</th><th class="p-3">Service Book</th><th class="p-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.slice(0, 600).map((r, i) => {
+                const stBadge = r.status === "Active" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+                const sbBadge = r.sbStatus === "Verified" ? "text-emerald-700 font-bold" : "text-amber-700 font-semibold";
+                return `<tr class="hover:bg-slate-50 ${r.status !== 'Active' ? 'bg-rose-50/30' : ''}">
+                  <td class="p-3 text-slate-400">${i + 1}</td>
+                  <td class="p-3 font-bold text-slate-800">${r.place}</td>
+                  <td class="p-3 text-slate-600">${r.subCategory}</td>
+                  <td class="p-3 font-semibold text-purple-900">${r.cadre}</td>
+                  <td class="p-3 font-bold text-slate-900">${r.designation}</td>
+                  <td class="p-3 font-extrabold text-slate-900">
+                    ${r.empName}
+                    ${r.anomaly ? `<div class="text-[10px] text-rose-600 font-bold">⚠️ ${r.anomaly}</div>` : ''}
+                  </td>
+                  <td class="p-3 font-mono text-slate-600">${r.ehrms}</td>
+                  <td class="p-3">${r.gender} (${r.age || '-'}y)</td>
+                  <td class="p-3 whitespace-nowrap">${r.doj} <span class="text-slate-400">(${r.tenure}y)</span></td>
+                  <td class="p-3 text-[11px] text-slate-600">${r.program}</td>
+                  <td class="p-3 ${sbBadge}">${r.sbStatus}</td>
+                  <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stBadge}">${r.status}</span></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+
+      } else if (meta.mode === "mo_exam") {
         valueMode = "count_exam";
         const normMo = filtered.map((r, idx) => {
           const examined = Number(r.examined ?? r.examinedMembers ?? 0) || 0;
@@ -1450,33 +1547,19 @@
           const referred = Number(r.referred ?? r.referredToHigher ?? 0) || 0;
           const statusType = String(r.type || (examined > 0 ? "MO Examined" : "MO Not Examined")).trim();
           return {
-            sn: r.sn || (idx + 1),
-            month: String(r.month || "Nov-26").trim(),
-            type: statusType,
-            block: String(r.block || "District / Other").trim(),
-            facility: String(r.facility || "-").trim(),
-            moName: String(r.moName || "-").trim(),
-            userName: String(r.userName || "-").trim(),
-            contact: String(r.contact || "-").trim(),
-            examined,
-            underTreatment,
-            referred,
+            sn: r.sn || (idx + 1), month: String(r.month || "Nov-26").trim(), type: statusType,
+            block: String(r.block || "District / Other").trim(), facility: String(r.facility || "-").trim(),
+            moName: String(r.moName || "-").trim(), userName: String(r.userName || "-").trim(),
+            contact: String(r.contact || "-").trim(), examined, underTreatment, referred,
             lastLoggedIn: String(r.lastLoggedIn || "-").trim()
           };
         });
 
         currentExportRows = normMo.map((r, i) => ({
-          "S.N.": i + 1,
-          "Month": r.month,
-          "Status (Type)": r.type,
-          "Block / Area": r.block,
-          "Health Facility Name": r.facility,
-          "MO Name": r.moName,
-          "User Name": r.userName,
-          "Contact Number": r.contact,
-          "Total Members Examined": r.examined,
-          "Total Members Under Treatment": r.underTreatment,
-          "Total Members Referred": r.referred,
+          "S.N.": i + 1, "Month": r.month, "Status (Type)": r.type, "Block / Area": r.block,
+          "Health Facility Name": r.facility, "MO Name": r.moName, "User Name": r.userName,
+          "Contact Number": r.contact, "Total Members Examined": r.examined,
+          "Total Members Under Treatment": r.underTreatment, "Total Members Referred": r.referred,
           "Last Logged In": r.lastLoggedIn
         }));
 
@@ -1488,27 +1571,17 @@
             const g = grp.get(b);
             g.mos += 1;
             if (r.type === "MO Examined" || r.examined > 0) g.activeMos += 1;
-            g.exam += r.examined;
-            g.tx += r.underTreatment;
-            g.ref += r.referred;
+            g.exam += r.examined; g.tx += r.underTreatment; g.ref += r.referred;
           });
 
           ranked = Array.from(grp.values()).map(g => {
             const txPct = g.exam > 0 ? ((g.tx / g.exam) * 100).toFixed(1) : "0.0";
-            return {
-              name: g.name,
-              val: g.exam,
-              subText: `MO Active: ${g.activeMos}/${g.mos} | Under Treatment: ${g.tx.toLocaleString("en-IN")} (${txPct}%)`
-            };
+            return { name: g.name, val: g.exam, subText: `MO Active: ${g.activeMos}/${g.mos} | Under Treatment: ${g.tx.toLocaleString("en-IN")} (${txPct}%)` };
           }).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
         } else {
           ranked = normMo.map(r => {
             const txPct = r.examined > 0 ? ((r.underTreatment / r.examined) * 100).toFixed(1) : "0.0";
-            return {
-              name: `${r.moName} (${r.facility})`,
-              val: r.examined,
-              subText: `Under Treatment: ${r.underTreatment.toLocaleString("en-IN")} (${txPct}%) | Login: ${r.lastLoggedIn}`
-            };
+            return { name: `${r.moName} (${r.facility})`, val: r.examined, subText: `Under Treatment: ${r.underTreatment.toLocaleString("en-IN")} (${txPct}%) | Login: ${r.lastLoggedIn}` };
           }).sort((a, b) => b.val - a.val);
         }
 
@@ -1521,52 +1594,30 @@
         const sumRef = normMo.reduce((s, r) => s + r.referred, 0);
         const txPct = sumExam > 0 ? ((sumTx / sumExam) * 100).toFixed(1) : "0.0";
 
-        kpi1 = {
-          label: `कुल MO (${selDate === "ALL" ? "All Months" : selDate})`,
-          val: `${totMOs} MOs (${activeMOs} Examined)`,
-          sub: `Active: ${activePct}% | Not Examined: ${zeroMOs}`
-        };
-        kpi2 = {
-          label: "कुल Members Examined",
-          val: `${sumExam.toLocaleString("en-IN")}`,
-          sub: `Under Treatment: ${sumTx.toLocaleString("en-IN")} (${txPct}%) | Referred: ${sumRef}`
-        };
+        kpi1 = { label: `कुल MO (${selDate === "ALL" ? "All Months" : selDate})`, val: `${totMOs} MOs (${activeMOs} Examined)`, sub: `Active: ${activePct}% | Not Examined: ${zeroMOs}` };
+        kpi2 = { label: "कुल Members Examined", val: `${sumExam.toLocaleString("en-IN")}`, sub: `Under Treatment: ${sumTx.toLocaleString("en-IN")} (${txPct}%) | Referred: ${sumRef}` };
 
         const sortedRows = [...normMo].sort((a, b) => b.examined - a.examined || b.underTreatment - a.underTreatment);
-
         tableHtml = `
           <table class="w-full text-xs text-left border-collapse min-w-[820px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
-                <th class="p-3">S.N.</th>
-                <th class="p-3">Month</th>
-                <th class="p-3">Block / Area</th>
-                <th class="p-3">Health Facility Name</th>
-                <th class="p-3">MO Name</th>
-                <th class="p-3">User Name &amp; Mobile</th>
-                <th class="p-3 text-right">Examined</th>
-                <th class="p-3 text-right">Under Treatment</th>
-                <th class="p-3 text-right">Referred</th>
-                <th class="p-3">Last Login</th>
-                <th class="p-3 text-center">Status</th>
+                <th class="p-3">S.N.</th><th class="p-3">Month</th><th class="p-3">Block / Area</th><th class="p-3">Health Facility Name</th>
+                <th class="p-3">MO Name</th><th class="p-3">User Name &amp; Mobile</th><th class="p-3 text-right">Examined</th>
+                <th class="p-3 text-right">Under Treatment</th><th class="p-3 text-right">Referred</th><th class="p-3">Last Login</th><th class="p-3 text-center">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${sortedRows.map((r, i) => {
                 const isActive = r.type === "MO Examined" || r.examined > 0;
-                const badge = isActive
-                  ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">MO Examined</span>`
-                  : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">MO Not Examined</span>`;
+                const badge = isActive ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">MO Examined</span>` : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">MO Not Examined</span>`;
                 return `<tr class="hover:bg-slate-50 ${!isActive ? 'bg-rose-50/25' : ''}">
                   <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
                   <td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${r.month}</td>
                   <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${r.block}</td>
                   <td class="p-3 font-semibold text-slate-800">${r.facility}</td>
                   <td class="p-3 font-extrabold text-slate-900">${r.moName}</td>
-                  <td class="p-3">
-                    <div class="text-slate-700 font-medium">${r.userName}</div>
-                    <div class="text-[10px] text-slate-500">${r.contact}</div>
-                  </td>
+                  <td class="p-3"><div class="text-slate-700 font-medium">${r.userName}</div><div class="text-[10px] text-slate-500">${r.contact}</div></td>
                   <td class="p-3 text-right font-extrabold ${r.examined > 0 ? 'text-indigo-700' : 'text-rose-600'}">${r.examined.toLocaleString("en-IN")}</td>
                   <td class="p-3 text-right font-bold text-teal-700">${r.underTreatment.toLocaleString("en-IN")}</td>
                   <td class="p-3 text-right font-semibold text-amber-700">${r.referred.toLocaleString("en-IN")}</td>
@@ -1596,14 +1647,9 @@
           g.members += r.members; g.totalAbha += r.totalAbha; g.offline += r.offline; g.online += r.online; g.seeded += r.seeded; g.locs += 1;
         });
 
-        ranked = Array.from(grp.values())
-          .filter(g => g.members > 0)
-          .map(g => ({
-            name: g.name,
-            val: Number(((g.totalAbha / g.members) * 100).toFixed(1)),
-            subText: `ABHA: ${g.totalAbha.toLocaleString("en-IN")} / ${g.members.toLocaleString("en-IN")}`
-          }))
-          .sort((a, b) => b.val - a.val);
+        ranked = Array.from(grp.values()).filter(g => g.members > 0).map(g => ({
+          name: g.name, val: Number(((g.totalAbha / g.members) * 100).toFixed(1)), subText: `ABHA: ${g.totalAbha.toLocaleString("en-IN")} / ${g.members.toLocaleString("en-IN")}`
+        })).sort((a, b) => b.val - a.val);
 
         const totVhir = normList.reduce((s, r) => s + r.vhir, 0);
         const totRi = normList.reduce((s, r) => s + r.ri, 0);
@@ -1625,627 +1671,146 @@
         kpi2 = { label: "ABHA उपलब्धि % (Offline + Online)", val: `${pct}%`, sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}` };
 
         document.getElementById("abhaFamilyBox").innerHTML = `
-          <div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <span class="font-bold text-slate-700">VHIR Family</span>
-            <span class="font-extrabold text-slate-900">${totVhir.toLocaleString("en-IN")}</span>
-          </div>
-          <div class="flex justify-between items-center p-2 rounded-xl bg-blue-50/60 border border-blue-100">
-            <span class="font-bold text-blue-900">RI Family</span>
-            <span class="font-extrabold text-blue-700">${totRi.toLocaleString("en-IN")}</span>
-          </div>
-          <div class="flex justify-between items-center p-2 rounded-xl bg-purple-50/60 border border-purple-100">
-            <span class="font-bold text-purple-900">Safe Motherhood Family</span>
-            <span class="font-extrabold text-purple-700">${totSm.toLocaleString("en-IN")}</span>
-          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-100"><span class="font-bold text-slate-700">VHIR Family</span><span class="font-extrabold text-slate-900">${totVhir.toLocaleString("en-IN")}</span></div>
+          <div class="flex justify-between p-2 rounded-xl bg-blue-50/60 border border-blue-100"><span class="font-bold text-blue-900">RI Family</span><span class="font-extrabold text-blue-700">${totRi.toLocaleString("en-IN")}</span></div>
+          <div class="flex justify-between p-2 rounded-xl bg-purple-50/60 border border-purple-100"><span class="font-bold text-purple-900">Safe Motherhood Family</span><span class="font-extrabold text-purple-700">${totSm.toLocaleString("en-IN")}</span></div>
         `;
-
         document.getElementById("abhaModeBox").innerHTML = `
-          <div class="p-2 rounded-xl bg-indigo-50/60 border border-indigo-100">
-            <div class="flex justify-between items-center mb-1">
-              <span class="font-bold text-indigo-950">Offline ABHA Numbers</span>
-              <span class="font-extrabold text-indigo-700">${totOffline.toLocaleString("en-IN")} (${offShare}%)</span>
-            </div>
-            <div class="w-full bg-indigo-100 h-2 rounded-full overflow-hidden">
-              <div class="bg-indigo-600 h-full rounded-full" style="width:${offShare}%"></div>
-            </div>
-          </div>
-          <div class="p-2 rounded-xl bg-teal-50/60 border border-teal-100">
-            <div class="flex justify-between items-center mb-1">
-              <span class="font-bold text-teal-950">Online ABHA Numbers</span>
-              <span class="font-extrabold text-teal-700">${totOnline.toLocaleString("en-IN")} (${onShare}%)</span>
-            </div>
-            <div class="w-full bg-teal-100 h-2 rounded-full overflow-hidden">
-              <div class="bg-teal-600 h-full rounded-full" style="width:${onShare}%"></div>
-            </div>
-          </div>
+          <div class="p-2 rounded-xl bg-indigo-50/60 border border-indigo-100"><div class="flex justify-between mb-1"><span class="font-bold text-indigo-950">Offline ABHA</span><span class="font-extrabold text-indigo-700">${totOffline.toLocaleString("en-IN")} (${offShare}%)</span></div><div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-indigo-600 h-full rounded-full" style="width:${offShare}%"></div></div></div>
+          <div class="p-2 rounded-xl bg-teal-50/60 border border-teal-100"><div class="flex justify-between mb-1"><span class="font-bold text-teal-950">Online ABHA</span><span class="font-extrabold text-teal-700">${totOnline.toLocaleString("en-IN")} (${onShare}%)</span></div><div class="w-full bg-teal-100 h-2 rounded-full"><div class="bg-teal-600 h-full rounded-full" style="width:${onShare}%"></div></div></div>
         `;
-
         document.getElementById("abhaSeededBox").innerHTML = `
-          <div class="flex justify-between items-center p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-            <div>
-              <div class="font-bold text-amber-950">Total Seeded ABHA Number</div>
-              <div class="text-[10px] text-amber-700">${seedPct}% of Total Members</div>
-            </div>
-            <span class="text-sm font-extrabold text-amber-800">${totSeeded.toLocaleString("en-IN")}</span>
-          </div>
-          <div class="flex justify-between items-center p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
-            <div>
-              <div class="font-bold text-rose-950">Pending ABHA Gap</div>
-              <div class="text-[10px] text-rose-700">${gapPct}% Remaining</div>
-            </div>
-            <span class="text-sm font-extrabold text-rose-700">${gap.toLocaleString("en-IN")}</span>
-          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200"><div><div class="font-bold text-amber-950">Seeded ABHA</div><div class="text-[10px] text-amber-700">${seedPct}% of Members</div></div><span class="text-sm font-extrabold text-amber-800">${totSeeded.toLocaleString("en-IN")}</span></div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200"><div><div class="font-bold text-rose-950">Pending Gap</div><div class="text-[10px] text-rose-700">${gapPct}% Remaining</div></div><span class="text-sm font-extrabold text-rose-700">${gap.toLocaleString("en-IN")}</span></div>
         `;
 
-        if (selBlk === "ALL") {
-          const blockSummaryMap = new Map();
-          normList.forEach(r => {
-            const b = r.block || "Other";
-            if (!blockSummaryMap.has(b)) {
-              blockSummaryMap.set(b, { block: b, locs: 0, vhir: 0, ri: 0, safeMother: 0, members: 0, offline: 0, online: 0, totalAbha: 0, seeded: 0 });
-            }
-            const g = blockSummaryMap.get(b);
-            g.locs += 1; g.vhir += r.vhir; g.ri += r.ri; g.safeMother += r.safeMother; g.members += r.members;
-            g.offline += r.offline; g.online += r.online; g.totalAbha += r.totalAbha; g.seeded += r.seeded;
-          });
-          const blockRows = Array.from(blockSummaryMap.values()).sort((a, b) => {
-            const pa = a.members > 0 ? a.totalAbha / a.members : 0;
-            const pb = b.members > 0 ? b.totalAbha / b.members : 0;
-            return pb - pa;
-          });
+        const rowsToShow = selBlk === "ALL" ? Array.from(normList.reduce((m, r) => {
+          const b = r.block || "Other";
+          if (!m.has(b)) m.set(b, { block: b, location: `${b} (All)`, vhir: 0, ri: 0, safeMother: 0, members: 0, offline: 0, online: 0, totalAbha: 0, seeded: 0 });
+          const g = m.get(b);
+          g.vhir += r.vhir; g.ri += r.ri; g.safeMother += r.safeMother; g.members += r.members; g.offline += r.offline; g.online += r.online; g.totalAbha += r.totalAbha; g.seeded += r.seeded;
+          return m;
+        }, new Map()).values()) : normList;
 
-          tableHtml = `
-            <table class="w-full text-xs text-left border-collapse min-w-[820px]">
-              <thead class="bg-slate-900 text-white sticky top-0">
-                <tr>
-                  <th class="p-3">#</th><th class="p-3">Block / Urban</th><th class="p-3 text-right">Locations</th>
-                  <th class="p-3 text-right">VHIR Family</th><th class="p-3 text-right">RI Family</th><th class="p-3 text-right">Safe Motherhood</th>
-                  <th class="p-3 text-right">Total Members</th><th class="p-3 text-right">Offline ABHA</th><th class="p-3 text-right">Online ABHA</th>
-                  <th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded ABHA</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${blockRows.map((r, i) => {
-                  const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
-                  const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
-                  return `<tr class="hover:bg-slate-50">
-                    <td class="p-3 text-slate-400">${i + 1}</td>
-                    <td class="p-3 font-extrabold text-slate-900">${r.block}</td>
-                    <td class="p-3 text-right">${r.locs}</td>
-                    <td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-bold text-slate-900">${r.totalAbha.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-extrabold ${clr}">${p}%</td>
-                    <td class="p-3 text-right font-semibold text-amber-700">${r.seeded.toLocaleString("en-IN")}</td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>`;
-        } else {
-          const locRows = [...normList].sort((a, b) => {
-            const pa = a.members > 0 ? a.totalAbha / a.members : 0;
-            const pb = b.members > 0 ? b.totalAbha / b.members : 0;
-            return pb - pa;
-          });
-          tableHtml = `
-            <table class="w-full text-xs text-left border-collapse min-w-[820px]">
-              <thead class="bg-slate-900 text-white sticky top-0">
-                <tr>
-                  <th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Location / HWC</th>
-                  <th class="p-3 text-right">VHIR Family</th><th class="p-3 text-right">RI Family</th><th class="p-3 text-right">Safe Motherhood</th>
-                  <th class="p-3 text-right">Total Members</th><th class="p-3 text-right">Offline ABHA</th><th class="p-3 text-right">Online ABHA</th>
-                  <th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded ABHA</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${locRows.map((r, i) => {
-                  const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
-                  const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
-                  return `<tr class="hover:bg-slate-50">
-                    <td class="p-3 text-slate-400">${i + 1}</td>
-                    <td class="p-3 font-semibold">${r.block}</td>
-                    <td class="p-3 font-extrabold text-slate-900">${r.location}</td>
-                    <td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-bold text-slate-900">${r.totalAbha.toLocaleString("en-IN")}</td>
-                    <td class="p-3 text-right font-extrabold ${clr}">${p}%</td>
-                    <td class="p-3 text-right font-semibold text-amber-700">${r.seeded.toLocaleString("en-IN")}</td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>`;
-        }
+        tableHtml = `
+          <table class="w-full text-xs text-left border-collapse min-w-[820px]">
+            <thead class="bg-slate-900 text-white sticky top-0">
+              <tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Location</th><th class="p-3 text-right">VHIR</th><th class="p-3 text-right">RI</th><th class="p-3 text-right">SM</th><th class="p-3 text-right">Members</th><th class="p-3 text-right">Offline</th><th class="p-3 text-right">Online</th><th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rowsToShow.map((r, i) => {
+                const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
+                const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
+                return `<tr class="hover:bg-slate-50"><td class="p-3 text-slate-400">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3 font-semibold">${r.location}</td><td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td><td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td><td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td><td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td><td class="p-3 text-right font-bold">${r.totalAbha.toLocaleString("en-IN")}</td><td class="p-3 text-right font-extrabold ${clr}">${p}%</td><td class="p-3 text-right text-amber-700">${r.seeded.toLocaleString("en-IN")}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
 
       } else if (meta.mode === "mdsr") {
         valueMode = "deaths";
         kpi3LabelText = "सर्वाधिक मृत्यु रिपोर्ट (Highest)";
         kpi4LabelText = "न्यूनतम मृत्यु रिपोर्ट (Lowest)";
-
         const grp = new Map();
         filtered.forEach(r => {
           const b = r.block || "Other";
           if (!grp.has(b)) grp.set(b, { name: b, total: 0, yes: 0, no: 0, transit: 0 });
           const g = grp.get(b);
-          g.total += 1;
-          if (r.audit === "Yes") g.yes += 1; else g.no += 1;
-          if (r.place === "Transit") g.transit += 1;
+          g.total += 1; if (r.audit === "Yes") g.yes += 1; else g.no += 1; if (r.place === "Transit") g.transit += 1;
         });
-
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.total,
-          subText: `Audited: ${g.yes} | Pending: ${g.no} | Transit: ${g.transit}`
-        })).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
-
-        const totDeaths = filtered.length;
-        const audYes = filtered.filter(r => r.audit === "Yes").length;
-        const audNo = totDeaths - audYes;
-        const audPct = totDeaths > 0 ? ((audYes / totDeaths) * 100).toFixed(1) : "0.0";
-        const facilityCnt = filtered.filter(r => r.place === "Health Facility").length;
-        const transitCnt = filtered.filter(r => r.place === "Transit").length;
-        const homeCnt = filtered.filter(r => r.place === "Home").length;
-
-        const ages = filtered.map(r => Number(r.age)).filter(a => a > 0);
-        const avgAge = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "--";
-
-        kpi1 = { label: "कुल मातृ मृत्यु (Total Deaths)", val: `${totDeaths} (औसत आयु: ${avgAge} वर्ष)`, sub: `Facility: ${facilityCnt} | Transit: ${transitCnt} | Home: ${homeCnt}` };
-        kpi2 = { label: "MDSR ऑडिट स्थिति (Audit)", val: `${audYes} / ${totDeaths} (${audPct}%)`, sub: `Audit Pending: ${audNo} मामले` };
-
-        const causeCounts = {};
-        filtered.forEach(r => { const c = r.cause || "Not Specified"; causeCounts[c] = (causeCounts[c] || 0) + 1; });
-        const sortedCauses = Object.entries(causeCounts).sort((a, b) => b[1] - a[1]);
-        document.getElementById("mdsrCauseBox").innerHTML = sortedCauses.length ? sortedCauses.map(([cause, cnt]) => {
-          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          const isBlank = cause === "Not Specified";
-          const isSelected = selCause === cause;
-          return `
-            <div onclick="filterByCause('${cause.replace(/'/g, "\'")}')"
-              class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'}">${cause}</span>
-                <span class="font-extrabold ${isBlank ? 'text-slate-500' : 'text-rose-700'}">${cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                <div class="${isBlank ? 'bg-slate-400' : 'bg-rose-600'} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
-
-        const placeRows = [
-          { label: "🏥 Health Facility", cnt: facilityCnt, bar: "bg-blue-600", txt: "text-blue-700" },
-          { label: "🚑 Transit (रेफरल के दौरान)", cnt: transitCnt, bar: "bg-purple-600", txt: "text-purple-700" },
-          { label: "🏠 Home (घर पर)", cnt: homeCnt, bar: "bg-slate-600", txt: "text-slate-700" }
-        ];
-        document.getElementById("mdsrPlaceBox").innerHTML = placeRows.map(p => {
-          const pct = totDeaths ? Math.round((p.cnt / totDeaths) * 100) : 0;
-          return `
-            <div class="p-2 rounded-xl bg-slate-50/70 border border-slate-100">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-slate-800">${p.label}</span>
-                <span class="font-extrabold ${p.txt}">${p.cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                <div class="${p.bar} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        const timingCounts = {};
-        filtered.forEach(r => { const t = r.timing || "Not Specified"; timingCounts[t] = (timingCounts[t] || 0) + 1; });
-        const sortedTimings = Object.entries(timingCounts).sort((a, b) => b[1] - a[1]);
-        document.getElementById("mdsrTimingBox").innerHTML = sortedTimings.length ? sortedTimings.map(([t, cnt]) => {
-          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          return `
-            <div class="p-2 rounded-xl bg-amber-50/40 border border-amber-100">
-              <div class="flex justify-between items-center mb-1 gap-2">
-                <span class="font-bold text-slate-800 truncate" title="${t}">${t}</span>
-                <span class="font-extrabold text-amber-800 whitespace-nowrap">${cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-amber-100 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-amber-600 h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[780px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">S.No</th><th class="p-3">Block</th><th class="p-3">Deceased &amp; Husband</th>
-                <th class="p-3 text-center">Age</th><th class="p-3">Death Date</th><th class="p-3">Place &amp; Facility</th>
-                <th class="p-3">When Occurred</th><th class="p-3">Cause of Death</th><th class="p-3">Reporting Person</th><th class="p-3 text-center">Audit</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.map((r, i) => {
-                const badge = r.audit === "Yes" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
-                const placeColor = r.place === "Transit" ? "text-purple-700 font-bold" : (r.place === "Home" ? "text-slate-700 font-bold" : "text-blue-700 font-bold");
-                return `<tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400 font-semibold">${r.sno || i + 1}</td>
-                  <td class="p-3 font-bold text-slate-900">${r.block}</td>
-                  <td class="p-3"><div class="font-bold text-slate-900">${r.name}</div><div class="text-[10px] text-slate-500">W/o ${r.husband || "-"}</div></td>
-                  <td class="p-3 text-center font-semibold">${r.age || "-"}</td>
-                  <td class="p-3 whitespace-nowrap">${r.deathDate || "-"}</td>
-                  <td class="p-3"><div class="${placeColor}">${r.place || "-"}</div><div class="text-[10px] text-slate-500">${r.facility || "-"}</div></td>
-                  <td class="p-3">${r.timing || "-"}</td>
-                  <td class="p-3 font-semibold ${r.cause === 'Not Specified' ? 'text-slate-400 italic' : 'text-rose-800'}">${r.cause || "-"}</td>
-                  <td class="p-3"><div class="font-medium text-slate-800">${r.reportingPerson || "-"}</div></td>
-                  <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${badge}">${r.audit}</span></td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>`;
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total, subText: `Audited: ${g.yes} | Pending: ${g.no}` })).sort((a, b) => b.val - a.val);
+        kpi1 = { label: "कुल मातृ मृत्यु (Total Deaths)", val: `${filtered.length}`, sub: `Audited: ${filtered.filter(r => r.audit === "Yes").length}` };
+        kpi2 = { label: "ऑडिट प्रतिशत", val: `${filtered.length ? ((filtered.filter(r => r.audit === "Yes").length / filtered.length) * 100).toFixed(1) : 0}%`, sub: "MDSR Review" };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[780px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Deceased</th><th class="p-3">Age</th><th class="p-3">Date</th><th class="p-3">Place</th><th class="p-3">Cause</th><th class="p-3">Audit</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.name}</td><td class="p-3">${r.age}</td><td class="p-3">${r.deathDate}</td><td class="p-3">${r.place}</td><td class="p-3 text-rose-800 font-bold">${r.cause}</td><td class="p-3">${r.audit}</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "cdr") {
         valueMode = "deaths";
         kpi3LabelText = "सर्वाधिक शिशु मृत्यु (Highest)";
         kpi4LabelText = "न्यूनतम शिशु मृत्यु (Lowest)";
-
-        const enriched = filtered.map((r, i) => ({
-          sno: i + 1,
-          block: normalizeAyodhyaBlock(r.block) || "Other",
-          village: r.village || "-",
-          childName: r.childName || "Baby",
-          gender: r.gender || "-",
-          motherName: r.motherName || "-",
-          fatherName: r.fatherName || "-",
-          dob: r.dob || "-",
-          deathDate: r.deathDate || "-",
-          ageDisplay: r.ageDisplay || "-",
-          ageGrp: normalizeCdrAgeGroup(r),
-          place: normalizeCdrPlace(r),
-          facility: r.facility || "-",
-          reason: normalizeCdrReason(r),
-          submittedBy: r.submittedBy || "-"
-        }));
-
         const grp = new Map();
-        enriched.forEach(r => {
-          const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, neo: 0, inf: 0, child: 0 });
-          const g = grp.get(b);
-          g.total += 1;
-          if (r.ageGrp.startsWith("0–28")) g.neo += 1;
-          else if (r.ageGrp.startsWith("29 Days")) g.inf += 1;
-          else if (r.ageGrp.startsWith("1–5")) g.child += 1;
+        filtered.forEach(r => {
+          const b = normalizeAyodhyaBlock(r.block) || "Other";
+          if (!grp.has(b)) grp.set(b, { name: b, total: 0 });
+          grp.get(b).total += 1;
         });
-
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.total,
-          subText: `0–28d: ${g.neo} | 29d–1Yr: ${g.inf} | 1–5Yr: ${g.child}`
-        })).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
-
-        const totDeaths = enriched.length;
-        const neoCnt = enriched.filter(r => r.ageGrp.startsWith("0–28")).length;
-        const infCnt = enriched.filter(r => r.ageGrp.startsWith("29 Days")).length;
-        const childCnt = enriched.filter(r => r.ageGrp.startsWith("1–5")).length;
-        const govtFacCnt = enriched.filter(r => r.place === "Health Facility").length;
-        const pvtFacCnt = enriched.filter(r => r.place === "Private / Other Facility").length;
-        const transitCnt = enriched.filter(r => r.place === "Transit").length;
-        const homeCnt = enriched.filter(r => r.place === "Home").length;
-
-        kpi1 = { label: "कुल शिशु मृत्यु (Total CDR Deaths)", val: `${totDeaths} Deaths`, sub: `0–28d: ${neoCnt} | 29d–1Yr: ${infCnt} | 1–5Yr: ${childCnt}` };
-        kpi2 = { label: "स्थान-वार मृत्यु (Place of Death)", val: `Facility: ${govtFacCnt + pvtFacCnt} | Home: ${homeCnt}`, sub: `Govt: ${govtFacCnt} | Pvt: ${pvtFacCnt} | Transit: ${transitCnt}` };
-
-        const ageCounts = {};
-        enriched.forEach(r => { ageCounts[r.ageGrp] = (ageCounts[r.ageGrp] || 0) + 1; });
-        document.getElementById("cdrAgeBox").innerHTML = Object.entries(ageCounts).sort((a, b) => b[1] - a[1]).map(([ag, cnt]) => {
-          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          return `<div onclick="filterByAgeGroup('${ag.replace(/'/g, "\'")}')" class="cursor-pointer p-2.5 rounded-xl border ${selDate === ag ? 'bg-indigo-100 border-indigo-400' : 'hover:bg-slate-50 border-slate-100'}">
-            <div class="flex justify-between mb-1"><span class="font-bold">${ag}</span><span class="font-extrabold text-indigo-700">${cnt} (${pct}%)</span></div>
-            <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-indigo-600 h-full rounded-full" style="width:${pct}%"></div></div>
-          </div>`;
-        }).join("");
-
-        const placeCounts = {};
-        enriched.forEach(r => { placeCounts[r.place] = (placeCounts[r.place] || 0) + 1; });
-        document.getElementById("cdrPlaceBox").innerHTML = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]).map(([pl, cnt]) => {
-          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          return `<div onclick="filterByPlace('${pl.replace(/'/g, "\'")}')" class="cursor-pointer p-2.5 rounded-xl border ${selPlace === pl ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 border-slate-100'}">
-            <div class="flex justify-between mb-1"><span class="font-bold">${pl}</span><span class="font-extrabold text-blue-700">${cnt} (${pct}%)</span></div>
-            <div class="w-full bg-slate-200 h-2 rounded-full"><div class="bg-blue-600 h-full rounded-full" style="width:${pct}%"></div></div>
-          </div>`;
-        }).join("");
-
-        const reasonCounts = {};
-        enriched.forEach(r => { reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1; });
-        document.getElementById("cdrReasonBox").innerHTML = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]).map(([rs, cnt]) => {
-          const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          return `<div onclick="filterByCause('${rs.replace(/'/g, "\'")}')" class="cursor-pointer p-2 rounded-xl border ${selCause === rs ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
-            <div class="flex justify-between mb-1 gap-2"><span class="font-bold truncate">${rs}</span><span class="font-extrabold text-rose-700 whitespace-nowrap">${cnt} (${pct}%)</span></div>
-            <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-rose-600 h-full rounded-full" style="width:${pct}%"></div></div>
-          </div>`;
-        }).join("");
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[780px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">S.No</th><th class="p-3">Block &amp; Village</th><th class="p-3">Child &amp; Parents</th>
-                <th class="p-3">Age Group</th><th class="p-3 text-center">Gender</th><th class="p-3">DOB → Death Date</th>
-                <th class="p-3">Place &amp; Facility</th><th class="p-3">Reason of Death</th><th class="p-3">Submitted By</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${enriched.map((r, i) => `
-                <tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
-                  <td class="p-3"><div class="font-extrabold text-slate-900">${r.block}</div><div class="text-[10px] text-slate-500">${r.village}</div></td>
-                  <td class="p-3"><div class="font-bold text-slate-900">${r.childName}</div><div class="text-[10px] text-slate-500">M: ${r.motherName}</div></td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[10px]">${r.ageGrp}</span><div class="text-[10px] text-slate-600 mt-0.5">${r.ageDisplay}</div></td>
-                  <td class="p-3 text-center font-semibold">${r.gender}</td>
-                  <td class="p-3 whitespace-nowrap"><div class="text-[10px] text-slate-500">DOB: ${r.dob}</div><div class="font-bold text-slate-800">DOD: ${r.deathDate}</div></td>
-                  <td class="p-3"><div class="font-bold text-blue-700">${r.place}</div><div class="text-[10px] text-slate-500">${r.facility}</div></td>
-                  <td class="p-3 font-bold text-rose-800">${r.reason}</td>
-                  <td class="p-3 text-[11px] text-slate-600">${r.submittedBy}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total, subText: `Total CDR: ${g.total}` })).sort((a, b) => b.val - a.val);
+        kpi1 = { label: "कुल शिशु मृत्यु (CDR Deaths)", val: `${filtered.length}`, sub: "Ayodhya District" };
+        kpi2 = { label: "ब्लॉक कवरेज", val: `${ranked.length} Blocks`, sub: "CDR Reporting" };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[780px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Child</th><th class="p-3">Age Group</th><th class="p-3">Place</th><th class="p-3">Reason</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${normalizeAyodhyaBlock(r.block)}</td><td class="p-3">${r.childName}</td><td class="p-3">${normalizeCdrAgeGroup(r)}</td><td class="p-3">${normalizeCdrPlace(r)}</td><td class="p-3 text-rose-800 font-bold">${normalizeCdrReason(r)}</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "asha") {
         valueMode = "currency";
         const ashaComputed = filtered.map(w => {
-          let amt = 0;
-          if (!selDate || selDate === "ALL") amt = w.total;
-          else for (const hMap of Object.values(w.p || {})) amt += Number(hMap[selDate]) || 0;
+          let amt = (!selDate || selDate === "ALL") ? w.total : Object.values(w.p || {}).reduce((s, h) => s + (Number(h[selDate]) || 0), 0);
           return { ...w, periodAmt: amt };
         });
-        currentExportRows = ashaComputed.map(w => ({
-          "ASHA ID": w.id, "ASHA Name": w.name, "Block": w.block,
-          "Sub Center": w.sc, "Village": w.village, "Paid Amount (Rs)": w.periodAmt
-        }));
-
         const grp = new Map();
         ashaComputed.forEach(w => {
           const key = selBlk === "ALL" ? w.block : (w.sc || w.name);
-          if (!grp.has(key)) grp.set(key, { name: key, sumAmt: 0, count: 0, paidCount: 0 });
-          const g = grp.get(key);
-          g.sumAmt += w.periodAmt; g.count += 1;
-          if (w.periodAmt > 0) g.paidCount += 1;
+          if (!grp.has(key)) grp.set(key, { name: key, sumAmt: 0, count: 0 });
+          const g = grp.get(key); g.sumAmt += w.periodAmt; g.count += 1;
         });
-
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.count > 0 ? Math.round(g.sumAmt / g.count) : 0,
-          subText: `कुल: ₹${Math.round(g.sumAmt).toLocaleString("en-IN")} (${g.paidCount}/${g.count} Paid)`
-        })).sort((a, b) => b.val - a.val);
-
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.count > 0 ? Math.round(g.sumAmt / g.count) : 0, subText: `कुल: ₹${Math.round(g.sumAmt).toLocaleString("en-IN")}` })).sort((a, b) => b.val - a.val);
         const totalPaidRs = ashaComputed.reduce((s, w) => s + w.periodAmt, 0);
-        const paidAshas = ashaComputed.filter(w => w.periodAmt > 0).length;
-        const zeroAshas = ashaComputed.length - paidAshas;
-        const avgPerAsha = ashaComputed.length ? Math.round(totalPaidRs / ashaComputed.length) : 0;
-
-        kpi1 = { label: "कुल आशा कार्यकर्ता", val: ashaComputed.length.toLocaleString("en-IN"), sub: `Paid: ${paidAshas} | Zero: ${zeroAshas}` };
-        kpi2 = { label: "कुल भुगतान राशि", val: `₹${Math.round(totalPaidRs).toLocaleString("en-IN")}`, sub: `औसत प्रति आशा: ₹${avgPerAsha.toLocaleString("en-IN")}` };
-
-        const sortedAshas = [...ashaComputed].sort((a, b) => b.periodAmt - a.periodAmt);
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">#</th><th class="p-3">ASHA ID</th><th class="p-3">ASHA Name</th>
-                <th class="p-3">Block</th><th class="p-3">Sub Center</th><th class="p-3">Village</th>
-                <th class="p-3 text-right">Paid Amount (₹)</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${sortedAshas.slice(0, 400).map((w, i) => `
-                <tr class="hover:bg-slate-50 ${w.periodAmt === 0 ? 'bg-rose-50/30' : ''}">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
-                  <td class="p-3 font-mono font-bold text-slate-700">${w.id}</td>
-                  <td class="p-3 font-bold text-slate-900">${w.name}</td>
-                  <td class="p-3">${w.block}</td>
-                  <td class="p-3">${w.sc}</td>
-                  <td class="p-3">${w.village}</td>
-                  <td class="p-3 text-right font-extrabold ${w.periodAmt === 0 ? 'text-rose-600' : 'text-teal-700'}">₹${Math.round(w.periodAmt).toLocaleString("en-IN")}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        kpi1 = { label: "कुल आशा कार्यकर्ता", val: ashaComputed.length.toLocaleString("en-IN"), sub: "Active Registry" };
+        kpi2 = { label: "कुल भुगतान राशि", val: `₹${Math.round(totalPaidRs).toLocaleString("en-IN")}`, sub: "ASHA Incentives" };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[680px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Block</th><th class="p-3">SC</th><th class="p-3 text-right">Amount</th></tr></thead><tbody class="divide-y divide-slate-100">${ashaComputed.slice(0, 400).map((w, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3">${w.id}</td><td class="p-3 font-bold">${w.name}</td><td class="p-3">${w.block}</td><td class="p-3">${w.sc}</td><td class="p-3 text-right font-bold text-teal-700">₹${Math.round(w.periodAmt).toLocaleString("en-IN")}</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "jsy") {
         const grp = new Map();
         filtered.forEach(r => {
           const key = selBlk === "ALL" ? r.block : r.facility;
-          if (!grp.has(key)) grp.set(key, { name: key, del: 0, moic: 0, pay: 0 });
-          const g = grp.get(key);
-          g.del += Number(r.del) || 0; g.moic += Number(r.moic) || 0; g.pay += Number(r.pay) || 0;
+          if (!grp.has(key)) grp.set(key, { name: key, del: 0, pay: 0 });
+          const g = grp.get(key); g.del += Number(r.del) || 0; g.pay += Number(r.pay) || 0;
         });
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.del > 0 ? Number(((g.pay / g.del) * 100).toFixed(1)) : 0,
-          subText: `प्रसव: ${g.del} | भुगतान: ${g.pay}`
-        })).sort((a, b) => b.val - a.val);
-
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.del > 0 ? Number(((g.pay / g.del) * 100).toFixed(1)) : 0, subText: `प्रसव: ${g.del} | भुगतान: ${g.pay}` })).sort((a, b) => b.val - a.val);
         const totDel = filtered.reduce((s, r) => s + (Number(r.del) || 0), 0);
         const totPay = filtered.reduce((s, r) => s + (Number(r.pay) || 0), 0);
-        const totMoic = filtered.reduce((s, r) => s + (Number(r.moic) || 0), 0);
-        const pct = totDel > 0 ? ((totPay / totDel) * 100).toFixed(1) : "0.0";
-
-        kpi1 = { label: "कुल प्रसव (Deliveries)", val: totDel.toLocaleString("en-IN"), sub: `MOIC स्वीकृत: ${totMoic.toLocaleString("en-IN")}` };
-        kpi2 = { label: "JSY भुगतान प्रतिशत", val: `${pct}%`, sub: `कुल भुगतान: ${totPay.toLocaleString("en-IN")}` };
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th>
-                <th class="p-3 text-right">Deliveries</th><th class="p-3 text-right">JSY Verified</th>
-                <th class="p-3 text-right">MOIC Approved</th><th class="p-3 text-right">Payments</th>
-                <th class="p-3 text-right">Payment %</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.map((r, i) => {
-                const p = r.del > 0 ? ((r.pay / r.del) * 100).toFixed(1) : "0.0";
-                const clr = p > 85 ? "text-emerald-700" : (p >= 80 ? "text-amber-600" : "text-rose-600");
-                return `<tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
-                  <td class="p-3 font-semibold">${r.block}</td>
-                  <td class="p-3 font-bold text-slate-900">${r.facility}</td>
-                  <td class="p-3 text-right">${r.del}</td>
-                  <td class="p-3 text-right">${r.jsy}</td>
-                  <td class="p-3 text-right">${r.moic}</td>
-                  <td class="p-3 text-right font-bold">${r.pay}</td>
-                  <td class="p-3 text-right font-extrabold ${clr}">${p}%</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>`;
+        kpi1 = { label: "कुल प्रसव (Deliveries)", val: totDel.toLocaleString("en-IN"), sub: "Institutional" };
+        kpi2 = { label: "JSY भुगतान प्रतिशत", val: `${totDel > 0 ? ((totPay / totDel) * 100).toFixed(1) : 0}%`, sub: `भुगतान: ${totPay.toLocaleString("en-IN")}` };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[680px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3 text-right">Del</th><th class="p-3 text-right">Pay</th><th class="p-3 text-right">%</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.facility}</td><td class="p-3 text-right">${r.del}</td><td class="p-3 text-right">${r.pay}</td><td class="p-3 text-right font-bold">${r.del > 0 ? ((r.pay / r.del) * 100).toFixed(1) : 0}%</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "ncd") {
-        ranked = filtered.map(u => ({
-          name: u.unit,
-          val: Number(u.score) || 0,
-          subText: `HTN: ${u.htnPct}% | DM: ${u.dmPct}%`
-        })).sort((a, b) => b.val - a.val);
-
-        const distScore = portalData.ncd_screening?.district?.score ??
-          (ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0");
-        const totHtn = filtered.reduce((s, u) => s + (Number(u.htn) || 0), 0);
-        const totDm = filtered.reduce((s, u) => s + (Number(u.dm) || 0), 0);
-
-        kpi1 = { label: "कुल इकाइयां / Blocks", val: filtered.length, sub: `HTN: ${totHtn.toLocaleString("en-IN")} | DM: ${totDm.toLocaleString("en-IN")}` };
+        ranked = filtered.map(u => ({ name: u.unit, val: Number(u.score) || 0, subText: `HTN: ${u.htnPct}% | DM: ${u.dmPct}%` })).sort((a, b) => b.val - a.val);
+        const distScore = portalData.ncd_screening?.district?.score ?? (ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0");
+        kpi1 = { label: "कुल इकाइयां / Blocks", val: filtered.length, sub: "NCD Screening" };
         kpi2 = { label: "Composite Score", val: `${distScore}%`, sub: "जनपद समग्र स्कोर" };
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[720px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">Rank</th><th class="p-3">Block / Unit</th><th class="p-3 text-right">30+ Pop</th>
-                <th class="p-3 text-right">HTN %</th><th class="p-3 text-right">DM %</th>
-                <th class="p-3 text-right">ANM %</th><th class="p-3 text-right">CHO %</th>
-                <th class="p-3 text-right">MO %</th><th class="p-3 text-right">Composite Score</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.map(u => `
-                <tr class="hover:bg-slate-50">
-                  <td class="p-3 font-bold text-slate-500">${u.rank}</td>
-                  <td class="p-3 font-extrabold text-slate-900">${u.unit}</td>
-                  <td class="p-3 text-right">${(u.pop30 || 0).toLocaleString("en-IN")}</td>
-                  <td class="p-3 text-right">${u.htnPct}%</td>
-                  <td class="p-3 text-right">${u.dmPct}%</td>
-                  <td class="p-3 text-right font-semibold text-teal-700">${u.anmPct}%</td>
-                  <td class="p-3 text-right font-semibold text-indigo-700">${u.choPct}%</td>
-                  <td class="p-3 text-right font-semibold text-amber-700">${u.moPct}%</td>
-                  <td class="p-3 text-right font-extrabold text-rose-700">${u.score}%</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[720px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">Rank</th><th class="p-3">Unit</th><th class="p-3 text-right">HTN %</th><th class="p-3 text-right">DM %</th><th class="p-3 text-right">Score</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(u => `<tr><td class="p-3">${u.rank}</td><td class="p-3 font-bold">${u.unit}</td><td class="p-3 text-right">${u.htnPct}%</td><td class="p-3 text-right">${u.dmPct}%</td><td class="p-3 text-right font-extrabold text-rose-700">${u.score}%</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "qa") {
         const grp = new Map();
         filtered.forEach(r => {
           const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, cert: 0, cond: 0, def: 0 });
-          const g = grp.get(b);
-          g.total += 1;
-          if (r.status === "Quality Certified") g.cert += 1;
-          else if (r.status === "Conditional") g.cond += 1;
-          else g.def += 1;
+          if (!grp.has(b)) grp.set(b, { name: b, total: 0, cert: 0 });
+          const g = grp.get(b); g.total += 1; if (r.status === "Quality Certified") g.cert += 1;
         });
-
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.total > 0 ? Number(((g.cert / g.total) * 100).toFixed(1)) : 0,
-          subText: `Certified: ${g.cert} | Cond: ${g.cond} | Def: ${g.def}`
-        })).sort((a, b) => b.val - a.val);
-
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total > 0 ? Number(((g.cert / g.total) * 100).toFixed(1)) : 0, subText: `Certified: ${g.cert}/${g.total}` })).sort((a, b) => b.val - a.val);
         const certAll = filtered.filter(r => r.status === "Quality Certified").length;
-        const condAll = filtered.filter(r => r.status === "Conditional").length;
-        const defAll = filtered.filter(r => r.status === "Deferred").length;
-
-        kpi1 = { label: "कुल मूल्यांकित इकाइयां", val: filtered.length, sub: `Cond: ${condAll} | Deferred: ${defAll}` };
-        kpi2 = { label: "Quality Certified", val: `${certAll} (${filtered.length ? ((certAll / filtered.length) * 100).toFixed(1) : 0}%)`, sub: "पूर्णतः प्रमाणित इकाइयां" };
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[650px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">SN</th><th class="p-3">Block</th><th class="p-3">Facility Name</th>
-                <th class="p-3">Type</th><th class="p-3 text-center">Packages</th>
-                <th class="p-3">Status</th><th class="p-3">Date</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.map((r, i) => {
-                const badge = r.status === "Quality Certified"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : (r.status === "Conditional" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
-                return `<tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
-                  <td class="p-3 font-semibold">${r.block}</td>
-                  <td class="p-3 font-bold text-slate-900">${r.facility}</td>
-                  <td class="p-3">${r.type}</td>
-                  <td class="p-3 text-center">${r.packages}</td>
-                  <td class="p-3"><span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${badge}">${r.status}</span></td>
-                  <td class="p-3 text-slate-500">${r.date}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>`;
+        kpi1 = { label: "कुल मूल्यांकित इकाइयां", val: filtered.length, sub: "NQAS" };
+        kpi2 = { label: "Quality Certified", val: `${certAll} (${filtered.length ? ((certAll / filtered.length) * 100).toFixed(1) : 0}%)`, sub: "Certified" };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[650px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.facility}</td><td class="p-3 font-bold">${r.status}</td></tr>`).join("")}</tbody></table>`;
 
       } else {
         const keys = Object.keys(filtered[0]);
         const blkK = keys.find(k => /block/i.test(k)) || keys[0];
-        const numK = keys.find(k => /%|pct|percent|ach|rate|score|total|count|death/i.test(k))
-          || keys.find(k => typeof filtered[0][k] === "number" && k !== blkK)
-          || keys[keys.length - 1];
-
+        const numK = keys.find(k => /%|pct|percent|ach|rate|score|total|count|death/i.test(k)) || keys[keys.length - 1];
         const grp = new Map();
         filtered.forEach(r => {
           const name = String(r[blkK] || "Other").trim();
           const v = parseFloat(String(r[numK] ?? 0).replace(/[^0-9.-]/g, "")) || 0;
           if (!grp.has(name)) grp.set(name, { name, sum: 0, count: 0 });
-          const g = grp.get(name);
-          g.sum += v; g.count += 1;
+          const g = grp.get(name); g.sum += v; g.count += 1;
         });
-
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: Number((g.sum / g.count).toFixed(1)),
-          subText: `इकाइयां: ${g.count}`
-        })).sort((a, b) => b.val - a.val);
-
-        const avg = ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0";
-        kpi1 = { label: "कुल पंक्तियां (Rows)", val: filtered.length, sub: `${ranked.length} Blocks/Units` };
-        kpi2 = { label: `औसत (${numK})`, val: avg, sub: "ब्लॉक-वार औसत" };
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[600px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr><th class="p-3">#</th>${keys.map(k => `<th class="p-3 uppercase">${k}</th>`).join("")}</tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.map((r, i) => `
-                <tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
-                  ${keys.map(k => `<td class="p-3 text-slate-700 font-medium">${r[k] ?? "-"}</td>`).join("")}
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: Number((g.sum / g.count).toFixed(1)), subText: `इकाइयां: ${g.count}` })).sort((a, b) => b.val - a.val);
+        kpi1 = { label: "कुल पंक्तियां", val: filtered.length, sub: `${ranked.length} Units` };
+        kpi2 = { label: `औसत (${numK})`, val: ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0", sub: "Average" };
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[600px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th>${keys.map(k => `<th class="p-3">${k}</th>`).join("")}</tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td>${keys.map(k => `<td class="p-3">${r[k] ?? "-"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       }
 
       const fmtVal = (v) => {
         if (valueMode === "currency") return `₹${Number(v).toLocaleString("en-IN")}`;
         if (valueMode === "deaths") return `${v} ${Number(v) === 1 ? "Death" : "Deaths"}`;
         if (valueMode === "count_exam") return `${Number(v).toLocaleString("en-IN")} Examined`;
+        if (valueMode === "hr_count") return `${Number(v).toLocaleString("en-IN")} Active`;
         return `${v}%`;
       };
 
@@ -2267,49 +1832,29 @@
       document.getElementById("kpi4Sub").textContent = last ? `${fmtVal(last.val)} (${last.subText})` : "—";
 
       const isAllBlocks = selBlk === "ALL";
-      const entityLabel = isAllBlocks ? "Blocks" : (meta.mode === "asha" ? `Sub-Centers (${selBlk})` : (meta.mode === "abha" ? `Locations (${selBlk})` : (meta.mode === "mo_exam" ? `MOs (${selBlk})` : `Facilities (${selBlk})`)));
-
+      const entityLabel = meta.mode === "hr" ? "Designations" : (isAllBlocks ? "Blocks" : "Units");
       const halfCount = Math.min(5, Math.floor(ranked.length / 2));
       const topList = ranked.length === 1 ? ranked : ranked.slice(0, halfCount);
       const poorList = ranked.length <= 1 ? [] : ranked.slice(ranked.length - halfCount).reverse();
 
-      if (valueMode === "deaths") {
-        const deathTypeTxt = meta.mode === "cdr" ? "शिशु मृत्यु" : "मातृ मृत्यु";
-        document.getElementById("wsTop5Title").textContent = `🔺 Top ${topList.length} ${entityLabel} (सर्वाधिक ${deathTypeTxt} रिपोर्ट)`;
-        document.getElementById("wsTop5Badge").textContent = "Highest Deaths";
-        document.getElementById("wsPoor5Title").textContent = `🔻 Bottom ${poorList.length} ${entityLabel} (न्यूनतम ${deathTypeTxt} रिपोर्ट)`;
-        document.getElementById("wsPoor5Badge").textContent = "Lowest Deaths";
-      } else {
-        document.getElementById("wsTop5Title").textContent = `🏆 Top ${topList.length} ${entityLabel} (सर्वश्रेष्ठ प्रदर्शन)`;
-        document.getElementById("wsTop5Badge").textContent = "Best Performers";
-        document.getElementById("wsPoor5Title").textContent = `⚠️ Poor ${poorList.length} ${entityLabel} (न्यूनतम प्रदर्शन)`;
-        document.getElementById("wsPoor5Badge").textContent = "Needs Focus";
-      }
+      document.getElementById("wsTop5Title").textContent = `🏆 Top ${topList.length} ${entityLabel}`;
+      document.getElementById("wsPoor5Title").textContent = `⚠️ Bottom ${poorList.length} ${entityLabel}`;
 
       const renderBox = (list, isFirstBox) => {
         if (!list.length) return `<p class="p-4 text-xs text-slate-400">तुलना के लिए पर्याप्त इकाइयां नहीं हैं।</p>`;
         return list.map((item, idx) => {
-          const badgeColors = valueMode === "deaths"
-            ? (isFirstBox ? "bg-rose-700 text-white" : "bg-emerald-700 text-white")
-            : (isFirstBox ? "bg-emerald-700 text-white" : "bg-rose-700 text-white");
-          const pillColors = valueMode === "deaths"
-            ? (isFirstBox ? "bg-rose-50 text-rose-800 border border-rose-200" : "bg-emerald-50 text-emerald-800 border border-emerald-200")
-            : (isFirstBox ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200");
-
+          const badgeColors = isFirstBox ? "bg-emerald-700 text-white" : "bg-rose-700 text-white";
+          const pillColors = isFirstBox ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200";
           return `
             <div class="flex items-center justify-between px-2.5 sm:px-3 py-2.5 hover:bg-slate-50 rounded-xl text-xs gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold ${badgeColors}">
-                  ${idx + 1}
-                </span>
+                <span class="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold ${badgeColors}">${idx + 1}</span>
                 <div class="min-w-0">
                   <div class="font-bold text-slate-900 truncate">${item.name}</div>
                   <div class="text-[10px] text-slate-500 truncate">${item.subText}</div>
                 </div>
               </div>
-              <span class="px-2.5 sm:px-3 py-1 rounded-full font-extrabold text-[11px] sm:text-xs whitespace-nowrap shrink-0 ${pillColors}">
-                ${fmtVal(item.val)}
-              </span>
+              <span class="px-2.5 sm:px-3 py-1 rounded-full font-extrabold text-[11px] sm:text-xs whitespace-nowrap shrink-0 ${pillColors}">${fmtVal(item.val)}</span>
             </div>
           `;
         }).join("");
@@ -2330,6 +1875,7 @@
           datasets: [{
             data: ranked.map(r => r.val),
             backgroundColor: ranked.map(r => {
+              if (valueMode === "hr_count") return "#6b21a8";
               if (valueMode === "currency") return "#0d9488";
               if (valueMode === "deaths") return getDeathCountColor(r.val);
               if (valueMode === "count_exam") return r.val >= 200 ? "#059669" : (r.val >= 50 ? "#d97706" : "#e11d48");
@@ -2345,25 +1891,13 @@
           plugins: {
             legend: { display: false },
             datalabels: {
-              anchor: "end",
-              align: "top",
-              color: "#0f172a",
-              font: { weight: "bold", size: 10 },
-              formatter: v => {
-                if (valueMode === "currency") return `₹${Number(v).toLocaleString("en-IN")}`;
-                if (valueMode === "deaths" || valueMode === "count_exam") return `${Number(v).toLocaleString("en-IN")}`;
-                return `${v}%`;
-              }
+              anchor: "end", align: "top", color: "#0f172a", font: { weight: "bold", size: 10 },
+              formatter: v => (valueMode === "currency" ? `₹${Number(v).toLocaleString("en-IN")}` : (valueMode === "pct" ? `${v}%` : `${Number(v).toLocaleString("en-IN")}`))
             }
           },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
-            y: {
-              beginAtZero: true,
-              grid: { color: "#f1f5f9" },
-              ticks: valueMode === "deaths" ? { stepSize: 1 } : {},
-              suggestedMax: Math.max(...ranked.map(r => r.val), 5) * 1.18
-            }
+            y: { beginAtZero: true, grid: { color: "#f1f5f9" }, suggestedMax: Math.max(...ranked.map(r => r.val), 5) * 1.18 }
           }
         },
         plugins: [ChartDataLabels]
@@ -2381,9 +1915,7 @@
       XLSX.writeFile(wb, `NHM_Ayodhya_${activeProg.toUpperCase()}.xlsx`);
     };
 
-    if (savedOfficer) {
-      unlockPortal(savedOfficer);
-    }
+    if (savedOfficer) unlockPortal(savedOfficer);
   </script>
 </body>
 </html>
