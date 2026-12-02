@@ -252,7 +252,7 @@ if (key.includes("RUDAU")) return "Rudauli";
 if (key.includes("SOHAW")) return "Sohawal";
 if (key.includes("TARUN")) return "Tarun";
 if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
-return s.toLowerCase().replace(/\w/g, c => c.toUpperCase());
+return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
 function normalizeMoLocation(raw) {
@@ -460,7 +460,7 @@ return str;
 }
 
 function sanitizeFirebaseKey(str) {
-return String(str || "").replace(/[.#$[\]/\]/g, "_").replace(/\s+/g, " ").trim();
+return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
 }
 
 function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
@@ -695,6 +695,7 @@ let combinedRows = [];
 for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
 const { payload, totalAllWorkers, totalIndividualAshas } = processRowsIntoData(combinedRows, existing);
 await update(rootRef, payload);
+refreshStatus();
 statusEl.innerHTML = `✅ <strong>ASHA अपलोड सफल!</strong> ${totalIndividualAshas.toLocaleString()} आशा • कुल राशि: ₹${Math.round(totalAllWorkers).toLocaleString("en-IN")}`;
 });
 
@@ -835,18 +836,12 @@ const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) :
 
 refreshStatus();
 alert(
-`✅ नया ABHA फॉर्मेट अपलोड सफल!
-` +
-`📅 रिपोर्ट दिनांक: ${fileDateLabel}
-` +
-`📍 कुल लोकेशन: ${newRecords.length}
-` +
-`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}
-` +
-`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)
-` +
-`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}
-` +
+`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
+`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
+`📍 कुल लोकेशन: ${newRecords.length}\n` +
+`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
+`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
+`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
 `🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
 );
 } catch (err) {
@@ -1015,17 +1010,11 @@ await set(child(moRootRef, `history/${monthKey}`), moPayload);
 
 refreshStatus();
 alert(
-`✅ MO Performance अपलोड सफल!
-` +
-`📅 अवधि: ${moPayload.fromDate} से ${moPayload.toDate}
-` +
-`🏥 कुल स्वास्थ्य इकाइयां: ${sumFacilities} | कुल MO: ${sumMoTotal}
-` +
-`👨‍⚕️ सक्रिय MO (Examined): ${sumMoExam} | Inactive >7d: ${sumInactive7d}
-` +
-`💊 Put on Treatment: ${sumPutOnTx.toLocaleString("en-IN")}
-
-` +
+`✅ MO Performance अपलोड सफल!\n` +
+`📅 अवधि: ${moPayload.fromDate} से ${moPayload.toDate}\n` +
+`🏥 कुल स्वास्थ्य इकाइयां: ${sumFacilities} | कुल MO: ${sumMoTotal}\n` +
+`👨‍⚕️ सक्रिय MO (Examined): ${sumMoExam} | Inactive >7d: ${sumInactive7d}\n` +
+`💊 Put on Treatment: ${sumPutOnTx.toLocaleString("en-IN")}\n\n` +
 `अब ऊपर 'MO Performance →' बटन पर क्लिक करके डैशबोर्ड देखें।`
 );
 return;
@@ -1098,12 +1087,7 @@ rows: mdsrRows
 });
 
 refreshStatus();
-alert(`✅ Maternal Death (MDSR) अपलोड सफल!
-फ़ाइल: ${file.name}
-कुल मामले: ${mdsrRows.length}
-Audited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}
-
-अब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
+alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${mdsrRows.length}\nAudited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}\n\nअब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
 return;
 }
 
@@ -1209,11 +1193,7 @@ rows: cdrRows
 });
 
 refreshStatus();
-alert(`✅ Child Death (CDR) अपलोड सफल!
-फ़ाइल: ${file.name}
-कुल मामले: ${cdrRows.length}
-
-अब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
+alert(`✅ Child Death (CDR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${cdrRows.length}\n\nअब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
 return;
 }
 
@@ -1261,10 +1241,7 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!
-दिनांक: ${dateLabel}
-कुल इकाइयां: ${parsed.length}
-कुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
+alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1313,10 +1290,7 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!
-दिनांक: ${dateLabel}
-कुल इकाइयां: ${parsed.length}
-कुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
+alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1383,10 +1357,7 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!
-माह: ${Array.from(uploadingMonths).join(", ")}
-कुल इकाइयां: ${incomingRecords.length}
-कुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
+alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!\nमाह: ${Array.from(uploadingMonths).join(", ")}\nकुल इकाइयां: ${incomingRecords.length}\nकुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1506,12 +1477,9 @@ rows: mergedRows
 
 refreshStatus();
 alert(
-`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!
-` +
-`📅 सक्रिय मासिक चक्र: ${activeCycle.label}
-` +
-`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन
-` +
+`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!\n` +
+`📅 सक्रिय मासिक चक्र: ${activeCycle.label}\n` +
+`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन\n` +
 `📊 अभी अपलोड हुए रिकॉर्ड: ${validIncomingRows.length} (TC: ${totalUploadedTC.toLocaleString("en-IN")})`
 );
 return;
@@ -1594,9 +1562,7 @@ units
 });
 
 refreshStatus();
-alert(`✅ NCD Screening अपलोड सफल!
-कुल इकाइयां: ${units.length}
-जनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
+alert(`✅ NCD Screening अपलोड सफल!\nकुल इकाइयां: ${units.length}\nजनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
 
 } else if (prog === "quality_assurance") {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1657,9 +1623,7 @@ rows: cleanRows
 });
 
 refreshStatus();
-alert(`✅ Quality Assurance (NQAS) अपलोड सफल!
-फ़ाइल: ${file.name}
-कुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
+alert(`✅ Quality Assurance (NQAS) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
 
 } else {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1680,9 +1644,7 @@ rows: safeRows
 });
 
 refreshStatus();
-alert(`✅ ${prog.toUpperCase()} अपलोड सफल!
-फ़ाइल: ${file.name}
-कुल पंक्तियां: ${safeRows.length}`);
+alert(`✅ ${prog.toUpperCase()} अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल पंक्तियां: ${safeRows.length}`);
 }
 } catch (err) {
 alert("❌ त्रुटि: " + err.message);
