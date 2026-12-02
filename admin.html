@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Master Admin - NHM अयोध्या डेटा अपलोड एवं प्रबंधन</title>
-<script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-<script src="[https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js](https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js)"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -207,13 +207,13 @@ PIN रीसेट करें
 </main>
 
 <script type="module">
-import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js](https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js)";
-import { getDatabase, ref, update, set, get, remove, child } from "[https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js](https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js)";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, update, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
 authDomain: "asha-payment.firebaseapp.com",
-databaseURL: "[https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app](https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app)",
+databaseURL: "https://asha-payment-default-rtdb.asia-southeast1.firebasedatabase.app",
 projectId: "asha-payment",
 storageBucket: "asha-payment.firebasestorage.app",
 messagingSenderId: "117935142167",
@@ -443,7 +443,11 @@ if (m3) return `${m3[1].padStart(2, "0")}-${m3[2]}`;
 return str;
 }
 
-function safeKey(str) { return String(str || "").replace(/[.#$\[\]\/]/g, "_").trim().toUpperCase(); }
+function sanitizeFirebaseKey(str) {
+return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
+}
+
+function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
 function normalizeIdentityName(name) { return String(name || "").replace(/\s+/g, " ").trim().toUpperCase(); }
 function toWorkerList(entry) {
 if (!entry || typeof entry !== "object") return [];
@@ -803,17 +807,6 @@ updatedAt: new Date().toLocaleString("hi-IN"),
 latestDate: fileDateLabel,
 records: mergedRecords
 });
-
-try {
-localStorage.setItem("nhm_ayodhya_abha_v2_records", JSON.stringify(newRecords));
-localStorage.setItem("nhm_ayodhya_abha_v2_meta", JSON.stringify({
-reportDate: fileDateLabel,
-updatedAt: new Date().toISOString(),
-source: file.name,
-rowCount: newRecords.length,
-schema: "ABHA_NEW_FORMAT_V2"
-}));
-} catch (e) {}
 
 const totalCreated = sumOff + sumOn;
 const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) : "0.00";
@@ -1278,7 +1271,7 @@ uploadedDatesSet.add(isoDate);
 const parsedRows = rawJson.map(row => {
 const upperMap = {};
 for (const [k, v] of Object.entries(row)) {
-const trimmedKey = String(k || "COL").replace(/[.#$\[\]\/\\]/g, "_").replace(/\s+/g, " ").trim() || "COL";
+const trimmedKey = sanitizeFirebaseKey(k || "COL") || "COL";
 upperMap[trimmedKey.toUpperCase()] = v === undefined || v === null ? "" : (typeof v === "string" ? v.trim() : v);
 }
 
@@ -1507,7 +1500,7 @@ const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 const safeRows = rawJson.map(row => {
 const cleanObj = {};
 for (const [k, v] of Object.entries(row)) {
-const cleanKey = String(k || "COL").replace(/[.#$\[\]\/\\]/g, "_").replace(/\s+/g, " ").trim() || "COL";
+const cleanKey = sanitizeFirebaseKey(k || "COL") || "COL";
 cleanObj[cleanKey] = v === undefined || v === null ? "" : v;
 }
 return cleanObj;
