@@ -281,10 +281,15 @@
               <span id="cnt_ncd" class="text-[10px] text-rose-300 font-bold">—</span>
             </button>
             <button onclick="selectSubProgram('ncd_mo_exam')" id="nav_ncd_mo_exam"
-              class="nav-sub-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition text-left">
+              class="nav-sub-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-200 hover:bg-slate-800 hover:text-white transition text-left">
               <span>• MO Examination</span>
-              <span id="cnt_ncd_mo_exam" class="text-[10px] text-slate-400">—</span>
+              <span id="cnt_ncd_mo_exam" class="text-[10px] bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded font-bold">—</span>
             </button>
+            <a href="mo-performance.html"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-300 hover:bg-slate-800 hover:text-white font-semibold transition">
+              <span>• MO Performance Dashboard ↗</span>
+              <span class="text-[10px] bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded font-bold">LIVE</span>
+            </a>
             <button onclick="selectSubProgram('ncd_facility_progress')" id="nav_ncd_facility_progress"
               class="nav-sub-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition text-left">
               <span>• Facilitywise Progress</span>
@@ -334,6 +339,9 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <a href="mo-performance.html" id="wsFullMoLink" class="hidden no-print px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+              👨‍⚕️ Full MO Dashboard ↗
+            </a>
             <a href="mdsr-dashboard.html" id="wsFullMdsrLink" class="hidden no-print px-3.5 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
               📊 Full MDSR Dashboard ↗
             </a>
@@ -413,7 +421,7 @@
           </div>
         </div>
 
-        <!-- ABHA NEW FORMAT ANALYSIS PANEL (FAMILY COHORTS, OFFLINE/ONLINE SPLIT & SEEDED ABHA) -->
+        <!-- ABHA NEW FORMAT ANALYSIS PANEL -->
         <div id="abhaAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-blue-950 text-white flex justify-between items-center">
@@ -440,7 +448,7 @@
           </div>
         </div>
 
-        <!-- MDSR CLINICAL ANALYSIS PANEL (CAUSE, PLACE & TIMING OF DEATH) -->
+        <!-- MDSR CLINICAL ANALYSIS PANEL -->
         <div id="mdsrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
@@ -467,7 +475,7 @@
           </div>
         </div>
 
-        <!-- CDR CLINICAL ANALYSIS PANEL (AGE GROUP, PLACE & REASON OF DEATH) -->
+        <!-- CDR CLINICAL ANALYSIS PANEL -->
         <div id="cdrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
@@ -1012,11 +1020,11 @@
       },
       ncd_mo_exam: {
         category: "5. NCD",
-        badgeClass: "bg-rose-100 text-rose-800",
-        title: "NCD MO Examination — चिकित्साधिकारी परीक्षण समीक्षा",
-        sub: "रेफर किए गए उच्च-जोखिम मरीजों का MO द्वारा परीक्षण एवं उपचार प्रगति",
-        dbNode: "ncd_mo_exam",
-        mode: "generic"
+        badgeClass: "bg-amber-100 text-amber-800",
+        title: "NCD MO Examination — चिकित्साधिकारी परीक्षण एवं उपचार समीक्षा",
+        sub: "MO सक्रियता, 7+ दिन लॉगिन स्थिति, परीक्षित सदस्य एवं उपचार पर रखे गए मरीजों का %",
+        dbNode: "mo_performance",
+        mode: "mo_exam"
       },
       ncd_facility_progress: {
         category: "5. NCD",
@@ -1062,10 +1070,9 @@
       if (key.includes("SOHAW")) return "Sohawal";
       if (key.includes("TARUN")) return "Tarun";
       if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
-      return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      return s.toLowerCase().replace(/ \w/g, c => c.toUpperCase());
     }
 
-    // Unified ABHA Record Normalizer (supports both New 9-column V2 schema and any legacy record)
     function normalizeAbhaRow(r) {
       const block = normalizeAyodhyaBlock(r.b || r.block || r.Block || "");
       const location = String(r.l || r.location || r.sc || r.ashaName || "-").trim();
@@ -1127,6 +1134,7 @@
       const mod = portalData[meta.dbNode];
       if (!mod) return [];
       if (meta.mode === "jsy" || meta.mode === "abha") return mod.records || [];
+      if (meta.mode === "mo_exam") return mod.records || mod.rows || [];
       if (meta.mode === "ncd") return mod.units || [];
       return mod.rows || mod.records || [];
     }
@@ -1226,6 +1234,11 @@
       const activeBtn = document.getElementById(`nav_${key}`);
       if (activeBtn) activeBtn.classList.add("active");
 
+      const fullMoBtn = document.getElementById("wsFullMoLink");
+      if (fullMoBtn) {
+        fullMoBtn.classList.toggle("hidden", key !== "ncd_mo_exam");
+      }
+
       const fullMdsrBtn = document.getElementById("wsFullMdsrLink");
       if (fullMdsrBtn) {
         fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
@@ -1299,6 +1312,8 @@
       if (meta.mode === "asha") {
         const months = (portalData.months || []).join(", ");
         document.getElementById("wsUpdatedBadge").textContent = months ? `माह: ${months}` : "ASHA Portal Live";
+      } else if (meta.mode === "mo_exam" && mod.fromDate && mod.toDate) {
+        document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${mod.fromDate} – ${mod.toDate}`;
       } else {
         document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "N/A"}`;
       }
@@ -1313,6 +1328,13 @@
         const dates = Array.from(new Set(records.map(r => r.date).filter(Boolean)));
         dateSel.innerHTML = dates.map(d => `<option value="${d}">📅 दिनांक: ${d}</option>`).join("");
         if (mod.latestDate && dates.includes(mod.latestDate)) dateSel.value = mod.latestDate;
+        dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
+        causeSel.classList.add("hidden");
+      } else if (meta.mode === "mo_exam" && mod.history && typeof mod.history === "object") {
+        const hKeys = Object.keys(mod.history).sort().reverse();
+        dateSel.innerHTML = `<option value="LATEST">📅 नवीनतम माह (${mod.monthKey || "Latest"})</option>` +
+          hKeys.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
         dateSel.classList.remove("hidden");
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
@@ -1359,6 +1381,7 @@
 
       const blocks = Array.from(new Set(records.map(r => {
         if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
+        if (meta.mode === "mo_exam") return String(r.location || r.block || "").trim();
         const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
         const rawB = String(r[blockField] || "").trim();
         return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
@@ -1366,12 +1389,12 @@
 
       const sel = document.getElementById("wsBlockFilter");
       sel.disabled = false;
-      sel.innerHTML = `<option value="ALL">All ${blocks.length || 12} ${meta.mode === "ncd" ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
+      sel.innerHTML = `<option value="ALL">All ${blocks.length || 12} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
         blocks.map(b => `<option value="${b}">${b}</option>`).join("");
 
       if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
         const officerNorm = normalizeAyodhyaBlock(savedOfficer.block);
-        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase() === officerNorm.toLowerCase());
+        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase().includes(officerNorm.toLowerCase()));
         if (m) { sel.value = m; sel.disabled = true; }
       }
 
@@ -1386,6 +1409,16 @@
       const selCause = document.getElementById("wsCauseFilter").value;
       const selBlk = document.getElementById("wsBlockFilter").value;
       const searchQ = document.getElementById("wsSearchInput").value.trim().toLowerCase();
+
+      if (meta.mode === "mo_exam" && selDate && selDate !== "LATEST") {
+        const histNode = portalData.mo_performance?.history?.[selDate];
+        if (histNode && Array.isArray(histNode.records)) {
+          records = histNode.records;
+          if (histNode.fromDate && histNode.toDate) {
+            document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${histNode.fromDate} – ${histNode.toDate}`;
+          }
+        }
+      }
 
       if (!records.length) {
         document.getElementById("kpi1Val").textContent = "0";
@@ -1425,6 +1458,8 @@
         let b = "";
         if (meta.mode === "abha") {
           b = normalizeAyodhyaBlock(r.b || r.block || "");
+        } else if (meta.mode === "mo_exam") {
+          b = String(r.location || r.block || "").trim();
         } else {
           const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
           const rawB = String(r[blockField] || "").trim();
@@ -1444,7 +1479,84 @@
       let kpi4LabelText = "सुधार की आवश्यकता (Lowest)";
       let tableHtml = "";
 
-      if (meta.mode === "abha") {
+      if (meta.mode === "mo_exam") {
+        currentExportRows = filtered.map(r => ({
+          "S.N.": r.sn,
+          "Block / Unit": r.location,
+          "Health Facilities": r.facilities,
+          "Total MO": r.moTotal,
+          "MO Examined Members": r.moExamined,
+          "MO Not Examined": r.moNotExamined,
+          "MO Inactive > 7 Days": r.moInactive7Days,
+          "Members Examined": r.membersExamined,
+          "Patients Put on Treatment": r.patientsOnTreatment,
+          "% Put on Treatment": r.pctOnTreatment
+        }));
+
+        ranked = filtered.map(r => ({
+          name: r.location,
+          val: Number(r.pctOnTreatment || 0),
+          subText: `Put on Tx: ${r.patientsOnTreatment} | MO: ${r.moExamined}/${r.moTotal} | Inactive >7d: ${r.moInactive7Days}`
+        })).sort((a, b) => b.val - a.val);
+
+        const totFac = filtered.reduce((s, r) => s + (Number(r.facilities) || 0), 0);
+        const totMo = filtered.reduce((s, r) => s + (Number(r.moTotal) || 0), 0);
+        const examMo = filtered.reduce((s, r) => s + (Number(r.moExamined) || 0), 0);
+        const inact7d = filtered.reduce((s, r) => s + (Number(r.moInactive7Days) || 0), 0);
+        const memExam = filtered.reduce((s, r) => s + (Number(r.membersExamined) || 0), 0);
+        const putTx = filtered.reduce((s, r) => s + (Number(r.patientsOnTreatment) || 0), 0);
+        const avgTxPct = filtered.length
+          ? (filtered.reduce((s, r) => s + (Number(r.pctOnTreatment) || 0), 0) / filtered.length).toFixed(2)
+          : "0.00";
+
+        kpi1 = {
+          label: "कुल MO एवं स्वास्थ्य इकाइयां",
+          val: `${examMo} / ${totMo} Active MO`,
+          sub: `Facilities: ${totFac} | Inactive >7d: ${inact7d} MO`
+        };
+        kpi2 = {
+          label: "उपचार पर रखे गए मरीज (Put on Tx)",
+          val: `${putTx.toLocaleString("en-IN")} (${avgTxPct}%)`,
+          sub: `Members Examined: ${memExam.toLocaleString("en-IN")}`
+        };
+
+        tableHtml = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-900 text-white sticky top-0">
+              <tr>
+                <th class="p-3">S.N.</th>
+                <th class="p-3">Block / Unit</th>
+                <th class="p-3 text-right">Facilities</th>
+                <th class="p-3 text-right">Total MO</th>
+                <th class="p-3 text-right">MO Examined</th>
+                <th class="p-3 text-right">MO Not Exam.</th>
+                <th class="p-3 text-right">Inactive &gt;7d</th>
+                <th class="p-3 text-right">Members Exam.</th>
+                <th class="p-3 text-right">Put on Tx</th>
+                <th class="p-3 text-right">% Put on Tx</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.map((r, i) => {
+                const p = Number(r.pctOnTreatment || 0);
+                const clr = p > 85 ? "text-emerald-700" : (p >= 80 ? "text-amber-600" : "text-rose-600");
+                return `<tr class="hover:bg-slate-50">
+                  <td class="p-3 text-slate-400">${r.sn || i + 1}</td>
+                  <td class="p-3 font-extrabold text-slate-900">${r.location}</td>
+                  <td class="p-3 text-right">${r.facilities}</td>
+                  <td class="p-3 text-right font-semibold">${r.moTotal}</td>
+                  <td class="p-3 text-right font-bold text-teal-700">${r.moExamined}</td>
+                  <td class="p-3 text-right text-amber-700">${r.moNotExamined}</td>
+                  <td class="p-3 text-right font-bold ${r.moInactive7Days >= 3 ? 'text-rose-600' : 'text-slate-700'}">${r.moInactive7Days}</td>
+                  <td class="p-3 text-right">${Number(r.membersExamined || 0).toLocaleString("en-IN")}</td>
+                  <td class="p-3 text-right font-extrabold text-slate-900">${Number(r.patientsOnTreatment || 0).toLocaleString("en-IN")}</td>
+                  <td class="p-3 text-right font-extrabold ${clr}">${p.toFixed(2)}%</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+
+      } else if (meta.mode === "abha") {
         const normList = filtered.map(normalizeAbhaRow);
         currentExportRows = normList.map(r => ({
           "Block": r.block,
@@ -1509,7 +1621,6 @@
           sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}`
         };
 
-        // Populate 3-card ABHA Analysis Grid
         document.getElementById("abhaFamilyBox").innerHTML = `
           <div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 border border-slate-100">
             <span class="font-bold text-slate-700">VHIR Family</span>
@@ -1564,7 +1675,6 @@
         `;
 
         if (selBlk === "ALL") {
-          // Block-wise consolidated summary table when viewing All Blocks
           const blockSummaryMap = new Map();
           normList.forEach(r => {
             const b = r.block || "Other";
@@ -1628,7 +1738,6 @@
               </tbody>
             </table>`;
         } else {
-          // Location-wise granular table when a specific block is chosen
           const locRows = [...normList].sort((a, b) => {
             const pa = a.members > 0 ? a.totalAbha / a.members : 0;
             const pb = b.members > 0 ? b.totalAbha / b.members : 0;
@@ -1730,7 +1839,7 @@
           const isBlank = cause === "Not Specified";
           const isSelected = selCause === cause;
           return `
-            <div onclick="filterByCause('${cause.replace(/'/g, "\\'")}')"
+            <div onclick="filterByCause('${cause.replace(/'/g, "\'")}')"
               class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
               <div class="flex justify-between items-center mb-1">
                 <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'}">${cause}</span>
@@ -1905,7 +2014,7 @@
           const isBlank = ag === "Not Specified";
           const isSelected = selDate === ag;
           return `
-            <div onclick="filterByAgeGroup('${ag.replace(/'/g, "\\'")}')"
+            <div onclick="filterByAgeGroup('${ag.replace(/'/g, "\'")}')"
               class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-indigo-100 border-indigo-400' : 'hover:bg-slate-50 border-slate-100'}">
               <div class="flex justify-between items-center mb-1">
                 <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'}">${ag}</span>
@@ -1930,7 +2039,7 @@
           const barCls = pl === "Health Facility" ? "bg-blue-600" : (pl === "Private / Other Facility" ? "bg-teal-600" : (pl === "Transit" ? "bg-purple-600" : "bg-slate-600"));
           const txtCls = pl === "Health Facility" ? "text-blue-700" : (pl === "Private / Other Facility" ? "text-teal-700" : (pl === "Transit" ? "text-purple-700" : "text-slate-700"));
           return `
-            <div onclick="filterByPlace('${pl.replace(/'/g, "\\'")}')"
+            <div onclick="filterByPlace('${pl.replace(/'/g, "\'")}')"
               class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-100'}">
               <div class="flex justify-between items-center mb-1">
                 <span class="font-bold text-slate-800">${icon} ${pl}</span>
@@ -1953,7 +2062,7 @@
           const isBlank = rs === "Not Specified";
           const isSelected = selCause === rs;
           return `
-            <div onclick="filterByCause('${rs.replace(/'/g, "\\'")}')"
+            <div onclick="filterByCause('${rs.replace(/'/g, "\'")}')"
               class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
               <div class="flex justify-between items-center mb-1 gap-2">
                 <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'} truncate" title="${rs}">${rs}</span>
