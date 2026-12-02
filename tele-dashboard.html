@@ -28,9 +28,10 @@
   <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border-b border-indigo-900/50">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
       <div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <h1 id="pageMainHeading" class="text-base sm:text-lg font-extrabold tracking-tight">Tele Consultation समीक्षा (eSanjeevani) — NHM अयोध्या</h1>
           <span id="roleBadge" class="text-[10px] bg-teal-400/20 text-teal-200 border border-teal-400/40 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">DISTRICT</span>
+          <span id="cycleHeaderBadge" class="text-[10px] bg-amber-400/20 text-amber-200 border border-amber-400/40 font-bold px-2.5 py-0.5 rounded-full">चक्र: 21 से 20</span>
         </div>
         <p id="metaSubTitle" class="text-xs text-slate-300 mt-1">डेटा लोड हो रहा है...</p>
       </div>
@@ -47,7 +48,7 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
 
-    <!-- 2 TABS & EXPORT BAR -->
+    <!-- 2 TABS & WORKING DAYS BAR -->
     <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap justify-between items-center gap-3 no-print">
       <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
         <button id="tabCHO" onclick="switchTeleTab('tele_cho')"
@@ -60,9 +61,9 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <span id="selectedDaysPill" class="px-3 py-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200/80 rounded-xl text-xs font-bold">
-          📅 अवधि: 0 दिन
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="workingDaysBadge" class="px-3.5 py-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl text-xs font-extrabold">
+          ✅ Working Days: 0 दिन
         </span>
         <button onclick="downloadTeleExcel()"
           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
@@ -71,17 +72,17 @@
       </div>
     </div>
 
-    <!-- FILTERS: DATE RANGE + BLOCK + STATUS + SEARCH -->
+    <!-- FILTERS: PERIOD + HOLIDAYS + BLOCK + STATUS + SEARCH -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 no-print">
       <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">📅 From Date (दिनांक से)</label>
-        <input type="date" id="fromDateInput" onchange="renderDashboard()"
-          class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">📅 संचयी अवधि (Sundays घटाकर)</label>
+        <input type="text" id="cumulativePeriodDisplay" readonly
+          class="w-full px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold text-indigo-900 bg-indigo-50/70" />
       </div>
       <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">📅 To Date (दिनांक तक)</label>
-        <input type="date" id="toDateInput" onchange="renderDashboard()"
-          class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">🏖️ सरकारी छुट्टियाँ (Holidays)</label>
+        <input type="number" id="holidayInput" min="0" max="15" value="0" onchange="recomputeWorkingDays(); renderDashboard()" oninput="recomputeWorkingDays(); renderDashboard()"
+          class="w-full px-3 py-2 border border-amber-300 rounded-xl text-xs font-extrabold text-amber-900 bg-amber-50/60 focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
       </div>
       <div>
         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">🏛️ Block / Hub (इकाई)</label>
@@ -119,21 +120,21 @@
         <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
         <div class="text-xs font-bold text-slate-500">कुल Tele Consultations</div>
         <div id="kpiTotalTc" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5">चयनित अवधि का कुल योग</div>
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5">संचयी अवधि का कुल योग</div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
         <div class="absolute top-0 left-0 w-1 h-full bg-sky-500"></div>
         <div id="kpiAvgLabel" class="text-xs font-bold text-slate-500">औसत TC प्रति इकाई</div>
         <div id="kpiAvgTc" class="text-2xl font-extrabold text-sky-900 mt-1">0.0</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5">Total period avg / User</div>
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5">Cumulative avg / User</div>
       </div>
 
       <div class="bg-gradient-to-br from-indigo-50/90 via-white to-white p-4 rounded-2xl border border-indigo-200 shadow-sm relative overflow-hidden">
         <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
-        <div class="text-xs font-extrabold text-indigo-900">औसत TC / User / Day</div>
+        <div class="text-xs font-extrabold text-indigo-900">Avg TC / User / Working Day</div>
         <div id="kpiAvgTcPerDay" class="text-2xl font-extrabold text-indigo-700 mt-1">0.00</div>
-        <div id="kpiAvgDaySub" class="text-[11px] font-medium text-indigo-600 mt-0.5">प्रतिदिन प्रति इकाई औसत</div>
+        <div id="kpiAvgDaySub" class="text-[11px] font-medium text-indigo-600 mt-0.5">रविवार व छुट्टियाँ घटाकर</div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden col-span-2 sm:col-span-1">
@@ -144,22 +145,20 @@
       </div>
     </div>
 
-    <!-- TOP 5 & POOR 5 BOXES (NON-OVERLAPPING & ACTIVE-ONLY TOP PERFORMERS) -->
+    <!-- TOP 5 & POOR 5 BOXES -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- TOP 5 BOX -->
       <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-700 text-white flex justify-between items-center">
           <h3 id="top5Title" class="text-xs font-extrabold tracking-wide">🏆 Top 5 Blocks / Hubs (सर्वश्रेष्ठ प्रदर्शन)</h3>
-          <span class="text-[10px] bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full font-semibold">Total TC (Avg/Day)</span>
+          <span class="text-[10px] bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full font-semibold">Total TC (Avg/Working Day)</span>
         </div>
         <div id="top5List" class="divide-y divide-slate-100 p-2.5"></div>
       </div>
 
-      <!-- POOR 5 BOX -->
       <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
         <div class="px-4 py-3 bg-gradient-to-r from-rose-800 to-rose-700 text-white flex justify-between items-center">
           <h3 id="poor5Title" class="text-xs font-extrabold tracking-wide">⚠️ Poor 5 Blocks / Hubs (न्यूनतम प्रदर्शन)</h3>
-          <span class="text-[10px] bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full font-semibold">Total TC (Avg/Day)</span>
+          <span class="text-[10px] bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full font-semibold">Total TC (Avg/Working Day)</span>
         </div>
         <div id="poor5List" class="divide-y divide-slate-100 p-2.5"></div>
       </div>
@@ -197,9 +196,9 @@
               <th class="p-3 font-bold">Block / Hub</th>
               <th class="p-3 font-bold">Health Facility</th>
               <th id="thUserCol" class="p-3 font-bold">User Name (CHO)</th>
-              <th class="p-3 font-bold text-center">Active Days</th>
-              <th class="p-3 font-bold text-right">Total TC</th>
-              <th class="p-3 font-bold text-right">Avg TC / Day</th>
+              <th class="p-3 font-bold text-center">Working Days</th>
+              <th class="p-3 font-bold text-right">Cumulative TC</th>
+              <th class="p-3 font-bold text-right">Avg TC / Working Day</th>
               <th class="p-3 font-bold text-center">स्थिति</th>
             </tr>
           </thead>
@@ -233,16 +232,20 @@
       document.getElementById("roleBadge").textContent = savedOfficer.role === "DISTRICT" ? "DISTRICT LEVEL" : `BLOCK: ${savedOfficer.block}`;
     }
 
-    // Read ?tab=tele_mo or ?type=mo from URL so sidebar links open MO directly
     const urlParams = new URLSearchParams(window.location.search);
     const urlTabParam = (urlParams.get("tab") || urlParams.get("type") || "").toLowerCase();
     const initialTab = (urlTabParam === "tele_mo" || urlTabParam === "mo") ? "tele_mo" : "tele_cho";
 
     let rawRows = [];
-    let allAvailableDates = [];
     let renderedRows = [];
     let currentTab = initialTab;
     let chartInstance = null;
+
+    let baseCalendarDays = 1;
+    let baseSundayCount = 0;
+    let activeWorkingDays = 1;
+    let activeCycleStartDisplay = "";
+    let activeReportDisplayDate = "";
 
     function toIsoDate(rawStr) {
       const s = String(rawStr || "").trim();
@@ -262,6 +265,58 @@
       const [y, m, d] = iso.split("-");
       return `${d}-${m}-${y}`;
     }
+
+    function get21To20CycleDetails(isoDateStr) {
+      const parts = String(isoDateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+      const [year, month, day] = parts;
+
+      let startYear = year;
+      let startMonth = month;
+      let endYear = year;
+      let endMonth = month;
+
+      if (day >= 21) {
+        endMonth = month + 1;
+        if (endMonth > 12) { endMonth = 1; endYear = year + 1; }
+      } else {
+        startMonth = month - 1;
+        if (startMonth < 1) { startMonth = 12; startYear = year - 1; }
+      }
+
+      const sMM = String(startMonth).padStart(2, "0");
+      const eMM = String(endMonth).padStart(2, "0");
+      const startIso = `${startYear}-${sMM}-21`;
+      const endIso = `${endYear}-${eMM}-20`;
+      const label = `21-${sMM}-${startYear} से 20-${eMM}-${endYear}`;
+
+      const dStart = new Date(Date.UTC(startYear, startMonth - 1, 21));
+      const dReport = new Date(Date.UTC(year, month - 1, day));
+
+      let totalCalendarDays = 0;
+      let sundayCount = 0;
+      const cursor = new Date(dStart.getTime());
+      while (cursor <= dReport) {
+        totalCalendarDays++;
+        if (cursor.getUTCDay() === 0) sundayCount++;
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+
+      return { startIso, endIso, label, totalCalendarDays, sundayCount };
+    }
+
+    window.recomputeWorkingDays = function() {
+      const holidays = Math.max(0, Number(document.getElementById("holidayInput").value || 0) || 0);
+      activeWorkingDays = Math.max(1, baseCalendarDays - baseSundayCount - holidays);
+
+      document.getElementById("workingDaysBadge").textContent =
+        `✅ Working Days: ${activeWorkingDays} दिन (कुल ${baseCalendarDays} - ${baseSundayCount} Sun - ${holidays} Holiday)`;
+
+      if (activeCycleStartDisplay && activeReportDisplayDate) {
+        document.getElementById("cumulativePeriodDisplay").value =
+          `${activeCycleStartDisplay} → ${activeReportDisplayDate} (${activeWorkingDays} Working Days)`;
+      }
+    };
 
     function normalizeFacilityKey(fac) {
       return String(fac || "")
@@ -290,7 +345,6 @@
       currentTab = tabKey;
       const isMo = tabKey === "tele_mo";
 
-      // Keep URL in sync without reloading
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("tab", tabKey);
       window.history.replaceState({}, "", newUrl);
@@ -311,13 +365,12 @@
       document.getElementById("kpiZeroLabel").textContent = isMo ? "Zero Reporting MOs" : "Zero Reporting इकाइयां";
       document.getElementById("thUserCol").textContent = isMo ? "MO Name (Doctor)" : "User Name (CHO)";
       document.getElementById("tableHeading").textContent = isMo
-        ? "📋 ब्लॉक / हब व मेडिकल ऑफिसर-वार Tele Consultation सूची"
-        : "📋 ब्लॉक व स्वास्थ्य केंद्र-वार Tele Consultation सूची";
+        ? "📋 ब्लॉक / हब व मेडिकल ऑफिसर-वार संचयी Tele Consultation सूची"
+        : "📋 ब्लॉक व स्वास्थ्य केंद्र-वार संचयी Tele Consultation सूची";
 
       const snap = await get(ref(db, `asha_portal_v2/${tabKey}`));
       if (!snap.exists()) {
         rawRows = [];
-        allAvailableDates = [];
         document.getElementById("metaSubTitle").textContent = "अभी इस टैब का डेटा अपलोड नहीं किया गया है।";
         window.renderDashboard();
         return;
@@ -328,27 +381,35 @@
         ? data.rows
         : (Array.isArray(data.records) ? data.records : Object.values(data.rows || data.records || {}));
 
+      const latestIsoInDb = toIsoDate(data.latestIsoDate || data.latestDate || (sourceList[0]?.isoDate || sourceList[0]?.date));
+      const activeCycle = get21To20CycleDetails(latestIsoInDb);
+
+      baseCalendarDays = Number(data.totalCalendarDays) || (activeCycle ? activeCycle.totalCalendarDays : 1);
+      baseSundayCount = Number(data.sundayCount) ?? (activeCycle ? activeCycle.sundayCount : 0);
+      const savedHolidays = Number(data.holidayCount) || 0;
+      document.getElementById("holidayInput").value = savedHolidays;
+
+      activeCycleStartDisplay = activeCycle ? formatDisplayDate(activeCycle.startIso) : "";
+      activeReportDisplayDate = formatDisplayDate(latestIsoInDb) || data.latestDate || "";
+
+      window.recomputeWorkingDays();
+
       rawRows = sourceList
         .filter(r => r && typeof r === "object")
-        .map(r => {
-          const iso = toIsoDate(r.isoDate || r.date || r.Date || data.latestIsoDate || data.latestDate);
-          return {
-            isoDate: iso,
-            block: String(r.block || r.Block || "").trim(),
-            facility: String(r.facility || r["Facility Name"] || "").trim(),
-            user: String(r.user || r.userName || r["MO Name"] || r["User Name"] || "").trim(),
-            tc: Number(r.tc ?? r["Tele Consultation"] ?? 0) || 0
-          };
-        })
-        .filter(r => r.block && r.isoDate);
+        .map(r => ({
+          isoDate: toIsoDate(r.isoDate || r.date || r.Date || latestIsoInDb),
+          block: String(r.block || r.Block || "").trim(),
+          facility: String(r.facility || r["Facility Name"] || "").trim(),
+          user: String(r.user || r.userName || r["MO Name"] || r["User Name"] || "").trim(),
+          tc: Number(r.tc ?? r["Tele Consultation"] ?? 0) || 0
+        }))
+        .filter(r => r.block && (!latestIsoInDb || r.isoDate === latestIsoInDb));
 
-      const dateSet = new Set(rawRows.map(r => r.isoDate));
-      (Array.isArray(data.availableDates) ? data.availableDates : Object.values(data.availableDates || {}))
-        .map(toIsoDate)
-        .filter(Boolean)
-        .forEach(d => dateSet.add(d));
-
-      allAvailableDates = Array.from(dateSet).sort();
+      if (activeCycle) {
+        document.getElementById("cycleHeaderBadge").textContent = `सक्रिय चक्र: ${activeCycle.label}`;
+        document.getElementById("metaSubTitle").textContent =
+          `मासिक चक्र: ${activeCycle.label} • संचयी रिपोर्ट: ${activeCycleStartDisplay} से ${activeReportDisplayDate} तक (रविवार व छुट्टियाँ घटाकर)`;
+      }
 
       const blocks = Array.from(new Set(rawRows.map(r => r.block).filter(Boolean))).sort();
       const blockSel = document.getElementById("blockFilterSelect");
@@ -363,56 +424,18 @@
         }
       }
 
-      if (allAvailableDates.length > 0) {
-        const fEl = document.getElementById("fromDateInput");
-        const tEl = document.getElementById("toDateInput");
-        const firstIso = allAvailableDates[0];
-        const lastIso = allAvailableDates[allAvailableDates.length - 1];
-
-        fEl.min = firstIso; fEl.max = lastIso;
-        tEl.min = firstIso; tEl.max = lastIso;
-
-        fEl.value = lastIso;
-        tEl.value = lastIso;
-
-        document.getElementById("metaSubTitle").textContent =
-          `नवीनतम रिपोर्ट दिनांक: ${formatDisplayDate(lastIso)} • उपलब्ध अवधि: ${formatDisplayDate(firstIso)} से ${formatDisplayDate(lastIso)} (${allAvailableDates.length} दिन)`;
-      } else {
-        document.getElementById("metaSubTitle").textContent = "कोई दिनांक उपलब्ध नहीं है।";
-      }
-
       window.renderDashboard();
     };
 
     window.renderDashboard = function() {
       const isMo = currentTab === "tele_mo";
-      const fromDt = document.getElementById("fromDateInput").value;
-      const toDt = document.getElementById("toDateInput").value;
       const selBlock = document.getElementById("blockFilterSelect").value;
       const perfFilter = document.getElementById("statusFilterSelect").value;
       const searchQ = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const selectedRangeDates = allAvailableDates.filter(d => {
-        if (fromDt && d < fromDt) return false;
-        if (toDt && d > toDt) return false;
-        return true;
-      });
-      const periodDays = Math.max(1, selectedRangeDates.length || 1);
-      const rangeLabel = fromDt && toDt
-        ? (fromDt === toDt ? formatDisplayDate(toDt) : `${formatDisplayDate(fromDt)} → ${formatDisplayDate(toDt)} (${periodDays} दिन)`)
-        : `${periodDays} दिन`;
-      document.getElementById("selectedDaysPill").textContent = `📅 ${rangeLabel}`;
-
-      const dateFiltered = rawRows
-        .filter(r => {
-          if (fromDt && r.isoDate < fromDt) return false;
-          if (toDt && r.isoDate > toDt) return false;
-          return true;
-        })
-        .sort((a, b) => String(a.isoDate || "").localeCompare(String(b.isoDate || "")));
+      const periodDays = Math.max(1, activeWorkingDays);
 
       const unitMap = new Map();
-      dateFiltered.forEach(r => {
+      rawRows.forEach(r => {
         const cleanUser = String(r.user || "Unknown").replace(/\s+/g, " ").trim();
         const cleanBlock = String(r.block || "-").replace(/\s+/g, " ").trim();
         const cleanFac = String(r.facility || "-").replace(/\s+/g, " ").trim();
@@ -429,35 +452,22 @@
             block: cleanBlock,
             facility: cleanFac,
             user: cleanUser,
-            allNames: new Set([cleanUser]),
-            days: new Set(),
             totalTc: 0
           });
         }
 
         const entry = unitMap.get(uniqueKey);
-        entry.block = cleanBlock;
-        entry.facility = cleanFac;
-        entry.user = cleanUser;
-        entry.allNames.add(cleanUser);
-        if (r.isoDate && (Number(r.tc) || 0) > 0) entry.days.add(r.isoDate);
         entry.totalTc += Number(r.tc) || 0;
       });
 
-      const allUniqueUnits = Array.from(unitMap.values()).map(u => {
-        const otherNames = Array.from(u.allNames).filter(n => n.toUpperCase() !== u.user.toUpperCase());
-        const displayUser = otherNames.length > 0 ? `${u.user} (${otherNames.join(" / ")})` : u.user;
-        const avgPerDay = u.totalTc / periodDays;
-        return {
-          _uid: u._uid,
-          block: u.block,
-          facility: u.facility,
-          user: displayUser,
-          daysCount: u.days.size,
-          totalTc: u.totalTc,
-          avgPerDay: avgPerDay
-        };
-      });
+      const allUniqueUnits = Array.from(unitMap.values()).map(u => ({
+        _uid: u._uid,
+        block: u.block,
+        facility: u.facility,
+        user: u.user,
+        totalTc: u.totalTc,
+        avgPerDay: u.totalTc / periodDays
+      }));
 
       const blockOnlyUnits = allUniqueUnits
         .filter(u => selBlock === "ALL" || u.block.toLowerCase() === selBlock.toLowerCase())
@@ -490,7 +500,7 @@
         document.getElementById("poor5Title").textContent = isMo ? "⚠️ Poor 5 Blocks / Hubs (MO TC)" : "⚠️ Poor 5 Blocks (न्यूनतम प्रदर्शन)";
         renderTopPoorBoxes(sortedBlocks, true, periodDays);
 
-        document.getElementById("chartMainTitle").textContent = `📊 सभी ${sortedBlocks.length} Blocks / Hubs का कुल Tele Consultation (Top से Bottom)`;
+        document.getElementById("chartMainTitle").textContent = `📊 सभी ${sortedBlocks.length} Blocks / Hubs का संचयी Tele Consultation (Top से Bottom)`;
         document.getElementById("chartSubHint").textContent = isMo
           ? "किसी ब्लॉक/हब के बार पर क्लिक करें या ऊपर ड्रॉपडाउन से चुनें — उस ब्लॉक के सभी Medical Officers का चार्ट खुल जाएगा"
           : "किसी ब्लॉक के बार पर क्लिक करें या ऊपर ड्रॉपडाउन से ब्लॉक चुनें — उस ब्लॉक की सभी Facilities का डेटा खुल जाएगा";
@@ -510,12 +520,12 @@
         document.getElementById("chartMainTitle").textContent = isMo
           ? `📊 ${selBlock} के सभी ${blockOnlyUnits.length} Medical Officers (Top से Bottom तक)`
           : `📊 ${selBlock} ब्लॉक की सभी ${blockOnlyUnits.length} Facilities (Top से Bottom तक)`;
-        document.getElementById("chartSubHint").textContent = "हर बार के ऊपर कुल Tele Consultation संख्या (Data Label) प्रदर्शित है";
+        document.getElementById("chartSubHint").textContent = "हर बार के ऊपर कुल संचयी Tele Consultation संख्या (Data Label) प्रदर्शित है";
         if (!blockSelEl.disabled) resetBtn.classList.remove("hidden");
 
         const facLabels = blockOnlyUnits.map(f => isMo
-          ? `${f.user.split("(")[0].trim()} (${f.facility.replace(/AYODHYA/gi, "").trim()})`
-          : `${f.facility} (${f.user.split("(")[0].trim()})`
+          ? `${f.user} (${f.facility.replace(/AYODHYA/gi, "").trim()})`
+          : `${f.facility} (${f.user})`
         );
         const facValues = blockOnlyUnits.map(f => f.totalTc);
         const facColors = blockOnlyUnits.map(f => f.totalTc === 0 ? "#e11d48" : (f.totalTc >= 10 ? "#059669" : "#d97706"));
@@ -535,7 +545,7 @@
       document.getElementById("kpiTotalTc").textContent = sumTc.toLocaleString("en-IN");
       document.getElementById("kpiAvgTc").textContent = avg;
       document.getElementById("kpiAvgTcPerDay").textContent = avgPerUserPerDay;
-      document.getElementById("kpiAvgDaySub").textContent = `${periodDays} दिनों के आधार पर औसत`;
+      document.getElementById("kpiAvgDaySub").textContent = `${periodDays} Working Days (रविवार व छुट्टी घटाकर)`;
       document.getElementById("kpiZeroCount").textContent = zeroU.toLocaleString("en-IN");
       document.getElementById("tableCountBadge").textContent = isMo ? `${totalU} MOs` : `${totalU} इकाइयां`;
 
@@ -556,7 +566,7 @@
             <td class="p-3 font-semibold text-slate-700">${r.block}</td>
             <td class="p-3 font-bold text-slate-900">${r.facility}</td>
             <td class="p-3 text-slate-700 font-medium">${r.user}</td>
-            <td class="p-3 text-center text-slate-600 font-medium">${r.daysCount} / ${periodDays}</td>
+            <td class="p-3 text-center text-slate-600 font-medium">${periodDays} दिन</td>
             <td class="p-3 text-right font-extrabold ${isZero ? 'text-rose-600' : 'text-indigo-900'}">${r.totalTc.toLocaleString("en-IN")}</td>
             <td class="p-3 text-right font-bold text-teal-700">${r.avgPerDay.toFixed(2)}</td>
             <td class="p-3 text-center">${badge}</td>
@@ -565,9 +575,6 @@
       }).join("");
     };
 
-    // Smart Top 5 & Poor 5:
-    // - Top 5 only includes Active (> 0 TC) performers (up to 5)
-    // - Poor 5 excludes items already shown in Top 5 so no duplicate names ever appear across both boxes
     function renderTopPoorBoxes(sortedDescList, isBlockMode, periodDays) {
       const isMo = currentTab === "tele_mo";
       const top5El = document.getElementById("top5List");
@@ -583,7 +590,6 @@
       const top5 = activeOnly.slice(0, 5);
       const topIds = new Set(top5.map(item => item._uid));
 
-      // Remaining items sorted from lowest TC to highest TC
       const remainingAsc = [...sortedDescList]
         .filter(item => !topIds.has(item._uid))
         .sort((a, b) => a.totalTc - b.totalTc);
@@ -648,7 +654,7 @@
         data: {
           labels,
           datasets: [{
-            label: "Total TC",
+            label: "Cumulative TC",
             data: values,
             backgroundColor: colors,
             borderRadius: 6,
@@ -699,22 +705,20 @@
 
     window.downloadTeleExcel = function() {
       if (!renderedRows.length) return alert("डाउनलोड करने के लिए कोई डेटा नहीं है।");
-      const fromDt = document.getElementById("fromDateInput").value;
-      const toDt = document.getElementById("toDateInput").value;
       const isMo = currentTab === "tele_mo";
       const rows = renderedRows.map((r, i) => ({
         "Rank": i + 1,
         "Block / Hub": r.block,
         "Health Facility": r.facility,
         [isMo ? "MO Name" : "User Name"]: r.user,
-        "Active Days": r.daysCount,
-        "Total Tele Consultation": r.totalTc,
-        "Avg TC Per Day": Number(r.avgPerDay.toFixed(2))
+        "Working Days (Excl. Sun & Holidays)": activeWorkingDays,
+        "Cumulative Tele Consultation": r.totalTc,
+        "Avg TC Per Working Day": Number(r.avgPerDay.toFixed(2))
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "TeleConsultation");
-      XLSX.writeFile(wb, `${currentTab}_${fromDt}_to_${toDt}.xlsx`);
+      XLSX.writeFile(wb, `${currentTab}_WorkingDays_${activeReportDisplayDate}.xlsx`);
     };
 
     window.switchTeleTab(initialTab);
