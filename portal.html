@@ -43,7 +43,7 @@
 </head>
 <body class="text-slate-800 min-h-screen antialiased">
 
-  <!-- OFFICER LOGIN MODAL GATE (2-STEP OTP + BRUTE-FORCE PROTECTED) -->
+  <!-- OFFICER LOGIN MODAL GATE -->
   <div id="loginOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-slate-900 to-teal-900 px-6 py-5 text-white flex items-center gap-3.5">
@@ -116,13 +116,13 @@
   <div id="portalAppShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- MOBILE TOP BAR -->
-    <div class="lg:hidden sticky top-0 z-30 bg-slate-950 text-white px-4 py-3 flex items-center justify-between shadow-md no-print">
-      <div class="flex items-center gap-2.5">
-        <span class="px-2 py-1 rounded-lg bg-teal-500 text-slate-950 font-black text-xs">NHM</span>
-        <span class="font-extrabold text-sm">Program Review Portal — अयोध्या</span>
+    <div class="lg:hidden sticky top-0 z-30 bg-slate-950 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md no-print">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-1 rounded-lg bg-teal-500 text-slate-950 font-black text-xs shrink-0">NHM</span>
+        <span class="font-extrabold text-xs sm:text-sm truncate">Program Review Portal — अयोध्या</span>
       </div>
-      <button onclick="toggleSidebar()" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">
-        ▶ Programs
+      <button onclick="toggleSidebar()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shrink-0">
+        ☰ Programs
       </button>
     </div>
 
@@ -308,28 +308,28 @@
     <div class="flex-1 flex flex-col min-w-0">
 
       <!-- SUB-HEADER BAR -->
-      <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 py-4 shadow-xs">
+      <header class="bg-white border-b border-slate-200/90 px-3.5 sm:px-6 py-3.5 sm:py-4 shadow-xs">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button id="expandSidebarBtn" onclick="toggleSidebar()" title="साइडबार खोलें"
-              class="hidden no-print px-3 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition">
+              class="hidden no-print px-3 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition shrink-0">
               <span>▶</span>
               <span>Programs</span>
             </button>
 
-            <div>
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <span id="wsCategoryPill" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
                   1. Maternal Health
                 </span>
-                <h2 id="wsTitle" class="text-base sm:text-xl font-extrabold text-slate-900">JSY Payment — ब्लॉक एवं इकाई-वार समीक्षा</h2>
+                <h2 id="wsTitle" class="text-sm sm:text-xl font-extrabold text-slate-900 leading-snug">JSY Payment — ब्लॉक एवं इकाई-वार समीक्षा</h2>
               </div>
-              <p id="wsSubTitle" class="text-xs text-slate-500 mt-0.5">संस्थागत प्रसव सत्यापन, MOIC स्वीकृति एवं भुगतान प्रगति</p>
+              <p id="wsSubTitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">संस्थागत प्रसव सत्यापन, MOIC स्वीकृति एवं भुगतान प्रगति</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="mdsr-dashboard.html" id="wsFullMdsrLink" class="hidden no-print px-3.5 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <a href="mdsr-dashboard.html" id="wsFullMdsrLink" class="hidden no-print px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
               📊 Full MDSR Dashboard ↗
             </a>
             <span id="wsUpdatedBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
@@ -342,35 +342,42 @@
         </div>
       </header>
 
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1 w-full">
+      <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1 w-full">
 
-        <!-- FILTER & THRESHOLD LEGEND BAR -->
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap justify-between items-center gap-3 no-print">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900">
+        <!-- FILTER & THRESHOLD LEGEND BAR (MOBILE RESPONSIVE) -->
+        <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2">
+            <!-- Month / Date / Audit / Age Filter -->
+            <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900">
             </select>
 
-            <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900">
+            <!-- Status / Place Filter -->
+            <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900">
               <option value="ALL">🏥 Place of Death: All</option>
             </select>
 
-            <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900">
+            <!-- Cause Filter -->
+            <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900">
               <option value="ALL">🩺 Cause of Death: All</option>
             </select>
 
-            <select id="wsBlockFilter" onchange="renderActiveProgram()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800">
+            <!-- Block Filter -->
+            <select id="wsBlockFilter" onchange="renderActiveProgram()" class="w-full lg:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800">
               <option value="ALL">All 11 Blocks (जनपद अयोध्या)</option>
             </select>
 
-            <input type="text" id="wsSearchInput" oninput="renderActiveProgram()" placeholder="🔍 ब्लॉक, इकाई या नाम खोजें..."
-              class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 w-52" />
+            <!-- Search Input + Excel Button Row on Mobile -->
+            <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+              <input type="text" id="wsSearchInput" oninput="renderActiveProgram()" placeholder="🔍 ब्लॉक, इकाई या नाम खोजें..."
+                class="flex-1 lg:w-52 px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50" />
 
-            <button onclick="exportActiveExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-              ⬇️ Excel (.xlsx)
-            </button>
+              <button onclick="exportActiveExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition whitespace-nowrap">
+                ⬇️ Excel
+              </button>
+            </div>
           </div>
 
-          <div id="wsLegendBar" class="flex items-center gap-3 text-[11px] font-bold">
+          <div id="wsLegendBar" class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] font-bold pt-2 border-t border-slate-100 lg:pt-0 lg:border-t-0">
             <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> &gt;85% Best</span>
             <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 80–85% Moderate</span>
             <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> &lt;80% Focus</span>
@@ -378,32 +385,32 @@
         </div>
 
         <!-- 4 DYNAMIC KPI CARDS -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 left-0 w-1 h-full bg-teal-600"></div>
-            <div id="kpi1Label" class="text-xs font-bold text-slate-500">कुल इकाइयां / Blocks</div>
-            <div id="kpi1Val" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div id="kpi1Label" class="text-[11px] sm:text-xs font-bold text-slate-500">कुल इकाइयां / Blocks</div>
+            <div id="kpi1Val" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
             <div id="kpi1Sub" class="text-[11px] text-slate-500 mt-0.5">—</div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
-            <div id="kpi2Label" class="text-xs font-bold text-slate-500">जनपद औसत / कुल प्रगति</div>
-            <div id="kpi2Val" class="text-2xl font-extrabold text-indigo-700 mt-1">0</div>
+            <div id="kpi2Label" class="text-[11px] sm:text-xs font-bold text-slate-500">जनपद औसत / कुल प्रगति</div>
+            <div id="kpi2Val" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">0</div>
             <div id="kpi2Sub" class="text-[11px] text-indigo-600 mt-0.5">—</div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-            <div id="kpi3Label" class="text-xs font-bold text-slate-500">सर्वश्रेष्ठ (Top)</div>
-            <div id="kpi3Val" class="text-lg font-extrabold text-emerald-700 mt-1 truncate">—</div>
+            <div id="kpi3Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सर्वश्रेष्ठ (Top)</div>
+            <div id="kpi3Val" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 truncate">—</div>
             <div id="kpi3Sub" class="text-[11px] text-emerald-600 mt-0.5">—</div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
-            <div id="kpi4Label" class="text-xs font-bold text-slate-500">सुधार की आवश्यकता (Lowest)</div>
-            <div id="kpi4Val" class="text-lg font-extrabold text-rose-600 mt-1 truncate">—</div>
+            <div id="kpi4Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सुधार की आवश्यकता (Lowest)</div>
+            <div id="kpi4Val" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate">—</div>
             <div id="kpi4Sub" class="text-[11px] text-rose-600 mt-0.5">—</div>
           </div>
         </div>
@@ -509,15 +516,15 @@
         </div>
 
         <!-- THRESHOLD COLOR-CODED DATA-LABELED CHART -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <h3 id="wsChartTitle" class="text-sm font-extrabold text-slate-800">📊 तुलनात्मक चार्ट (Top से Bottom)</h3>
               <p id="wsChartSub" class="text-[11px] text-slate-500">QGIS कलर कोड: हरा (&gt;85%), पीला (80–85%), लाल (&lt;80%)</p>
             </div>
           </div>
-          <div class="overflow-x-auto">
-            <div id="wsChartBox" style="height: 300px; min-width: 100%;">
+          <div class="overflow-x-auto pb-1">
+            <div id="wsChartBox" style="height: 290px; min-width: 100%;">
               <canvas id="wsBarChart"></canvas>
             </div>
           </div>
@@ -526,15 +533,15 @@
         <!-- DETAILED DATA TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-            <h3 id="wsTableTitle" class="text-sm font-extrabold text-slate-800">📋 विस्तृत ब्लॉक एवं इकाई-वार तालिका</h3>
-            <span id="wsRowCount" class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">0 Rows</span>
+            <h3 id="wsTableTitle" class="text-xs sm:text-sm font-extrabold text-slate-800">📋 विस्तृत ब्लॉक एवं इकाई-वार तालिका</h3>
+            <span id="wsRowCount" class="text-[11px] sm:text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">0 Rows</span>
           </div>
-          <div id="wsTableContainer" class="overflow-x-auto max-h-[460px]"></div>
+          <div id="wsTableContainer" class="overflow-x-auto max-h-[480px]"></div>
         </div>
 
       </main>
 
-      <footer class="bg-white border-t border-slate-200 py-4 px-6 mt-8">
+      <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 mt-8">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
           <span>© 2026 <b>National Health Mission (NHM), Ayodhya</b> — District Program Management Unit</span>
           <span>Threshold Rules: <b class="text-emerald-700">&gt;85% Green</b> • <b class="text-amber-600">80–85% Yellow</b> • <b class="text-rose-600">&lt;80% Red</b></span>
@@ -1009,7 +1016,7 @@
         category: "5. NCD",
         badgeClass: "bg-amber-100 text-amber-800",
         title: "NCD MO Examination — चिकित्सा अधिकारी (MO) एवं ब्लॉकवार परीक्षण समीक्षा",
-        sub: "MO Examined vs Not Examined, Total Members Examined, Under Treatment एवं Referred की विस्तृत समीक्षा",
+        sub: "माह-वार (Month-wise) MO Examined vs Not Examined, Members Examined, Under Treatment एवं Referred समीक्षा",
         dbNode: "mo_performance",
         mode: "mo_exam"
       }
@@ -1063,19 +1070,7 @@
       const online = Number(r.on ?? 0) || 0;
       const totalAbha = ("off" in r || "on" in r) ? (offline + online) : (Number(r.created) || 0);
       const seeded = Number(r.sd ?? r.seeded ?? 0) || 0;
-      return {
-        date: r.date || "",
-        block,
-        location,
-        vhir,
-        ri,
-        safeMother,
-        members,
-        offline,
-        online,
-        totalAbha,
-        seeded
-      };
+      return { date: r.date || "", block, location, vhir, ri, safeMother, members, offline, online, totalAbha, seeded };
     }
 
     function normalizeCdrAgeGroup(r) {
@@ -1113,9 +1108,7 @@
       const mod = portalData[meta.dbNode];
       if (!mod) return [];
       if (meta.mode === "jsy" || meta.mode === "abha") return mod.records || [];
-      if (meta.mode === "mo_exam") {
-        return mod.records || mod.rows || [];
-      }
+      if (meta.mode === "mo_exam") return mod.records || mod.rows || [];
       if (meta.mode === "ncd") return mod.units || [];
       return mod.rows || mod.records || [];
     }
@@ -1167,19 +1160,13 @@
         }
 
         const instRows = portalData.mh_inst_delivery?.rows || [];
-        if (instRows.length > 0) {
-          document.getElementById("cnt_mh_inst_delivery").textContent = `${instRows.length}`;
-        }
+        if (instRows.length > 0) document.getElementById("cnt_mh_inst_delivery").textContent = `${instRows.length}`;
 
         const delEkavachRows = portalData.mh_delivery_ekavach?.rows || [];
-        if (delEkavachRows.length > 0) {
-          document.getElementById("cnt_mh_delivery_ekavach").textContent = `${delEkavachRows.length}`;
-        }
+        if (delEkavachRows.length > 0) document.getElementById("cnt_mh_delivery_ekavach").textContent = `${delEkavachRows.length}`;
 
         const ancRows = portalData.mh_anc_ekavach?.rows || [];
-        if (ancRows.length > 0) {
-          document.getElementById("cnt_mh_anc_ekavach").textContent = `${ancRows.length}`;
-        }
+        if (ancRows.length > 0) document.getElementById("cnt_mh_anc_ekavach").textContent = `${ancRows.length}`;
 
         const choRows = portalData.tele_cho?.rows || [];
         const moRows = portalData.tele_mo?.rows || [];
@@ -1216,41 +1203,24 @@
       if (activeBtn) activeBtn.classList.add("active");
 
       const fullMdsrBtn = document.getElementById("wsFullMdsrLink");
-      if (fullMdsrBtn) {
-        fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
-      }
+      if (fullMdsrBtn) fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
 
       const abhaGrid = document.getElementById("abhaAnalysisGrid");
       if (abhaGrid) {
-        if (key === "abha") {
-          abhaGrid.classList.remove("hidden");
-          abhaGrid.classList.add("grid");
-        } else {
-          abhaGrid.classList.add("hidden");
-          abhaGrid.classList.remove("grid");
-        }
+        abhaGrid.classList.toggle("hidden", key !== "abha");
+        abhaGrid.classList.toggle("grid", key === "abha");
       }
 
       const mdsrGrid = document.getElementById("mdsrAnalysisGrid");
       if (mdsrGrid) {
-        if (key === "mh_maternal_death") {
-          mdsrGrid.classList.remove("hidden");
-          mdsrGrid.classList.add("grid");
-        } else {
-          mdsrGrid.classList.add("hidden");
-          mdsrGrid.classList.remove("grid");
-        }
+        mdsrGrid.classList.toggle("hidden", key !== "mh_maternal_death");
+        mdsrGrid.classList.toggle("grid", key === "mh_maternal_death");
       }
 
       const cdrGrid = document.getElementById("cdrAnalysisGrid");
       if (cdrGrid) {
-        if (key === "mh_child_death") {
-          cdrGrid.classList.remove("hidden");
-          cdrGrid.classList.add("grid");
-        } else {
-          cdrGrid.classList.add("hidden");
-          cdrGrid.classList.remove("grid");
-        }
+        cdrGrid.classList.toggle("hidden", key !== "mh_child_death");
+        cdrGrid.classList.toggle("grid", key === "mh_child_death");
       }
 
       if (window.innerWidth < 1024 && !document.getElementById("leftSidebar").classList.contains("-translate-x-full")) {
@@ -1296,7 +1266,7 @@
         const months = (portalData.months || []).join(", ");
         document.getElementById("wsUpdatedBadge").textContent = months ? `माह: ${months}` : "ASHA Portal Live";
       } else if (meta.mode === "mo_exam") {
-        document.getElementById("wsUpdatedBadge").textContent = `माह: ${mod.monthLabel || "Nov-26"} (${mod.updatedAt || "Live"})`;
+        document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "Live"}`;
       } else {
         document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "N/A"}`;
       }
@@ -1315,13 +1285,24 @@
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "mo_exam") {
-        dateSel.innerHTML = `
-          <option value="ALL">👨‍⚕️ Status: All MOs (${records.length})</option>
+        // Month Dropdown populated from Month column / file name
+        const months = Array.from(new Set(records.map(r => String(r.month || "Nov-26").trim()).filter(Boolean)));
+        dateSel.innerHTML = months.map(m => `<option value="${m}">📅 Month: ${m}</option>`).join("") +
+          (months.length > 1 ? `<option value="ALL">📅 All Months (${months.length})</option>` : "");
+        if (mod.monthLabel && months.includes(mod.monthLabel)) {
+          dateSel.value = mod.monthLabel;
+        } else if (months.length) {
+          dateSel.value = months[months.length - 1];
+        }
+        dateSel.classList.remove("hidden");
+
+        // Status Dropdown (MO Examined vs MO Not Examined)
+        placeSel.innerHTML = `
+          <option value="ALL">👨‍⚕️ Status: All MOs</option>
           <option value="MO Examined">✅ MO Examined (Active)</option>
           <option value="MO Not Examined">⚠️ MO Not Examined (Zero)</option>
         `;
-        dateSel.classList.remove("hidden");
-        placeSel.classList.add("hidden");
+        placeSel.classList.remove("hidden");
         causeSel.classList.add("hidden");
       } else if (meta.mode === "asha" && (portalData.months || []).length) {
         const months = (portalData.months || []).slice().sort().reverse();
@@ -1412,7 +1393,10 @@
         records = records.filter(r => r.date === selDate);
       } else if (meta.mode === "mo_exam") {
         if (selDate && selDate !== "ALL") {
-          records = records.filter(r => String(r.type || "").trim() === selDate);
+          records = records.filter(r => String(r.month || "Nov-26").trim() === selDate);
+        }
+        if (selPlace && selPlace !== "ALL") {
+          records = records.filter(r => String(r.type || "").trim() === selPlace);
         }
       } else if (meta.mode === "mdsr") {
         if (selDate && selDate !== "ALL") {
@@ -1467,7 +1451,7 @@
           const statusType = String(r.type || (examined > 0 ? "MO Examined" : "MO Not Examined")).trim();
           return {
             sn: r.sn || (idx + 1),
-            month: r.month || "Nov-26",
+            month: String(r.month || "Nov-26").trim(),
             type: statusType,
             block: String(r.block || "District / Other").trim(),
             facility: String(r.facility || "-").trim(),
@@ -1514,7 +1498,7 @@
             return {
               name: g.name,
               val: g.exam,
-              subText: `MO Active: ${g.activeMos}/${g.mos} | Under Tx: ${g.tx.toLocaleString("en-IN")} (${txPct}%)`
+              subText: `MO Active: ${g.activeMos}/${g.mos} | Under Treatment: ${g.tx.toLocaleString("en-IN")} (${txPct}%)`
             };
           }).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
         } else {
@@ -1523,7 +1507,7 @@
             return {
               name: `${r.moName} (${r.facility})`,
               val: r.examined,
-              subText: `Under Tx: ${r.underTreatment.toLocaleString("en-IN")} (${txPct}%) | Last Login: ${r.lastLoggedIn}`
+              subText: `Under Treatment: ${r.underTreatment.toLocaleString("en-IN")} (${txPct}%) | Login: ${r.lastLoggedIn}`
             };
           }).sort((a, b) => b.val - a.val);
         }
@@ -1538,7 +1522,7 @@
         const txPct = sumExam > 0 ? ((sumTx / sumExam) * 100).toFixed(1) : "0.0";
 
         kpi1 = {
-          label: "कुल चिकित्सा अधिकारी (Total MOs)",
+          label: `कुल MO (${selDate === "ALL" ? "All Months" : selDate})`,
           val: `${totMOs} MOs (${activeMOs} Examined)`,
           sub: `Active: ${activePct}% | Not Examined: ${zeroMOs}`
         };
@@ -1551,18 +1535,19 @@
         const sortedRows = [...normMo].sort((a, b) => b.examined - a.examined || b.underTreatment - a.underTreatment);
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[820px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">S.N.</th>
+                <th class="p-3">Month</th>
                 <th class="p-3">Block / Area</th>
                 <th class="p-3">Health Facility Name</th>
                 <th class="p-3">MO Name</th>
                 <th class="p-3">User Name &amp; Mobile</th>
-                <th class="p-3 text-right">Members Examined</th>
+                <th class="p-3 text-right">Examined</th>
                 <th class="p-3 text-right">Under Treatment</th>
                 <th class="p-3 text-right">Referred</th>
-                <th class="p-3">Last Logged In</th>
+                <th class="p-3">Last Login</th>
                 <th class="p-3 text-center">Status</th>
               </tr>
             </thead>
@@ -1570,11 +1555,12 @@
               ${sortedRows.map((r, i) => {
                 const isActive = r.type === "MO Examined" || r.examined > 0;
                 const badge = isActive
-                  ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">MO Examined</span>`
-                  : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">MO Not Examined</span>`;
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">MO Examined</span>`
+                  : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">MO Not Examined</span>`;
                 return `<tr class="hover:bg-slate-50 ${!isActive ? 'bg-rose-50/25' : ''}">
                   <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
-                  <td class="p-3 font-bold text-slate-700">${r.block}</td>
+                  <td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${r.month}</td>
+                  <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${r.block}</td>
                   <td class="p-3 font-semibold text-slate-800">${r.facility}</td>
                   <td class="p-3 font-extrabold text-slate-900">${r.moName}</td>
                   <td class="p-3">
@@ -1594,14 +1580,9 @@
       } else if (meta.mode === "abha") {
         const normList = filtered.map(normalizeAbhaRow);
         currentExportRows = normList.map(r => ({
-          "Block": r.block,
-          "Location": r.location,
-          "VHIR Family": r.vhir,
-          "RI Family": r.ri,
-          "Safe Motherhood Family": r.safeMother,
-          "Total Members": r.members,
-          "Offline ABHA Numbers": r.offline,
-          "Online ABHA Numbers": r.online,
+          "Block": r.block, "Location": r.location, "VHIR Family": r.vhir, "RI Family": r.ri,
+          "Safe Motherhood Family": r.safeMother, "Total Members": r.members,
+          "Offline ABHA Numbers": r.offline, "Online ABHA Numbers": r.online,
           "Total ABHA Generated": r.totalAbha,
           "ABHA Coverage %": r.members > 0 ? Number(((r.totalAbha / r.members) * 100).toFixed(2)) : 0,
           "Total Seeded ABHA Number": r.seeded
@@ -1612,12 +1593,7 @@
           const key = selBlk === "ALL" ? (r.block || "Other") : (r.location || "Other");
           if (!grp.has(key)) grp.set(key, { name: key, members: 0, totalAbha: 0, offline: 0, online: 0, seeded: 0, locs: 0 });
           const g = grp.get(key);
-          g.members += r.members;
-          g.totalAbha += r.totalAbha;
-          g.offline += r.offline;
-          g.online += r.online;
-          g.seeded += r.seeded;
-          g.locs += 1;
+          g.members += r.members; g.totalAbha += r.totalAbha; g.offline += r.offline; g.online += r.online; g.seeded += r.seeded; g.locs += 1;
         });
 
         ranked = Array.from(grp.values())
@@ -1645,16 +1621,8 @@
         const seedPct = totMembers > 0 ? ((totSeeded / totMembers) * 100).toFixed(2) : "0.00";
         const gapPct = totMembers > 0 ? ((gap / totMembers) * 100).toFixed(2) : "0.00";
 
-        kpi1 = {
-          label: "कुल सदस्य (Total Members)",
-          val: totMembers.toLocaleString("en-IN"),
-          sub: `${normList.length} लोकेशन / HWC`
-        };
-        kpi2 = {
-          label: "ABHA उपलब्धि % (Offline + Online)",
-          val: `${pct}%`,
-          sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}`
-        };
+        kpi1 = { label: "कुल सदस्य (Total Members)", val: totMembers.toLocaleString("en-IN"), sub: `${normList.length} लोकेशन / HWC` };
+        kpi2 = { label: "ABHA उपलब्धि % (Offline + Online)", val: `${pct}%`, sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}` };
 
         document.getElementById("abhaFamilyBox").innerHTML = `
           <div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 border border-slate-100">
@@ -1717,15 +1685,8 @@
               blockSummaryMap.set(b, { block: b, locs: 0, vhir: 0, ri: 0, safeMother: 0, members: 0, offline: 0, online: 0, totalAbha: 0, seeded: 0 });
             }
             const g = blockSummaryMap.get(b);
-            g.locs += 1;
-            g.vhir += r.vhir;
-            g.ri += r.ri;
-            g.safeMother += r.safeMother;
-            g.members += r.members;
-            g.offline += r.offline;
-            g.online += r.online;
-            g.totalAbha += r.totalAbha;
-            g.seeded += r.seeded;
+            g.locs += 1; g.vhir += r.vhir; g.ri += r.ri; g.safeMother += r.safeMother; g.members += r.members;
+            g.offline += r.offline; g.online += r.online; g.totalAbha += r.totalAbha; g.seeded += r.seeded;
           });
           const blockRows = Array.from(blockSummaryMap.values()).sort((a, b) => {
             const pa = a.members > 0 ? a.totalAbha / a.members : 0;
@@ -1734,21 +1695,13 @@
           });
 
           tableHtml = `
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse min-w-[820px]">
               <thead class="bg-slate-900 text-white sticky top-0">
                 <tr>
-                  <th class="p-3">#</th>
-                  <th class="p-3">Block / Urban</th>
-                  <th class="p-3 text-right">Locations</th>
-                  <th class="p-3 text-right">VHIR Family</th>
-                  <th class="p-3 text-right">RI Family</th>
-                  <th class="p-3 text-right">Safe Motherhood</th>
-                  <th class="p-3 text-right">Total Members</th>
-                  <th class="p-3 text-right">Offline ABHA</th>
-                  <th class="p-3 text-right">Online ABHA</th>
-                  <th class="p-3 text-right">Total ABHA</th>
-                  <th class="p-3 text-right">ABHA %</th>
-                  <th class="p-3 text-right">Seeded ABHA</th>
+                  <th class="p-3">#</th><th class="p-3">Block / Urban</th><th class="p-3 text-right">Locations</th>
+                  <th class="p-3 text-right">VHIR Family</th><th class="p-3 text-right">RI Family</th><th class="p-3 text-right">Safe Motherhood</th>
+                  <th class="p-3 text-right">Total Members</th><th class="p-3 text-right">Offline ABHA</th><th class="p-3 text-right">Online ABHA</th>
+                  <th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded ABHA</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -1779,21 +1732,13 @@
             return pb - pa;
           });
           tableHtml = `
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse min-w-[820px]">
               <thead class="bg-slate-900 text-white sticky top-0">
                 <tr>
-                  <th class="p-3">#</th>
-                  <th class="p-3">Block</th>
-                  <th class="p-3">Location / HWC</th>
-                  <th class="p-3 text-right">VHIR Family</th>
-                  <th class="p-3 text-right">RI Family</th>
-                  <th class="p-3 text-right">Safe Motherhood</th>
-                  <th class="p-3 text-right">Total Members</th>
-                  <th class="p-3 text-right">Offline ABHA</th>
-                  <th class="p-3 text-right">Online ABHA</th>
-                  <th class="p-3 text-right">Total ABHA</th>
-                  <th class="p-3 text-right">ABHA %</th>
-                  <th class="p-3 text-right">Seeded ABHA</th>
+                  <th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Location / HWC</th>
+                  <th class="p-3 text-right">VHIR Family</th><th class="p-3 text-right">RI Family</th><th class="p-3 text-right">Safe Motherhood</th>
+                  <th class="p-3 text-right">Total Members</th><th class="p-3 text-right">Offline ABHA</th><th class="p-3 text-right">Online ABHA</th>
+                  <th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded ABHA</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -1830,8 +1775,7 @@
           if (!grp.has(b)) grp.set(b, { name: b, total: 0, yes: 0, no: 0, transit: 0 });
           const g = grp.get(b);
           g.total += 1;
-          if (r.audit === "Yes") g.yes += 1;
-          else g.no += 1;
+          if (r.audit === "Yes") g.yes += 1; else g.no += 1;
           if (r.place === "Transit") g.transit += 1;
         });
 
@@ -1852,22 +1796,11 @@
         const ages = filtered.map(r => Number(r.age)).filter(a => a > 0);
         const avgAge = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) : "--";
 
-        kpi1 = {
-          label: "कुल मातृ मृत्यु (Total Deaths)",
-          val: `${totDeaths} (औसत आयु: ${avgAge} वर्ष)`,
-          sub: `Facility: ${facilityCnt} | Transit: ${transitCnt} | Home: ${homeCnt}`
-        };
-        kpi2 = {
-          label: "MDSR ऑडिट स्थिति (Audit)",
-          val: `${audYes} / ${totDeaths} (${audPct}%)`,
-          sub: `Audit Pending: ${audNo} मामले`
-        };
+        kpi1 = { label: "कुल मातृ मृत्यु (Total Deaths)", val: `${totDeaths} (औसत आयु: ${avgAge} वर्ष)`, sub: `Facility: ${facilityCnt} | Transit: ${transitCnt} | Home: ${homeCnt}` };
+        kpi2 = { label: "MDSR ऑडिट स्थिति (Audit)", val: `${audYes} / ${totDeaths} (${audPct}%)`, sub: `Audit Pending: ${audNo} मामले` };
 
         const causeCounts = {};
-        filtered.forEach(r => {
-          const c = r.cause || "Not Specified";
-          causeCounts[c] = (causeCounts[c] || 0) + 1;
-        });
+        filtered.forEach(r => { const c = r.cause || "Not Specified"; causeCounts[c] = (causeCounts[c] || 0) + 1; });
         const sortedCauses = Object.entries(causeCounts).sort((a, b) => b[1] - a[1]);
         document.getElementById("mdsrCauseBox").innerHTML = sortedCauses.length ? sortedCauses.map(([cause, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
@@ -1908,10 +1841,7 @@
         }).join("");
 
         const timingCounts = {};
-        filtered.forEach(r => {
-          const t = r.timing || "Not Specified";
-          timingCounts[t] = (timingCounts[t] || 0) + 1;
-        });
+        filtered.forEach(r => { const t = r.timing || "Not Specified"; timingCounts[t] = (timingCounts[t] || 0) + 1; });
         const sortedTimings = Object.entries(timingCounts).sort((a, b) => b[1] - a[1]);
         document.getElementById("mdsrTimingBox").innerHTML = sortedTimings.length ? sortedTimings.map(([t, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
@@ -1929,48 +1859,28 @@
         }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[780px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
-                <th class="p-3">S.No</th>
-                <th class="p-3">Block</th>
-                <th class="p-3">Deceased &amp; Husband</th>
-                <th class="p-3 text-center">Age</th>
-                <th class="p-3">Death Date</th>
-                <th class="p-3">Place &amp; Facility</th>
-                <th class="p-3">When Occurred</th>
-                <th class="p-3">Cause of Death</th>
-                <th class="p-3">Reporting Person</th>
-                <th class="p-3 text-center">Audit Status</th>
+                <th class="p-3">S.No</th><th class="p-3">Block</th><th class="p-3">Deceased &amp; Husband</th>
+                <th class="p-3 text-center">Age</th><th class="p-3">Death Date</th><th class="p-3">Place &amp; Facility</th>
+                <th class="p-3">When Occurred</th><th class="p-3">Cause of Death</th><th class="p-3">Reporting Person</th><th class="p-3 text-center">Audit</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${filtered.map((r, i) => {
-                const badge = r.audit === "Yes"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-rose-100 text-rose-800";
-                const placeColor = r.place === "Transit"
-                  ? "text-purple-700 font-bold"
-                  : (r.place === "Home" ? "text-slate-700 font-bold" : "text-blue-700 font-bold");
+                const badge = r.audit === "Yes" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+                const placeColor = r.place === "Transit" ? "text-purple-700 font-bold" : (r.place === "Home" ? "text-slate-700 font-bold" : "text-blue-700 font-bold");
                 return `<tr class="hover:bg-slate-50">
                   <td class="p-3 text-slate-400 font-semibold">${r.sno || i + 1}</td>
                   <td class="p-3 font-bold text-slate-900">${r.block}</td>
-                  <td class="p-3">
-                    <div class="font-bold text-slate-900">${r.name}</div>
-                    <div class="text-[10px] text-slate-500">W/o ${r.husband || "-"}</div>
-                  </td>
+                  <td class="p-3"><div class="font-bold text-slate-900">${r.name}</div><div class="text-[10px] text-slate-500">W/o ${r.husband || "-"}</div></td>
                   <td class="p-3 text-center font-semibold">${r.age || "-"}</td>
                   <td class="p-3 whitespace-nowrap">${r.deathDate || "-"}</td>
-                  <td class="p-3">
-                    <div class="${placeColor}">${r.place || "-"}</div>
-                    <div class="text-[10px] text-slate-500">${r.facility || "-"}</div>
-                  </td>
+                  <td class="p-3"><div class="${placeColor}">${r.place || "-"}</div><div class="text-[10px] text-slate-500">${r.facility || "-"}</div></td>
                   <td class="p-3">${r.timing || "-"}</td>
                   <td class="p-3 font-semibold ${r.cause === 'Not Specified' ? 'text-slate-400 italic' : 'text-rose-800'}">${r.cause || "-"}</td>
-                  <td class="p-3">
-                    <div class="font-medium text-slate-800">${r.reportingPerson || "-"}</div>
-                    <div class="text-[10px] text-slate-400">${r.designation && r.designation !== '-' ? r.designation : ''}</div>
-                  </td>
+                  <td class="p-3"><div class="font-medium text-slate-800">${r.reportingPerson || "-"}</div></td>
                   <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${badge}">${r.audit}</span></td>
                 </tr>`;
               }).join("")}
@@ -2003,14 +1913,12 @@
         const grp = new Map();
         enriched.forEach(r => {
           const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, neo: 0, inf: 0, child: 0, fac: 0, home: 0 });
+          if (!grp.has(b)) grp.set(b, { name: b, total: 0, neo: 0, inf: 0, child: 0 });
           const g = grp.get(b);
           g.total += 1;
           if (r.ageGrp.startsWith("0–28")) g.neo += 1;
           else if (r.ageGrp.startsWith("29 Days")) g.inf += 1;
           else if (r.ageGrp.startsWith("1–5")) g.child += 1;
-          if (r.place === "Health Facility" || r.place === "Private / Other Facility") g.fac += 1;
-          else if (r.place === "Home") g.home += 1;
         });
 
         ranked = Array.from(grp.values()).map(g => ({
@@ -2028,135 +1936,62 @@
         const transitCnt = enriched.filter(r => r.place === "Transit").length;
         const homeCnt = enriched.filter(r => r.place === "Home").length;
 
-        kpi1 = {
-          label: "कुल शिशु मृत्यु (Total CDR Deaths)",
-          val: `${totDeaths} Deaths`,
-          sub: `0–28d: ${neoCnt} | 29d–1Yr: ${infCnt} | 1–5Yr: ${childCnt}`
-        };
-        kpi2 = {
-          label: "स्थान-वार मृत्यु (Place of Death)",
-          val: `Facility: ${govtFacCnt + pvtFacCnt} | Home: ${homeCnt}`,
-          sub: `Govt: ${govtFacCnt} | Pvt: ${pvtFacCnt} | Transit: ${transitCnt}`
-        };
+        kpi1 = { label: "कुल शिशु मृत्यु (Total CDR Deaths)", val: `${totDeaths} Deaths`, sub: `0–28d: ${neoCnt} | 29d–1Yr: ${infCnt} | 1–5Yr: ${childCnt}` };
+        kpi2 = { label: "स्थान-वार मृत्यु (Place of Death)", val: `Facility: ${govtFacCnt + pvtFacCnt} | Home: ${homeCnt}`, sub: `Govt: ${govtFacCnt} | Pvt: ${pvtFacCnt} | Transit: ${transitCnt}` };
 
         const ageCounts = {};
-        enriched.forEach(r => {
-          ageCounts[r.ageGrp] = (ageCounts[r.ageGrp] || 0) + 1;
-        });
-        const sortedAges = Object.entries(ageCounts).sort((a, b) => b[1] - a[1]);
-        document.getElementById("cdrAgeBox").innerHTML = sortedAges.length ? sortedAges.map(([ag, cnt]) => {
+        enriched.forEach(r => { ageCounts[r.ageGrp] = (ageCounts[r.ageGrp] || 0) + 1; });
+        document.getElementById("cdrAgeBox").innerHTML = Object.entries(ageCounts).sort((a, b) => b[1] - a[1]).map(([ag, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          const isBlank = ag === "Not Specified";
-          const isSelected = selDate === ag;
-          return `
-            <div onclick="filterByAgeGroup('${ag.replace(/'/g, "\'")}')"
-              class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-indigo-100 border-indigo-400' : 'hover:bg-slate-50 border-slate-100'}">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'}">${ag}</span>
-                <span class="font-extrabold ${isBlank ? 'text-slate-500' : 'text-indigo-700'}">${cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div class="${isBlank ? 'bg-slate-400' : 'bg-indigo-600'} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
+          return `<div onclick="filterByAgeGroup('${ag.replace(/'/g, "\'")}')" class="cursor-pointer p-2.5 rounded-xl border ${selDate === ag ? 'bg-indigo-100 border-indigo-400' : 'hover:bg-slate-50 border-slate-100'}">
+            <div class="flex justify-between mb-1"><span class="font-bold">${ag}</span><span class="font-extrabold text-indigo-700">${cnt} (${pct}%)</span></div>
+            <div class="w-full bg-slate-100 h-2 rounded-full"><div class="bg-indigo-600 h-full rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join("");
 
         const placeCounts = {};
-        enriched.forEach(r => {
-          placeCounts[r.place] = (placeCounts[r.place] || 0) + 1;
-        });
-        const sortedPlaces = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]);
-        document.getElementById("cdrPlaceBox").innerHTML = sortedPlaces.length ? sortedPlaces.map(([pl, cnt]) => {
+        enriched.forEach(r => { placeCounts[r.place] = (placeCounts[r.place] || 0) + 1; });
+        document.getElementById("cdrPlaceBox").innerHTML = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]).map(([pl, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          const isSelected = selPlace === pl;
-          const icon = pl === "Health Facility" ? "🏥" : (pl === "Private / Other Facility" ? "🏨" : (pl === "Transit" ? "🚑" : (pl === "Home" ? "🏠" : "📍")));
-          const barCls = pl === "Health Facility" ? "bg-blue-600" : (pl === "Private / Other Facility" ? "bg-teal-600" : (pl === "Transit" ? "bg-purple-600" : "bg-slate-600"));
-          const txtCls = pl === "Health Facility" ? "text-blue-700" : (pl === "Private / Other Facility" ? "text-teal-700" : (pl === "Transit" ? "text-purple-700" : "text-slate-700"));
-          return `
-            <div onclick="filterByPlace('${pl.replace(/'/g, "\'")}')"
-              class="cursor-pointer p-2.5 rounded-xl border transition ${isSelected ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-100'}">
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-bold text-slate-800">${icon} ${pl}</span>
-                <span class="font-extrabold ${txtCls}">${cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                <div class="${barCls} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
+          return `<div onclick="filterByPlace('${pl.replace(/'/g, "\'")}')" class="cursor-pointer p-2.5 rounded-xl border ${selPlace === pl ? 'bg-sky-100 border-sky-400' : 'bg-slate-50/70 border-slate-100'}">
+            <div class="flex justify-between mb-1"><span class="font-bold">${pl}</span><span class="font-extrabold text-blue-700">${cnt} (${pct}%)</span></div>
+            <div class="w-full bg-slate-200 h-2 rounded-full"><div class="bg-blue-600 h-full rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join("");
 
         const reasonCounts = {};
-        enriched.forEach(r => {
-          reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1;
-        });
-        const sortedReasons = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]);
-        document.getElementById("cdrReasonBox").innerHTML = sortedReasons.length ? sortedReasons.map(([rs, cnt]) => {
+        enriched.forEach(r => { reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1; });
+        document.getElementById("cdrReasonBox").innerHTML = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]).map(([rs, cnt]) => {
           const pct = totDeaths ? Math.round((cnt / totDeaths) * 100) : 0;
-          const isBlank = rs === "Not Specified";
-          const isSelected = selCause === rs;
-          return `
-            <div onclick="filterByCause('${rs.replace(/'/g, "\'")}')"
-              class="cursor-pointer p-2 rounded-xl border transition ${isSelected ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
-              <div class="flex justify-between items-center mb-1 gap-2">
-                <span class="font-bold ${isBlank ? 'text-slate-400 italic' : 'text-slate-900'} truncate" title="${rs}">${rs}</span>
-                <span class="font-extrabold whitespace-nowrap ${isBlank ? 'text-slate-500' : 'text-rose-700'}">${cnt} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                <div class="${isBlank ? 'bg-slate-400' : 'bg-rose-600'} h-full rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-slate-400">कोई डेटा नहीं</p>`;
+          return `<div onclick="filterByCause('${rs.replace(/'/g, "\'")}')" class="cursor-pointer p-2 rounded-xl border ${selCause === rs ? 'bg-rose-100 border-rose-400' : 'hover:bg-slate-50 border-slate-100'}">
+            <div class="flex justify-between mb-1 gap-2"><span class="font-bold truncate">${rs}</span><span class="font-extrabold text-rose-700 whitespace-nowrap">${cnt} (${pct}%)</span></div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full"><div class="bg-rose-600 h-full rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join("");
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[780px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
-                <th class="p-3">S.No</th>
-                <th class="p-3">Block &amp; Village</th>
-                <th class="p-3">Child &amp; Parents</th>
-                <th class="p-3">Age Group &amp; Age</th>
-                <th class="p-3 text-center">Gender</th>
-                <th class="p-3">DOB → Death Date</th>
-                <th class="p-3">Place of Death &amp; Facility</th>
-                <th class="p-3">Reason of Death</th>
-                <th class="p-3">Submitted By</th>
+                <th class="p-3">S.No</th><th class="p-3">Block &amp; Village</th><th class="p-3">Child &amp; Parents</th>
+                <th class="p-3">Age Group</th><th class="p-3 text-center">Gender</th><th class="p-3">DOB → Death Date</th>
+                <th class="p-3">Place &amp; Facility</th><th class="p-3">Reason of Death</th><th class="p-3">Submitted By</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${enriched.map((r, i) => {
-                const placeColor = r.place === "Transit"
-                  ? "text-purple-700 font-bold"
-                  : (r.place === "Home" ? "text-slate-700 font-bold" : (r.place.startsWith("Private") ? "text-teal-700 font-bold" : "text-blue-700 font-bold"));
-                return `<tr class="hover:bg-slate-50">
+              ${enriched.map((r, i) => `
+                <tr class="hover:bg-slate-50">
                   <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
-                  <td class="p-3">
-                    <div class="font-extrabold text-slate-900">${r.block}</div>
-                    <div class="text-[10px] text-slate-500">${r.village}</div>
-                  </td>
-                  <td class="p-3">
-                    <div class="font-bold text-slate-900">${r.childName}</div>
-                    <div class="text-[10px] text-slate-500">M: ${r.motherName} | F: ${r.fatherName}</div>
-                  </td>
-                  <td class="p-3">
-                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[10px]">${r.ageGrp}</span>
-                    <div class="text-[10px] text-slate-600 font-semibold mt-0.5">${r.ageDisplay}</div>
-                  </td>
+                  <td class="p-3"><div class="font-extrabold text-slate-900">${r.block}</div><div class="text-[10px] text-slate-500">${r.village}</div></td>
+                  <td class="p-3"><div class="font-bold text-slate-900">${r.childName}</div><div class="text-[10px] text-slate-500">M: ${r.motherName}</div></td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-bold text-[10px]">${r.ageGrp}</span><div class="text-[10px] text-slate-600 mt-0.5">${r.ageDisplay}</div></td>
                   <td class="p-3 text-center font-semibold">${r.gender}</td>
-                  <td class="p-3 whitespace-nowrap">
-                    <div class="text-[10px] text-slate-500">DOB: ${r.dob}</div>
-                    <div class="font-bold text-slate-800">DOD: ${r.deathDate}</div>
-                  </td>
-                  <td class="p-3">
-                    <div class="${placeColor}">${r.place}</div>
-                    <div class="text-[10px] text-slate-500">${r.facility}</div>
-                  </td>
-                  <td class="p-3 font-bold ${r.reason === 'Not Specified' ? 'text-slate-400 italic font-normal' : 'text-rose-800'}">${r.reason}</td>
+                  <td class="p-3 whitespace-nowrap"><div class="text-[10px] text-slate-500">DOB: ${r.dob}</div><div class="font-bold text-slate-800">DOD: ${r.deathDate}</div></td>
+                  <td class="p-3"><div class="font-bold text-blue-700">${r.place}</div><div class="text-[10px] text-slate-500">${r.facility}</div></td>
+                  <td class="p-3 font-bold text-rose-800">${r.reason}</td>
                   <td class="p-3 text-[11px] text-slate-600">${r.submittedBy}</td>
-                </tr>`;
-              }).join("")}
+                </tr>
+              `).join("")}
             </tbody>
           </table>`;
 
@@ -2164,13 +1999,8 @@
         valueMode = "currency";
         const ashaComputed = filtered.map(w => {
           let amt = 0;
-          if (!selDate || selDate === "ALL") {
-            amt = w.total;
-          } else {
-            for (const hMap of Object.values(w.p || {})) {
-              amt += Number(hMap[selDate]) || 0;
-            }
-          }
+          if (!selDate || selDate === "ALL") amt = w.total;
+          else for (const hMap of Object.values(w.p || {})) amt += Number(hMap[selDate]) || 0;
           return { ...w, periodAmt: amt };
         });
         currentExportRows = ashaComputed.map(w => ({
@@ -2183,8 +2013,7 @@
           const key = selBlk === "ALL" ? w.block : (w.sc || w.name);
           if (!grp.has(key)) grp.set(key, { name: key, sumAmt: 0, count: 0, paidCount: 0 });
           const g = grp.get(key);
-          g.sumAmt += w.periodAmt;
-          g.count += 1;
+          g.sumAmt += w.periodAmt; g.count += 1;
           if (w.periodAmt > 0) g.paidCount += 1;
         });
 
@@ -2204,7 +2033,7 @@
 
         const sortedAshas = [...ashaComputed].sort((a, b) => b.periodAmt - a.periodAmt);
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">#</th><th class="p-3">ASHA ID</th><th class="p-3">ASHA Name</th>
@@ -2231,12 +2060,9 @@
         const grp = new Map();
         filtered.forEach(r => {
           const key = selBlk === "ALL" ? r.block : r.facility;
-          if (!grp.has(key)) grp.set(key, { name: key, del: 0, moic: 0, pay: 0, count: 0 });
+          if (!grp.has(key)) grp.set(key, { name: key, del: 0, moic: 0, pay: 0 });
           const g = grp.get(key);
-          g.del += Number(r.del) || 0;
-          g.moic += Number(r.moic) || 0;
-          g.pay += Number(r.pay) || 0;
-          g.count += 1;
+          g.del += Number(r.del) || 0; g.moic += Number(r.moic) || 0; g.pay += Number(r.pay) || 0;
         });
         ranked = Array.from(grp.values()).map(g => ({
           name: g.name,
@@ -2253,7 +2079,7 @@
         kpi2 = { label: "JSY भुगतान प्रतिशत", val: `${pct}%`, sub: `कुल भुगतान: ${totPay.toLocaleString("en-IN")}` };
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[680px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th>
@@ -2296,7 +2122,7 @@
         kpi2 = { label: "Composite Score", val: `${distScore}%`, sub: "जनपद समग्र स्कोर" };
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[720px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">Rank</th><th class="p-3">Block / Unit</th><th class="p-3 text-right">30+ Pop</th>
@@ -2348,7 +2174,7 @@
         kpi2 = { label: "Quality Certified", val: `${certAll} (${filtered.length ? ((certAll / filtered.length) * 100).toFixed(1) : 0}%)`, sub: "पूर्णतः प्रमाणित इकाइयां" };
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[650px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">SN</th><th class="p-3">Block</th><th class="p-3">Facility Name</th>
@@ -2401,7 +2227,7 @@
         kpi2 = { label: `औसत (${numK})`, val: avg, sub: "ब्लॉक-वार औसत" };
 
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
+          <table class="w-full text-xs text-left border-collapse min-w-[600px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr><th class="p-3">#</th>${keys.map(k => `<th class="p-3 uppercase">${k}</th>`).join("")}</tr>
             </thead>
@@ -2471,17 +2297,17 @@
             : (isFirstBox ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200");
 
           return `
-            <div class="flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 rounded-xl text-xs">
+            <div class="flex items-center justify-between px-2.5 sm:px-3 py-2.5 hover:bg-slate-50 rounded-xl text-xs gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold ${badgeColors}">
                   ${idx + 1}
                 </span>
-                <div class="truncate">
+                <div class="min-w-0">
                   <div class="font-bold text-slate-900 truncate">${item.name}</div>
                   <div class="text-[10px] text-slate-500 truncate">${item.subText}</div>
                 </div>
               </div>
-              <span class="ml-2 px-3 py-1 rounded-full font-extrabold text-xs ${pillColors}">
+              <span class="px-2.5 sm:px-3 py-1 rounded-full font-extrabold text-[11px] sm:text-xs whitespace-nowrap shrink-0 ${pillColors}">
                 ${fmtVal(item.val)}
               </span>
             </div>
@@ -2495,7 +2321,7 @@
       const ctx = document.getElementById("wsBarChart").getContext("2d");
       if (wsChart) wsChart.destroy();
       const box = document.getElementById("wsChartBox");
-      box.style.width = ranked.length > 14 ? `${ranked.length * 52}px` : "100%";
+      box.style.width = ranked.length > 10 ? `${ranked.length * 54}px` : "100%";
 
       wsChart = new Chart(ctx, {
         type: "bar",
@@ -2522,7 +2348,7 @@
               anchor: "end",
               align: "top",
               color: "#0f172a",
-              font: { weight: "bold", size: 11 },
+              font: { weight: "bold", size: 10 },
               formatter: v => {
                 if (valueMode === "currency") return `₹${Number(v).toLocaleString("en-IN")}`;
                 if (valueMode === "deaths" || valueMode === "count_exam") return `${Number(v).toLocaleString("en-IN")}`;
