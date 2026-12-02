@@ -1,229 +1,272 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABHA ID प्रगति एवं गैप विश्लेषण — NHM अयोध्या</title>
+  <title>NHM Ayodhya | ABHA ID Progress Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .card { background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .kpi-blue { border-top: 4px solid #2563eb; }
+    .kpi-emerald { border-top: 4px solid #059669; }
+    .kpi-indigo { border-top: 4px solid #4f46e5; }
+    .kpi-teal { border-top: 4px solid #0d9488; }
+    .kpi-amber { border-top: 4px solid #d97706; }
+    .kpi-rose { border-top: 4px solid #e11d48; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased pb-10">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap justify-between items-center gap-2">
-      <div class="flex items-center gap-2.5">
-        <a href="portal.html" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold border border-slate-700">
-          ← पोर्टल
-        </a>
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center font-extrabold text-lg text-emerald-300">
+          ID
+        </div>
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold leading-tight">ABHA ID निर्माण एवं गैप समीक्षा</h1>
-            <span id="headerDateBadge" class="text-[11px] bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">
-              📅 दिनांक: लोड हो रहा है...
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">NHM Ayodhya — ABHA ID Progress Dashboard</h1>
+            <span id="reportDateBadge" class="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              As of 01-12-2026
             </span>
           </div>
-          <p id="officerMeta" class="text-[11px] text-slate-300 mt-0.5">लोड हो रहा है...</p>
+          <p class="text-xs text-slate-300">Block &amp; Sub-Center / Location-Wise ABHA Generation, Offline/Online Split &amp; Seeding Monitor</p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="waShareBtn" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">
-          📲 WhatsApp
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <a href="portal.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+          <span>← Review Portal</span>
+        </a>
+        <a href="admin.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
+          <span>⚙️ Master Admin</span>
+        </a>
+        <button onclick="exportCurrentExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
+          <span>📥 Export Excel</span>
         </button>
-        <button id="exportBtn" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg">
-          📥 Excel
-        </button>
-        <button id="logoutBtn" class="px-2.5 py-1.5 bg-slate-800 hover:bg-red-800 text-xs font-semibold rounded-lg border border-slate-700">
-          लॉगआउट
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
+          <span>🖨️ Print</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
-
-    <!-- Filter Bar -->
-    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">रिपोर्ट दिनांक (Date)</label>
-        <select id="dateFilter" class="w-full border-2 border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold bg-emerald-50/40 text-emerald-950"></select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">ब्लॉक / UPHC</label>
-        <select id="blockFilter" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white">
-          <option value="ALL">सभी 18 ब्लॉक एवं UPHC</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">उप-केंद्र (Sub-Center)</label>
-        <select id="scFilter" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
-          <option value="ALL">सभी उप-केंद्र</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-rose-700 uppercase mb-1">गैप फ़िल्टर (Performance Tier)</label>
-        <select id="gapFilter" class="w-full border border-rose-300 rounded-xl px-3 py-2 text-xs font-bold bg-rose-50 text-rose-950">
-          <option value="ALL">सभी आशा क्षेत्र (All Areas)</option>
-          <option value="ZERO">🚨 शून्य प्रगति (0 ABHA Created)</option>
-          <option value="LOW_50">⚠️ 50% से कम उपलब्धि (&lt;50%)</option>
-          <option value="SANGINI">🔑 संगिनी / नॉन-आशा ID मैपिंग</option>
-          <option value="HIGH_90">🏆 90%+ उत्कृष्ट उपलब्धि</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- 5 Executive KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <div class="bg-white p-4 rounded-2xl border-l-4 border-slate-800 shadow-sm">
-        <span class="text-[10px] font-bold text-slate-500 uppercase block">लक्षित जनसंख्या (Population)</span>
-        <span id="kPop" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 block">0</span>
-        <span id="kAreas" class="text-[11px] text-slate-500">कुल 0 आशा क्षेत्र</span>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl border-l-4 border-emerald-600 shadow-sm">
-        <span class="text-[10px] font-bold text-emerald-700 uppercase block">निर्मित ABHA ID</span>
-        <span id="kCreated" class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1 block">0</span>
-        <span id="kPctBadge" class="inline-block mt-0.5 text-[11px] font-extrabold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded">0% उपलब्धि</span>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl border-l-4 border-indigo-600 shadow-sm">
-        <span class="text-[10px] font-bold text-indigo-700 uppercase block">शेष लंबित (Pending Gap)</span>
-        <span id="kPending" class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1 block">0</span>
-        <span id="kPendingPct" class="text-[11px] font-semibold text-indigo-700">0% शेष</span>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl border-l-4 border-rose-600 shadow-sm">
-        <span class="text-[10px] font-bold text-rose-700 uppercase block">🚨 शून्य (0) व &lt;50% क्षेत्र</span>
-        <span id="kLowCount" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1 block">0</span>
-        <span id="kZeroText" class="text-[11px] font-bold text-rose-600">0 क्षेत्र पूर्णतः शून्य</span>
-      </div>
-
-      <div class="col-span-2 lg:col-span-1 bg-white p-4 rounded-2xl border-l-4 border-purple-600 shadow-sm">
-        <span class="text-[10px] font-bold text-purple-800 uppercase block">संगिनी ID पर संचालित क्षेत्र</span>
-        <span id="kSanginiCount" class="text-xl sm:text-2xl font-extrabold text-purple-900 mt-1 block">0</span>
-        <span class="text-[11px] text-slate-500">आशा रिक्त / मैपिंग लंबित</span>
-      </div>
-    </section>
-
-    <!-- High-Visibility Charts with Direct Data Labels -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Bar Chart: Block/SC Ranking by Achievement % -->
-      <div class="lg:col-span-8 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="mb-3">
-          <h2 id="barChartTitle" class="text-sm font-bold text-slate-900">1. ब्लॉक / UPHC वार ABHA उपलब्धि % (Achievement Ranking)</h2>
-          <p class="text-[11px] text-slate-500">हरा = 70%+ | पीला = 50–70% | लाल = 50% से कम</p>
+  <!-- Filter Controls -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 no-print">
+    <div class="card p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3 flex-1">
+        <div class="min-w-[160px]">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Report Date</label>
+          <select id="dateFilter" onchange="onDateChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="01-12-2026">01-12-2026</option>
+          </select>
         </div>
-        <div class="h-80 sm:h-96">
-          <canvas id="unitBarChart"></canvas>
+
+        <div class="min-w-[190px]">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Block / Urban Unit</label>
+          <select id="blockFilter" onchange="onBlockChange()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Blocks &amp; Urban (12 Units)</option>
+          </select>
+        </div>
+
+        <div class="min-w-[210px]">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Location / HWC / Sub-Center</label>
+          <select id="locationFilter" onchange="renderDashboard()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">All Locations (392)</option>
+          </select>
+        </div>
+
+        <div class="min-w-[180px] flex-1">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Search Location</label>
+          <input id="searchInput" type="text" oninput="renderDashboard()" placeholder="Search village, ward, HWC..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
       </div>
 
-      <!-- Doughnut Chart: Performance Tiers -->
-      <div class="lg:col-span-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">2. आशा क्षेत्रों का प्रदर्शन वर्गीकरण</h2>
-          <p class="text-[11px] text-slate-500">कुल आशा क्षेत्रों की श्रेणीवार संख्या</p>
-        </div>
-        <div class="h-72 my-auto">
-          <canvas id="tierDoughnutChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="border-b border-slate-200 bg-slate-50 px-4 flex flex-wrap gap-4">
-        <button data-tab="tabUnitSummary" class="tab-btn active py-3 text-xs font-bold border-b-2 border-emerald-700 text-emerald-900">
-          1. ब्लॉक / उप-केंद्र तुलनात्मक सारांश
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncStatusText">01-12-2026 (392 Locations)</span>
+        </span>
+        <button onclick="resetFilters()" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200">
+          Reset
         </button>
-        <button data-tab="tabAshaList" class="tab-btn py-3 text-xs font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900">
-          2. आशा क्षेत्रवार विवरण एवं गैप सूची (<span id="badgeAreas">0</span>)
-        </button>
-      </div>
-
-      <!-- TAB 1: UNIT SUMMARY TABLE -->
-      <div id="tabUnitSummary" class="tab-panel p-4 space-y-3">
-        <div class="flex justify-between items-center">
-          <span class="text-xs font-semibold text-slate-500">उपलब्धि % के अनुसार रैंकिंग (क्लिक कर ड्रिल-डाउन करें):</span>
-          <button onclick="window.exportSheet(window.lastUnitRows, 'ABHA_Unit_Summary')" class="text-xs font-bold text-emerald-800 hover:underline">Excel डाउनलोड</button>
-        </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b">
-                <th class="py-2.5 px-3">रैंक</th>
-                <th class="py-2.5 px-3" id="unitColHeader">ब्लॉक / UPHC</th>
-                <th class="py-2.5 px-3 text-right">आशा क्षेत्र</th>
-                <th class="py-2.5 px-3 text-right">लक्षित जनसंख्या</th>
-                <th class="py-2.5 px-3 text-right text-emerald-700">ABHA Created</th>
-                <th class="py-2.5 px-3 text-right text-rose-700">शेष लंबित</th>
-                <th class="py-2.5 px-3 text-right">उपलब्धि %</th>
-                <th class="py-2.5 px-3 text-right text-rose-800">0 ABHA क्षेत्र</th>
-              </tr>
-            </thead>
-            <tbody id="unitSummaryBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB 2: ASHA AREA BREAKDOWN (Mobile Cards + Desktop Table) -->
-      <div id="tabAshaList" class="tab-panel hidden p-4 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <input type="text" id="areaSearch" placeholder="आशा का नाम, ID, गाँव या SC खोजें..."
-            class="w-full sm:w-72 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium" />
-          <button onclick="window.exportSheet(window.lastAreaExport, 'ABHA_ASHA_Areas')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-bold rounded-lg">
-            📥 फ़िल्टर्ड सूची Excel
-          </button>
-        </div>
-
-        <!-- Mobile Cards -->
-        <div id="mobileAreaCards" class="grid grid-cols-1 gap-3 md:hidden"></div>
-
-        <!-- Desktop Table -->
-        <div class="hidden md:block border border-slate-200 rounded-xl overflow-x-auto max-h-[540px]">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b">
-              <tr>
-                <th class="py-2.5 px-3">ब्लॉक</th>
-                <th class="py-2.5 px-3">उप-केंद्र (SC)</th>
-                <th class="py-2.5 px-3">गाँव / आशा क्षेत्र</th>
-                <th class="py-2.5 px-3">आशा का नाम (ID)</th>
-                <th class="py-2.5 px-3 text-right">Population</th>
-                <th class="py-2.5 px-3 text-right text-emerald-700">ABHA Created</th>
-                <th class="py-2.5 px-3 text-right text-rose-700">शेष</th>
-                <th class="py-2.5 px-3 text-right">उपलब्धि %</th>
-              </tr>
-            </thead>
-            <tbody id="desktopAreaBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- WhatsApp Share Modal -->
-  <div id="waModal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white max-w-md w-full rounded-2xl shadow-2xl p-5 space-y-3">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="text-sm font-bold text-slate-900">WhatsApp ABHA समीक्षा संदेश</h3>
-        <button onclick="document.getElementById('waModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
-      </div>
-      <textarea id="waTextBox" rows="11" class="w-full border border-slate-300 rounded-xl p-3 text-xs bg-slate-50 leading-relaxed"></textarea>
-      <div class="flex justify-end gap-2">
-        <button id="copyWaBtn" class="px-3.5 py-2 bg-slate-800 text-white text-xs font-bold rounded-lg">📋 कॉपी करें</button>
-        <a id="openWaLink" href="#" target="_blank" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg">WhatsApp भेजें →</a>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- Main Dashboard Body -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- 6 Primary KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="card p-4 kpi-blue">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Members</p>
+        <p id="kpiMembers" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        <p id="kpiLocationsSub" class="text-[11px] text-slate-500 mt-1">Across 392 Locations</p>
+      </div>
+
+      <div class="card p-4 kpi-emerald">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total ABHA Created</p>
+        <p id="kpiTotalAbha" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        <p id="kpiAbhaPct" class="text-[11px] font-bold text-emerald-600 mt-1">0.00% Coverage</p>
+      </div>
+
+      <div class="card p-4 kpi-indigo">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Offline ABHA</p>
+        <p id="kpiOffline" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+        <p id="kpiOfflineShare" class="text-[11px] text-slate-500 mt-1">0% of Total ABHA</p>
+      </div>
+
+      <div class="card p-4 kpi-teal">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Online ABHA</p>
+        <p id="kpiOnline" class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-1">0</p>
+        <p id="kpiOnlineShare" class="text-[11px] text-slate-500 mt-1">0% of Total ABHA</p>
+      </div>
+
+      <div class="card p-4 kpi-amber">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Seeded ABHA Number</p>
+        <p id="kpiSeeded" class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        <p id="kpiSeededPct" class="text-[11px] font-semibold text-amber-600 mt-1">0.00% of Members</p>
+      </div>
+
+      <div class="card p-4 kpi-rose">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pending ABHA Gap</p>
+        <p id="kpiGap" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        <p id="kpiGapPct" class="text-[11px] text-rose-600 mt-1">0.00% Remaining</p>
+      </div>
+    </div>
+
+    <!-- Family Cohorts Summary Strip -->
+    <div class="card p-4 bg-gradient-to-r from-slate-50 to-blue-50/50">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold">Registered Family Cohorts</span>
+          <span class="text-xs text-slate-500">VHIR, RI &amp; Safe Motherhood Households</span>
+        </div>
+        <div class="grid grid-cols-3 gap-6 sm:gap-10">
+          <div>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">VHIR Family</span>
+            <p id="kpiVhir" class="text-base sm:text-lg font-extrabold text-slate-800">0</p>
+          </div>
+          <div>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">RI Family</span>
+            <p id="kpiRi" class="text-base sm:text-lg font-extrabold text-blue-700">0</p>
+          </div>
+          <div>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Safe Motherhood Family</span>
+            <p id="kpiSm" class="text-base sm:text-lg font-extrabold text-purple-700">0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="card p-5 lg:col-span-7">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 id="barChartTitle" class="text-sm sm:text-base font-bold text-slate-900">Block-Wise ABHA Coverage %</h2>
+            <p class="text-xs text-slate-500">Click any bar to drill down into that block's locations</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Avg: <span id="districtAvgLabel">65.78%</span>
+          </span>
+        </div>
+        <div class="h-[340px]">
+          <canvas id="coverageChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5 lg:col-span-5">
+        <div class="mb-3">
+          <h2 id="splitChartTitle" class="text-sm sm:text-base font-bold text-slate-900">Offline vs Online ABHA Split</h2>
+          <p class="text-xs text-slate-500">Mode of ABHA ID creation across units</p>
+        </div>
+        <div class="h-[340px]">
+          <canvas id="modeSplitChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top 5 & Bottom 5 Performance Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-emerald-800">🏆 Top 5 Performing Locations (ABHA %)</h3>
+          <span class="text-[11px] text-slate-400">Highest Coverage</span>
+        </div>
+        <div id="top5List" class="space-y-2"></div>
+      </div>
+
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-rose-800">⚠️ Bottom 5 Focus Locations (Lowest ABHA %)</h3>
+          <span class="text-[11px] text-slate-400">Priority Follow-up</span>
+        </div>
+        <div id="bottom5List" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Detailed Data Matrix -->
+    <div class="card overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Detailed ABHA Monitoring Matrix</h2>
+          <p class="text-xs text-slate-500">Toggle between Block Summary and Location-Wise granular table • Click column headers to sort</p>
+        </div>
+
+        <div class="flex items-center gap-2 no-print">
+          <div class="inline-flex rounded-lg bg-slate-200/80 p-1">
+            <button id="btnViewBlock" onclick="setTableMode('BLOCK')" class="px-3 py-1 rounded-md text-xs font-bold bg-white text-blue-700 shadow-sm transition">
+              Block Summary
+            </button>
+            <button id="btnViewLocation" onclick="setTableMode('LOCATION')" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Location-Wise
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[540px]">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold sticky top-0 z-10 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-3">#</th>
+              <th class="py-3 px-3 cursor-pointer hover:bg-slate-200" onclick="sortTable('name')">Block / Location ↕</th>
+              <th id="thParentBlock" class="py-3 px-3 hidden">Block</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('vf')">VHIR Family ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('rf')">RI Family ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('sf')">Safe Motherhood ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('m')">Total Members ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('off')">Offline ABHA ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('on')">Online ABHA ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('totalAbha')">Total ABHA ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('abhaPct')">ABHA % ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('sd')">Seeded ABHA ↕</th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:bg-slate-200" onclick="sortTable('seededPct')">Seeded % ↕</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          <tfoot id="tableFoot" class="bg-slate-900 text-white font-bold text-xs sticky bottom-0"></tfoot>
+        </table>
+      </div>
+    </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-    Chart.register(ChartDataLabels);
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
@@ -240,356 +283,510 @@
     const db = getDatabase(app);
     const abhaRef = ref(db, "asha_portal_v2/abha_portal");
 
-    const saved = sessionStorage.getItem("nhm_ayodhya_officer");
-    if (!saved) window.location.href = "portal.html";
-    const officer = JSON.parse(saved);
-    const isDistrict = officer.role === "DISTRICT";
+    Chart.register(ChartDataLabels);
 
-    document.getElementById("officerMeta").textContent = `${officer.name} (${officer.designation}) • ${isDistrict ? "District Access" : officer.block}`;
+    const DEFAULT_REPORT_DATE = "01-12-2026";
+    const DEFAULT_ABHA_DATA = [{"b":"Amaniganj","l":"CHANDAURA","vf":770,"rf":13,"sf":29,"m":4286,"off":2101,"on":1121,"sd":22},{"b":"Amaniganj","l":"DHARAULI","vf":891,"rf":0,"sf":0,"m":5039,"off":1508,"on":1738,"sd":1},{"b":"Amaniganj","l":"DOODI","vf":2027,"rf":0,"sf":0,"m":11718,"off":6190,"on":2884,"sd":0},{"b":"Amaniganj","l":"GAUNHANIYA","vf":384,"rf":0,"sf":14,"m":2534,"off":2086,"on":142,"sd":18},{"b":"Amaniganj","l":"KOTIA","vf":1605,"rf":0,"sf":0,"m":10055,"off":4070,"on":3116,"sd":6},{"b":"Amaniganj","l":"MANUDEEH","vf":982,"rf":33,"sf":6,"m":5875,"off":2438,"on":1302,"sd":1},{"b":"Amaniganj","l":"TANDVA","vf":1204,"rf":26,"sf":13,"m":6706,"off":4308,"on":762,"sd":4},{"b":"Amaniganj","l":"VINAYAKPUR","vf":1207,"rf":6,"sf":0,"m":7004,"off":3417,"on":1143,"sd":2},{"b":"Amaniganj","l":"Gaddopur","vf":1327,"rf":55,"sf":0,"m":7665,"off":2788,"on":3712,"sd":14},{"b":"Amaniganj","l":"KANDAIKALA","vf":564,"rf":9,"sf":0,"m":3737,"off":1792,"on":2720,"sd":0},{"b":"Amaniganj","l":"KOTDEEH","vf":1065,"rf":25,"sf":0,"m":6468,"off":3071,"on":1412,"sd":1},{"b":"Amaniganj","l":"PURE SIDHARI","vf":1075,"rf":28,"sf":20,"m":6346,"off":2265,"on":2005,"sd":2},{"b":"Amaniganj","l":"RAIPATTI","vf":1612,"rf":11,"sf":0,"m":8521,"off":4179,"on":1635,"sd":2},{"b":"Amaniganj","l":"SARAULI","vf":1223,"rf":22,"sf":0,"m":7690,"off":3442,"on":1675,"sd":0},{"b":"Amaniganj","l":"SHIVDASPUR","vf":1205,"rf":50,"sf":10,"m":6934,"off":2502,"on":2631,"sd":3},{"b":"Amaniganj","l":"MAIN CENTRE","vf":1755,"rf":113,"sf":36,"m":11022,"off":3334,"on":4339,"sd":6},{"b":"Amaniganj","l":"ADILPUR","vf":595,"rf":0,"sf":0,"m":3769,"off":2049,"on":938,"sd":4},{"b":"Amaniganj","l":"AMARGANJ","vf":930,"rf":1,"sf":0,"m":5287,"off":2089,"on":1629,"sd":7},{"b":"Amaniganj","l":"BAWAN BAZAR","vf":1691,"rf":16,"sf":0,"m":8904,"off":2349,"on":4614,"sd":6},{"b":"Amaniganj","l":"BHAKHAULI","vf":1095,"rf":48,"sf":14,"m":6759,"off":3813,"on":1082,"sd":1},{"b":"Amaniganj","l":"BIRAULI JHAM","vf":2634,"rf":48,"sf":36,"m":14563,"off":6484,"on":3760,"sd":2},{"b":"Amaniganj","l":"DEVGAON","vf":766,"rf":10,"sf":0,"m":4847,"off":3005,"on":381,"sd":4},{"b":"Amaniganj","l":"GARAULI","vf":1079,"rf":5,"sf":0,"m":6250,"off":3322,"on":1608,"sd":1},{"b":"Amaniganj","l":"GHATAULI","vf":1072,"rf":47,"sf":0,"m":5971,"off":2851,"on":1504,"sd":2},{"b":"Amaniganj","l":"GHODWAL","vf":1029,"rf":3,"sf":0,"m":6067,"off":2735,"on":1263,"sd":18},{"b":"Amaniganj","l":"PALPUR","vf":914,"rf":38,"sf":4,"m":4995,"off":1536,"on":1325,"sd":1},{"b":"Amaniganj","l":"RASULPUR LILAHA","vf":890,"rf":4,"sf":0,"m":4975,"off":2979,"on":603,"sd":4},{"b":"Amaniganj","l":"SINDHARI BAZAR","vf":1809,"rf":34,"sf":28,"m":10590,"off":4677,"on":3079,"sd":14},{"b":"Amaniganj","l":"TURSAMPUR","vf":815,"rf":121,"sf":7,"m":5522,"off":2611,"on":924,"sd":2},{"b":"Bikapur","l":"BAITIKALA","vf":1822,"rf":44,"sf":7,"m":11253,"off":5378,"on":1438,"sd":4},{"b":"Bikapur","l":"BODAHARI","vf":549,"rf":0,"sf":0,"m":3177,"off":1529,"on":864,"sd":0},{"b":"Bikapur","l":"Bhairopur Tikra","vf":1119,"rf":83,"sf":25,"m":6947,"off":2739,"on":1786,"sd":0},{"b":"Bikapur","l":"CHAURE CHANDAULI","vf":1098,"rf":15,"sf":17,"m":7160,"off":2741,"on":2118,"sd":3},{"b":"Bikapur","l":"JAMAULI","vf":1221,"rf":82,"sf":6,"m":7730,"off":3460,"on":1721,"sd":0},{"b":"Bikapur","l":"KARANPUR","vf":1346,"rf":123,"sf":8,"m":8238,"off":3167,"on":1786,"sd":1},{"b":"Bikapur","l":"KATARI","vf":1309,"rf":52,"sf":12,"m":7868,"off":3602,"on":2117,"sd":9},{"b":"Bikapur","l":"KHAJURAHAT","vf":1512,"rf":91,"sf":41,"m":9399,"off":4029,"on":1587,"sd":11},{"b":"Bikapur","l":"MAGARI","vf":1563,"rf":31,"sf":0,"m":9451,"off":4607,"on":2096,"sd":3},{"b":"Bikapur","l":"MAJRUDDINPUR","vf":1188,"rf":40,"sf":2,"m":7183,"off":2913,"on":1777,"sd":3},{"b":"Bikapur","l":"PHC Chaure","vf":0,"rf":24,"sf":0,"m":59,"off":0,"on":0,"sd":0},{"b":"Bikapur","l":"RAM NAGAR","vf":839,"rf":0,"sf":0,"m":5318,"off":2466,"on":944,"sd":0},{"b":"Bikapur","l":"Radhauli Pashichamwali","vf":669,"rf":18,"sf":1,"m":4348,"off":2350,"on":281,"sd":1},{"b":"Bikapur","l":"SAHAWAN","vf":605,"rf":6,"sf":0,"m":3718,"off":1910,"on":829,"sd":3},{"b":"Bikapur","l":"BANKAT","vf":1868,"rf":7,"sf":1,"m":11171,"off":2537,"on":4861,"sd":2},{"b":"Bikapur","l":"CHAWARDHAR","vf":1033,"rf":0,"sf":0,"m":6654,"off":3876,"on":1464,"sd":2},{"b":"Bikapur","l":"DARABGANJ","vf":1045,"rf":3,"sf":0,"m":6051,"off":3029,"on":1372,"sd":0},{"b":"Bikapur","l":"DEHRIAWA","vf":1514,"rf":59,"sf":2,"m":8969,"off":4814,"on":1176,"sd":2},{"b":"Bikapur","l":"GUNDHAUR","vf":1176,"rf":43,"sf":6,"m":6480,"off":3912,"on":652,"sd":1},{"b":"Bikapur","l":"JERUWA","vf":1478,"rf":1,"sf":0,"m":8959,"off":5668,"on":350,"sd":7},{"b":"Bikapur","l":"Kochha","vf":1247,"rf":68,"sf":2,"m":7449,"off":2761,"on":2264,"sd":12},{"b":"Bikapur","l":"Luftabad Bachhauli","vf":1194,"rf":0,"sf":0,"m":7036,"off":2961,"on":2355,"sd":5},{"b":"Bikapur","l":"MAJHAULI","vf":1682,"rf":0,"sf":0,"m":10177,"off":5987,"on":1312,"sd":18},{"b":"Bikapur","l":"PATUPUR","vf":1507,"rf":2,"sf":0,"m":8675,"off":3246,"on":3019,"sd":11},{"b":"Bikapur","l":"PHC Kochha","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Bikapur","l":"PUHPI","vf":1752,"rf":0,"sf":0,"m":11177,"off":6055,"on":2228,"sd":4},{"b":"Bikapur","l":"RAMPUR BHAGAN","vf":1393,"rf":94,"sf":6,"m":8435,"off":4719,"on":1219,"sd":18},{"b":"Bikapur","l":"Saray Khargi","vf":1273,"rf":23,"sf":4,"m":8169,"off":3623,"on":2000,"sd":0},{"b":"Bikapur","l":"Sulhepur","vf":1023,"rf":0,"sf":0,"m":6311,"off":2876,"on":1731,"sd":0},{"b":"Bikapur","l":"Bikapur Urban","vf":0,"rf":2011,"sf":176,"m":5799,"off":0,"on":0,"sd":0},{"b":"Haringtonganj","l":"MAIN CENTER","vf":0,"rf":91,"sf":0,"m":256,"off":0,"on":0,"sd":0},{"b":"Haringtonganj","l":"ACHHORA","vf":1232,"rf":95,"sf":8,"m":6950,"off":3674,"on":1539,"sd":7},{"b":"Haringtonganj","l":"DHERAMGANJ","vf":819,"rf":46,"sf":25,"m":5102,"off":2332,"on":1741,"sd":3},{"b":"Haringtonganj","l":"GANGAPUR","vf":541,"rf":22,"sf":5,"m":3520,"off":1947,"on":886,"sd":1},{"b":"Haringtonganj","l":"GHATAM PUR","vf":1173,"rf":15,"sf":76,"m":7066,"off":2930,"on":1831,"sd":62},{"b":"Haringtonganj","l":"JOHAN","vf":1360,"rf":192,"sf":42,"m":8323,"off":4559,"on":1338,"sd":9},{"b":"Haringtonganj","l":"KADANPUR","vf":779,"rf":276,"sf":50,"m":5650,"off":2682,"on":864,"sd":2},{"b":"Haringtonganj","l":"KHADBHADIYA","vf":752,"rf":146,"sf":54,"m":4858,"off":2522,"on":1183,"sd":37},{"b":"Haringtonganj","l":"LAXMANPUR GRANT","vf":1143,"rf":435,"sf":94,"m":7432,"off":1234,"on":2555,"sd":1},{"b":"Haringtonganj","l":"MALETHU BUJURG","vf":1182,"rf":83,"sf":64,"m":7024,"off":3106,"on":1747,"sd":10},{"b":"Haringtonganj","l":"NIMDI","vf":1233,"rf":129,"sf":5,"m":7155,"off":2327,"on":2885,"sd":15},{"b":"Haringtonganj","l":"PALIYA LOHANI","vf":1934,"rf":218,"sf":41,"m":11626,"off":5555,"on":1474,"sd":4},{"b":"Haringtonganj","l":"PALIYA PERTAP SHAH","vf":1288,"rf":229,"sf":28,"m":8078,"off":2604,"on":1677,"sd":1},{"b":"Haringtonganj","l":"PERSUHI","vf":1061,"rf":0,"sf":1,"m":5527,"off":2462,"on":1651,"sd":5},{"b":"Haringtonganj","l":"RAMPUR JOHAN","vf":780,"rf":4,"sf":4,"m":4660,"off":2009,"on":1285,"sd":2},{"b":"Haringtonganj","l":"REWANA","vf":1677,"rf":101,"sf":8,"m":9789,"off":4722,"on":247,"sd":4},{"b":"Haringtonganj","l":"SARAY MAJARA","vf":1279,"rf":138,"sf":39,"m":8033,"off":4225,"on":1981,"sd":2},{"b":"Haringtonganj","l":"AASTIKAN","vf":1812,"rf":113,"sf":124,"m":10639,"off":4781,"on":2562,"sd":4},{"b":"Haringtonganj","l":"ADILPUR-H","vf":1430,"rf":24,"sf":3,"m":8484,"off":4712,"on":1805,"sd":3},{"b":"Haringtonganj","l":"DEOKALI MAFI","vf":813,"rf":55,"sf":38,"m":4412,"off":2681,"on":167,"sd":2},{"b":"Haringtonganj","l":"DHEMA WAISHAY","vf":1043,"rf":91,"sf":80,"m":6511,"off":3303,"on":1481,"sd":7},{"b":"Haringtonganj","l":"GYASUDDIN PUR","vf":1928,"rf":203,"sf":11,"m":11123,"off":5991,"on":1902,"sd":2},{"b":"Haringtonganj","l":"JAMUA","vf":1021,"rf":102,"sf":21,"m":5611,"off":2424,"on":1533,"sd":1},{"b":"Haringtonganj","l":"PARUWA","vf":1202,"rf":224,"sf":71,"m":7118,"off":2384,"on":949,"sd":1},{"b":"Haringtonganj","l":"SHAHGANJ","vf":2197,"rf":356,"sf":120,"m":13296,"off":5065,"on":2368,"sd":15},{"b":"Haringtonganj","l":"SOHAWAL SALONI","vf":725,"rf":108,"sf":16,"m":4625,"off":2777,"on":717,"sd":0},{"b":"Masaudha","l":"DARABGANJ","vf":1687,"rf":31,"sf":27,"m":9507,"off":1512,"on":4491,"sd":25},{"b":"Masaudha","l":"FIROJPUR UPARHAR","vf":557,"rf":0,"sf":0,"m":3586,"off":1705,"on":851,"sd":3},{"b":"Masaudha","l":"FIROZPUR","vf":1294,"rf":3,"sf":3,"m":8213,"off":2147,"on":4250,"sd":14},{"b":"Masaudha","l":"GOPALPUR","vf":867,"rf":0,"sf":0,"m":4888,"off":2488,"on":1340,"sd":4},{"b":"Masaudha","l":"KOT SARAY","vf":640,"rf":0,"sf":0,"m":4130,"off":1433,"on":1831,"sd":0},{"b":"Masaudha","l":"MUMTAJ NAGAR","vf":1082,"rf":10,"sf":0,"m":5551,"off":1056,"on":3066,"sd":12},{"b":"Masaudha","l":"RAIPUR","vf":795,"rf":0,"sf":0,"m":4934,"off":874,"on":2740,"sd":10},{"b":"Masaudha","l":"SALARPUR","vf":1140,"rf":40,"sf":0,"m":6888,"off":566,"on":4368,"sd":6},{"b":"Masaudha","l":"TAJPUR KOURA","vf":901,"rf":0,"sf":0,"m":5630,"off":2314,"on":2366,"sd":1},{"b":"Masaudha","l":"USRU","vf":2164,"rf":15,"sf":0,"m":11612,"off":3127,"on":5383,"sd":6},{"b":"Masaudha","l":"BANKEGAON","vf":1353,"rf":0,"sf":0,"m":8232,"off":1225,"on":4734,"sd":3},{"b":"Masaudha","l":"BIBIYAPUR","vf":880,"rf":0,"sf":0,"m":5221,"off":605,"on":3373,"sd":11},{"b":"Masaudha","l":"KAIL","vf":1463,"rf":0,"sf":0,"m":8666,"off":2877,"on":4326,"sd":3},{"b":"Masaudha","l":"MADHUPUR","vf":1247,"rf":11,"sf":2,"m":6968,"off":1362,"on":3550,"sd":3},{"b":"Masaudha","l":"NAIPURA","vf":790,"rf":0,"sf":0,"m":5023,"off":817,"on":3141,"sd":0},{"b":"Masaudha","l":"PIPRI","vf":911,"rf":1,"sf":0,"m":4938,"off":949,"on":3011,"sd":3},{"b":"Masaudha","l":"ANTPUR","vf":1142,"rf":11,"sf":0,"m":6689,"off":1930,"on":3587,"sd":3},{"b":"Masaudha","l":"ARUVAVAN","vf":1286,"rf":46,"sf":43,"m":8215,"off":1986,"on":4017,"sd":3},{"b":"Masaudha","l":"BHADOKHAR","vf":1456,"rf":5,"sf":0,"m":8906,"off":1557,"on":4416,"sd":26},{"b":"Masaudha","l":"GADDOPUR","vf":3589,"rf":264,"sf":87,"m":20069,"off":4293,"on":7515,"sd":10},{"b":"Masaudha","l":"MAHAWAN","vf":1635,"rf":22,"sf":6,"m":9214,"off":2263,"on":4825,"sd":1},{"b":"Masaudha","l":"MAU SHIVALA","vf":2146,"rf":27,"sf":55,"m":11833,"off":3737,"on":5087,"sd":36},{"b":"Masaudha","l":"MOTI NAGAR","vf":1419,"rf":4,"sf":0,"m":8627,"off":1533,"on":4735,"sd":5},{"b":"Masaudha","l":"SARIYAVAN","vf":1706,"rf":0,"sf":0,"m":9679,"off":2052,"on":4818,"sd":129},{"b":"Masaudha","l":"AMAUNA","vf":1677,"rf":0,"sf":0,"m":9972,"off":2047,"on":5329,"sd":21},{"b":"Masaudha","l":"BIRAULI","vf":1306,"rf":6,"sf":48,"m":7904,"off":1682,"on":4026,"sd":30},{"b":"Masaudha","l":"DASAULI","vf":1265,"rf":0,"sf":0,"m":6884,"off":1487,"on":3677,"sd":10},{"b":"Masaudha","l":"KADIPUR","vf":921,"rf":28,"sf":0,"m":5408,"off":1383,"on":2852,"sd":2},{"b":"Masaudha","l":"MIRZAPUR NIMAULI","vf":747,"rf":0,"sf":0,"m":4016,"off":1120,"on":1956,"sd":2},{"b":"Masaudha","l":"RANIBAZAR","vf":1107,"rf":0,"sf":1,"m":6090,"off":1636,"on":3337,"sd":15},{"b":"Masaudha","l":"SIDHIR","vf":1561,"rf":0,"sf":0,"m":8315,"off":943,"on":4599,"sd":4},{"b":"Mavai","l":"MAWAI MAIN CENTRE","vf":0,"rf":10,"sf":0,"m":21,"off":0,"on":0,"sd":0},{"b":"Mavai","l":"ASHRAFPUR GANGRELA","vf":996,"rf":19,"sf":1,"m":5868,"off":3302,"on":629,"sd":2},{"b":"Mavai","l":"DILWAL","vf":1806,"rf":1,"sf":3,"m":10286,"off":6555,"on":282,"sd":1},{"b":"Mavai","l":"MAIRAMAU","vf":1304,"rf":24,"sf":32,"m":8299,"off":5296,"on":81,"sd":1},{"b":"Mavai","l":"MAKHDUMPUR","vf":574,"rf":27,"sf":0,"m":3188,"off":1545,"on":326,"sd":0},{"b":"Mavai","l":"PATRANGA","vf":1277,"rf":207,"sf":53,"m":7441,"off":4411,"on":246,"sd":1},{"b":"Mavai","l":"DULLAPUR","vf":1071,"rf":1,"sf":0,"m":6299,"off":5512,"on":125,"sd":0},{"b":"Mavai","l":"JAISUKHPUR","vf":1591,"rf":111,"sf":46,"m":9229,"off":6146,"on":610,"sd":0},{"b":"Mavai","l":"KUSHARI","vf":1385,"rf":205,"sf":4,"m":8515,"off":4103,"on":1970,"sd":1},{"b":"Mavai","l":"MAWAI GIRD","vf":1352,"rf":11,"sf":6,"m":7907,"off":3823,"on":74,"sd":3},{"b":"Mavai","l":"MOHMMADPUR DAUDPUR","vf":1526,"rf":192,"sf":5,"m":8622,"off":6063,"on":492,"sd":2},{"b":"Mavai","l":"PACHLO","vf":1108,"rf":0,"sf":0,"m":6483,"off":3989,"on":136,"sd":3},{"b":"Mavai","l":"RANIMAU","vf":1197,"rf":57,"sf":2,"m":6672,"off":3982,"on":1028,"sd":3},{"b":"Mavai","l":"KASARI","vf":1048,"rf":0,"sf":26,"m":5835,"off":2227,"on":1296,"sd":1},{"b":"Mavai","l":"NPHC SAIDPUR","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Mavai","l":"SAIDPUR","vf":1181,"rf":20,"sf":0,"m":6945,"off":3595,"on":797,"sd":1},{"b":"Mavai","l":"SAIMSI","vf":1226,"rf":0,"sf":0,"m":7693,"off":3371,"on":2737,"sd":18},{"b":"Mavai","l":"SEDPUR","vf":1562,"rf":0,"sf":0,"m":9465,"off":6016,"on":925,"sd":2},{"b":"Mavai","l":"TER","vf":1119,"rf":47,"sf":1,"m":6134,"off":3206,"on":869,"sd":8},{"b":"Mavai","l":"BHAWANIPUR","vf":1364,"rf":260,"sf":49,"m":8162,"off":4891,"on":677,"sd":0},{"b":"Mavai","l":"CHANDRAMAU","vf":548,"rf":210,"sf":44,"m":3912,"off":2492,"on":83,"sd":0},{"b":"Mavai","l":"GANESHPUR","vf":839,"rf":0,"sf":0,"m":4879,"off":3025,"on":333,"sd":0},{"b":"Mavai","l":"KODRA","vf":1237,"rf":24,"sf":4,"m":7132,"off":4710,"on":979,"sd":0},{"b":"Mavai","l":"NAVGAVAN DEEH","vf":946,"rf":5,"sf":2,"m":6157,"off":4507,"on":153,"sd":0},{"b":"Mavai","l":"NEWRA","vf":1503,"rf":110,"sf":28,"m":7721,"off":5210,"on":921,"sd":9},{"b":"Mavai","l":"RAMPUR JANAK","vf":1200,"rf":212,"sf":0,"m":7726,"off":4425,"on":417,"sd":1},{"b":"Mavai","l":"SHERPUR","vf":1667,"rf":9,"sf":30,"m":9818,"off":6709,"on":168,"sd":0},{"b":"Mavai","l":"UMAPUR","vf":951,"rf":17,"sf":0,"m":5611,"off":4064,"on":271,"sd":2},{"b":"Maya Bazar","l":"AMAUNI","vf":594,"rf":40,"sf":20,"m":3459,"off":2446,"on":162,"sd":3},{"b":"Maya Bazar","l":"ARVAT","vf":1069,"rf":306,"sf":95,"m":6401,"off":2773,"on":419,"sd":7},{"b":"Maya Bazar","l":"Ankaripur","vf":1845,"rf":204,"sf":26,"m":9479,"off":5233,"on":845,"sd":1},{"b":"Maya Bazar","l":"BAKERGANJ","vf":1837,"rf":82,"sf":27,"m":10679,"off":6152,"on":1329,"sd":6},{"b":"Maya Bazar","l":"BARAULI","vf":977,"rf":37,"sf":14,"m":6391,"off":3800,"on":544,"sd":0},{"b":"Maya Bazar","l":"BERASPUR","vf":1738,"rf":0,"sf":0,"m":9431,"off":5902,"on":1182,"sd":15},{"b":"Maya Bazar","l":"BIKAPUR","vf":1086,"rf":1,"sf":11,"m":5440,"off":3788,"on":538,"sd":1},{"b":"Maya Bazar","l":"CHHATRA","vf":1437,"rf":82,"sf":40,"m":8079,"off":3735,"on":2185,"sd":3},{"b":"Maya Bazar","l":"GOSAIGANJ","vf":267,"rf":1875,"sf":501,"m":8878,"off":790,"on":1,"sd":1},{"b":"Maya Bazar","l":"KUMHIYA","vf":873,"rf":21,"sf":7,"m":4408,"off":2355,"on":120,"sd":0},{"b":"Maya Bazar","l":"PAKRAULA","vf":1084,"rf":67,"sf":3,"m":6222,"off":4388,"on":591,"sd":1},{"b":"Maya Bazar","l":"RAJPALIYA","vf":851,"rf":95,"sf":31,"m":4793,"off":3450,"on":88,"sd":0},{"b":"Maya Bazar","l":"AMSIN","vf":1803,"rf":59,"sf":16,"m":10031,"off":5810,"on":2087,"sd":9},{"b":"Maya Bazar","l":"BAIHARI","vf":1903,"rf":0,"sf":0,"m":10170,"off":4658,"on":1174,"sd":29},{"b":"Maya Bazar","l":"BANDANPUR","vf":1351,"rf":85,"sf":54,"m":7941,"off":4168,"on":1965,"sd":7},{"b":"Maya Bazar","l":"BHITOURA","vf":585,"rf":59,"sf":0,"m":3763,"off":2555,"on":148,"sd":0},{"b":"Maya Bazar","l":"DEVA PUR","vf":1242,"rf":27,"sf":1,"m":6891,"off":3035,"on":1508,"sd":2},{"b":"Maya Bazar","l":"DHARUPUR","vf":798,"rf":24,"sf":0,"m":3861,"off":2270,"on":379,"sd":0},{"b":"Maya Bazar","l":"GAUHNIYA","vf":1880,"rf":4,"sf":3,"m":10261,"off":6313,"on":1969,"sd":14},{"b":"Maya Bazar","l":"JERHI","vf":1312,"rf":224,"sf":105,"m":8506,"off":4315,"on":645,"sd":1},{"b":"Maya Bazar","l":"KAJIPUR MAJHA","vf":1287,"rf":76,"sf":6,"m":7578,"off":5138,"on":375,"sd":0},{"b":"Maya Bazar","l":"LAL PUR","vf":1153,"rf":4,"sf":0,"m":6484,"off":3788,"on":955,"sd":0},{"b":"Maya Bazar","l":"MAHBUBGANJ","vf":1061,"rf":25,"sf":18,"m":6271,"off":3521,"on":763,"sd":1},{"b":"Maya Bazar","l":"MANAPARA","vf":7,"rf":9,"sf":0,"m":58,"off":0,"on":2,"sd":0},{"b":"Maya Bazar","l":"MANAPARA NEW","vf":1914,"rf":0,"sf":0,"m":10634,"off":4595,"on":2374,"sd":5},{"b":"Maya Bazar","l":"PAUSRA","vf":1180,"rf":108,"sf":47,"m":6135,"off":2587,"on":1405,"sd":1},{"b":"Maya Bazar","l":"RAMAPUR","vf":798,"rf":0,"sf":0,"m":4737,"off":2086,"on":1040,"sd":0},{"b":"Maya Bazar","l":"SMANTHA","vf":1429,"rf":88,"sf":23,"m":7587,"off":3842,"on":2011,"sd":2},{"b":"Maya Bazar","l":"SRIAYA","vf":1318,"rf":10,"sf":3,"m":7286,"off":4764,"on":238,"sd":2},{"b":"Maya Bazar","l":"Main Centre-MCH","vf":0,"rf":307,"sf":81,"m":965,"off":0,"on":0,"sd":0},{"b":"Milkipur","l":"Ahirauli","vf":829,"rf":36,"sf":10,"m":4813,"off":2074,"on":1484,"sd":0},{"b":"Milkipur","l":"Ajrauli","vf":1514,"rf":64,"sf":28,"m":9206,"off":2554,"on":3767,"sd":2},{"b":"Milkipur","l":"Alipur Khajuri","vf":1103,"rf":30,"sf":0,"m":6390,"off":2179,"on":2809,"sd":0},{"b":"Milkipur","l":"BARIYARPUR","vf":1057,"rf":125,"sf":10,"m":6151,"off":1193,"on":3038,"sd":3},{"b":"Milkipur","l":"Basaava","vf":1302,"rf":18,"sf":0,"m":7109,"off":2680,"on":3281,"sd":1},{"b":"Milkipur","l":"CHIRAULI","vf":1308,"rf":48,"sf":0,"m":7629,"off":3207,"on":3007,"sd":2},{"b":"Milkipur","l":"DOBHIYARA","vf":1523,"rf":245,"sf":13,"m":9850,"off":4015,"on":3511,"sd":1},{"b":"Milkipur","l":"Dhanaicha","vf":1750,"rf":92,"sf":4,"m":8331,"off":1952,"on":4276,"sd":1},{"b":"Milkipur","l":"Dhaurahra","vf":1183,"rf":74,"sf":1,"m":6820,"off":2914,"on":2515,"sd":2},{"b":"Milkipur","l":"Eitgaaon","vf":1384,"rf":115,"sf":19,"m":8115,"off":2091,"on":3334,"sd":6},{"b":"Milkipur","l":"Gokula","vf":807,"rf":28,"sf":0,"m":4700,"off":2253,"on":1453,"sd":2},{"b":"Milkipur","l":"Gothvaara","vf":948,"rf":81,"sf":3,"m":5996,"off":2614,"on":1948,"sd":0},{"b":"Milkipur","l":"ISAULIBHARI","vf":516,"rf":108,"sf":0,"m":3205,"off":1260,"on":956,"sd":1},{"b":"Milkipur","l":"Kahua","vf":1346,"rf":34,"sf":1,"m":8127,"off":3066,"on":2867,"sd":6},{"b":"Milkipur","l":"Khiharan","vf":1145,"rf":16,"sf":14,"m":6557,"off":2922,"on":2250,"sd":6},{"b":"Milkipur","l":"Kuchera","vf":1676,"rf":152,"sf":85,"m":9973,"off":2640,"on":2779,"sd":8},{"b":"Milkipur","l":"Kuraavan","vf":806,"rf":34,"sf":0,"m":4707,"off":1407,"on":2124,"sd":0},{"b":"Milkipur","l":"MARUI GANESHPUR","vf":649,"rf":26,"sf":0,"m":3549,"off":909,"on":1849,"sd":0},{"b":"Milkipur","l":"Majnaai","vf":1173,"rf":41,"sf":52,"m":6287,"off":2963,"on":1765,"sd":15},{"b":"Milkipur","l":"Mavai khurd","vf":1673,"rf":221,"sf":36,"m":10105,"off":2339,"on":3778,"sd":3},{"b":"Milkipur","l":"SEWARA","vf":723,"rf":106,"sf":68,"m":4738,"off":1828,"on":1502,"sd":1},{"b":"Milkipur","l":"Saari","vf":1126,"rf":68,"sf":126,"m":6886,"off":1656,"on":3781,"sd":0},{"b":"Milkipur","l":"Sariyava","vf":1531,"rf":253,"sf":23,"m":9189,"off":3038,"on":3691,"sd":11},{"b":"Milkipur","l":"Saroorpur","vf":1179,"rf":188,"sf":55,"m":7357,"off":1728,"on":3437,"sd":7},{"b":"Milkipur","l":"Sidhauna","vf":1158,"rf":95,"sf":16,"m":7141,"off":2458,"on":2620,"sd":1},{"b":"Milkipur","l":"Sidsid","vf":1297,"rf":68,"sf":35,"m":7237,"off":3065,"on":2240,"sd":1},{"b":"Milkipur","l":"TARADEEH TARAULI","vf":1522,"rf":213,"sf":40,"m":8643,"off":3463,"on":2130,"sd":1},{"b":"Milkipur","l":"TARMAKHAS","vf":1515,"rf":96,"sf":15,"m":8942,"off":2903,"on":3369,"sd":6},{"b":"Milkipur","l":"UCHHAH PALI","vf":1184,"rf":72,"sf":3,"m":6851,"off":3040,"on":2027,"sd":0},{"b":"Milkipur","l":"Zorrium","vf":917,"rf":114,"sf":3,"m":5272,"off":3187,"on":620,"sd":6},{"b":"Pura Bazar","l":"DEVKALI","vf":1398,"rf":118,"sf":39,"m":7789,"off":1174,"on":3506,"sd":13},{"b":"Pura Bazar","l":"Darshan Nagar","vf":1899,"rf":526,"sf":1,"m":10819,"off":3858,"on":2303,"sd":9},{"b":"Pura Bazar","l":"KUSMAHA","vf":1628,"rf":89,"sf":31,"m":8955,"off":2677,"on":3805,"sd":3},{"b":"Pura Bazar","l":"RAMDANT PUR ATRAWA","vf":609,"rf":2,"sf":0,"m":3439,"off":893,"on":1643,"sd":0},{"b":"Pura Bazar","l":"RANOPALI","vf":2040,"rf":17,"sf":11,"m":11290,"off":3140,"on":4989,"sd":14},{"b":"Pura Bazar","l":"SAMAHA KALA","vf":1720,"rf":19,"sf":8,"m":9048,"off":2521,"on":2686,"sd":6},{"b":"Pura Bazar","l":"SANETHU","vf":1011,"rf":0,"sf":0,"m":6309,"off":2288,"on":2377,"sd":12},{"b":"Pura Bazar","l":"SARETHI","vf":1110,"rf":112,"sf":3,"m":6413,"off":1389,"on":2154,"sd":4},{"b":"Pura Bazar","l":"SIRSINDA","vf":1837,"rf":25,"sf":35,"m":9302,"off":3377,"on":2027,"sd":1},{"b":"Pura Bazar","l":"AIMI ALAPUR","vf":1062,"rf":0,"sf":0,"m":6011,"off":1835,"on":2968,"sd":7},{"b":"Pura Bazar","l":"BHADULI","vf":912,"rf":3,"sf":0,"m":5385,"off":1586,"on":1606,"sd":6},{"b":"Pura Bazar","l":"CHARERA","vf":648,"rf":60,"sf":5,"m":4076,"off":1122,"on":1895,"sd":4},{"b":"Pura Bazar","l":"DEOGRAH","vf":1100,"rf":341,"sf":10,"m":7557,"off":1744,"on":2299,"sd":1},{"b":"Pura Bazar","l":"KHANPUR","vf":900,"rf":2,"sf":2,"m":5315,"off":1843,"on":2120,"sd":18},{"b":"Pura Bazar","l":"KHUSHIYAL GANJ","vf":749,"rf":38,"sf":0,"m":4303,"off":1644,"on":1732,"sd":8},{"b":"Pura Bazar","l":"KUTUBPUR","vf":1568,"rf":32,"sf":39,"m":9779,"off":2198,"on":3834,"sd":7},{"b":"Pura Bazar","l":"MADANA","vf":1347,"rf":129,"sf":14,"m":8128,"off":2790,"on":3072,"sd":21},{"b":"Pura Bazar","l":"MUDADIHA","vf":684,"rf":23,"sf":0,"m":4010,"off":736,"on":1860,"sd":0},{"b":"Pura Bazar","l":"PILKHAWA","vf":1048,"rf":7,"sf":2,"m":5869,"off":804,"on":3880,"sd":8},{"b":"Pura Bazar","l":"RAJEPUR","vf":1423,"rf":52,"sf":0,"m":8649,"off":3143,"on":1988,"sd":20},{"b":"Pura Bazar","l":"RASULABAD","vf":947,"rf":0,"sf":2,"m":5225,"off":1791,"on":2270,"sd":6},{"b":"Pura Bazar","l":"AKAURA","vf":932,"rf":200,"sf":51,"m":6135,"off":2496,"on":771,"sd":0},{"b":"Pura Bazar","l":"ALAWALPUR","vf":836,"rf":15,"sf":8,"m":5059,"off":1967,"on":1816,"sd":6},{"b":"Pura Bazar","l":"ANJNA","vf":1018,"rf":191,"sf":13,"m":6470,"off":2146,"on":2015,"sd":18},{"b":"Pura Bazar","l":"DADERA","vf":1140,"rf":4,"sf":0,"m":6954,"off":2532,"on":2982,"sd":111},{"b":"Pura Bazar","l":"DURGAPUR","vf":692,"rf":7,"sf":9,"m":4211,"off":1257,"on":1944,"sd":12},{"b":"Pura Bazar","l":"KACHHAULI","vf":912,"rf":37,"sf":11,"m":5783,"off":1999,"on":1372,"sd":2},{"b":"Pura Bazar","l":"KERMAKODRI","vf":569,"rf":42,"sf":11,"m":3824,"off":1249,"on":1436,"sd":8},{"b":"Pura Bazar","l":"NARIYAVA","vf":681,"rf":31,"sf":110,"m":4800,"off":864,"on":1804,"sd":9},{"b":"Pura Bazar","l":"Shantipur","vf":1017,"rf":84,"sf":13,"m":5649,"off":1238,"on":2043,"sd":20},{"b":"Rudauli","l":"AIHAR","vf":1406,"rf":249,"sf":99,"m":7909,"off":3067,"on":2255,"sd":3},{"b":"Rudauli","l":"Amrai Gaon","vf":1652,"rf":200,"sf":61,"m":10566,"off":5303,"on":2020,"sd":2},{"b":"Rudauli","l":"Firozpur Makhdoomi","vf":2199,"rf":215,"sf":118,"m":14613,"off":6122,"on":3808,"sd":0},{"b":"Rudauli","l":"GAURIYA MAU","vf":1124,"rf":312,"sf":22,"m":7475,"off":4204,"on":869,"sd":3},{"b":"Rudauli","l":"GOHANNA","vf":1146,"rf":0,"sf":0,"m":6912,"off":3832,"on":1268,"sd":4},{"b":"Rudauli","l":"KOLWA","vf":1597,"rf":21,"sf":1,"m":8138,"off":4588,"on":802,"sd":0},{"b":"Rudauli","l":"LALUVAPUR","vf":1725,"rf":139,"sf":24,"m":8475,"off":5454,"on":729,"sd":1},{"b":"Rudauli","l":"MANGI CHANDPUR","vf":1694,"rf":127,"sf":0,"m":9652,"off":5240,"on":1802,"sd":2},{"b":"Rudauli","l":"SARAI HAMID","vf":827,"rf":143,"sf":45,"m":4715,"off":2688,"on":273,"sd":1},{"b":"Rudauli","l":"SOHSA","vf":998,"rf":18,"sf":48,"m":6300,"off":3941,"on":224,"sd":3},{"b":"Rudauli","l":"BAHRAAS","vf":1050,"rf":63,"sf":54,"m":5875,"off":2661,"on":767,"sd":2},{"b":"Rudauli","l":"BIKAVAL","vf":1228,"rf":58,"sf":35,"m":6313,"off":3037,"on":1484,"sd":2},{"b":"Rudauli","l":"Banmau","vf":1368,"rf":72,"sf":1,"m":6840,"off":4231,"on":802,"sd":1},{"b":"Rudauli","l":"Ganauli","vf":1073,"rf":26,"sf":7,"m":6429,"off":3560,"on":1217,"sd":0},{"b":"Rudauli","l":"JAKHAULI","vf":819,"rf":142,"sf":57,"m":4691,"off":2841,"on":305,"sd":1},{"b":"Rudauli","l":"Jarayal kala","vf":1150,"rf":64,"sf":5,"m":6432,"off":3749,"on":1073,"sd":1},{"b":"Rudauli","l":"Mahmood mau","vf":1349,"rf":0,"sf":0,"m":7845,"off":4596,"on":1279,"sd":1},{"b":"Rudauli","l":"Matha Newada","vf":1045,"rf":4,"sf":45,"m":6503,"off":3707,"on":1176,"sd":1},{"b":"Rudauli","l":"Narauli","vf":795,"rf":10,"sf":1,"m":4792,"off":2730,"on":953,"sd":0},{"b":"Rudauli","l":"PALPUR","vf":405,"rf":17,"sf":0,"m":2291,"off":1344,"on":520,"sd":1},{"b":"Rudauli","l":"Pakadiya Gaon","vf":985,"rf":9,"sf":2,"m":5306,"off":2978,"on":797,"sd":2},{"b":"Rudauli","l":"RASOOLPUR NEWADA","vf":502,"rf":69,"sf":37,"m":2891,"off":1904,"on":322,"sd":0},{"b":"Rudauli","l":"SEEWAN WAZIDPUR","vf":597,"rf":101,"sf":29,"m":2925,"off":1722,"on":173,"sd":0},{"b":"Rudauli","l":"Saretha","vf":1378,"rf":10,"sf":3,"m":8119,"off":5621,"on":384,"sd":1},{"b":"Rudauli","l":"TALGAON","vf":857,"rf":101,"sf":39,"m":5937,"off":3413,"on":1252,"sd":1},{"b":"Rudauli","l":"Urban Center","vf":415,"rf":1177,"sf":177,"m":5102,"off":0,"on":5,"sd":0},{"b":"Rudauli","l":"AITHAR","vf":1030,"rf":9,"sf":35,"m":6477,"off":3883,"on":709,"sd":2},{"b":"Rudauli","l":"AKHTIYAR PUR","vf":1553,"rf":16,"sf":14,"m":8658,"off":5622,"on":913,"sd":1},{"b":"Rudauli","l":"BAHORIKPUR","vf":1023,"rf":78,"sf":20,"m":5055,"off":2793,"on":391,"sd":0},{"b":"Rudauli","l":"BHELSAR","vf":1699,"rf":49,"sf":61,"m":10148,"off":6052,"on":1432,"sd":3},{"b":"Rudauli","l":"HALIM NAGAR","vf":927,"rf":4,"sf":7,"m":5274,"off":4400,"on":66,"sd":0},{"b":"Rudauli","l":"ICHAULIYA","vf":694,"rf":10,"sf":16,"m":3756,"off":2165,"on":674,"sd":2},{"b":"Rudauli","l":"JUNEDPUR","vf":1037,"rf":42,"sf":9,"m":5024,"off":3046,"on":611,"sd":3},{"b":"Rudauli","l":"KAITHI","vf":806,"rf":68,"sf":8,"m":4910,"off":2892,"on":721,"sd":3},{"b":"Rudauli","l":"KOPE PUR","vf":706,"rf":3,"sf":92,"m":4358,"off":2250,"on":886,"sd":1},{"b":"Rudauli","l":"PASTAMAFI","vf":458,"rf":0,"sf":0,"m":3004,"off":1965,"on":452,"sd":0},{"b":"Rudauli","l":"PHC SHUJA GANJ","vf":0,"rf":415,"sf":0,"m":1081,"off":0,"on":0,"sd":0},{"b":"Rudauli","l":"RAHIM GANJ","vf":1190,"rf":172,"sf":62,"m":7240,"off":3331,"on":399,"sd":2},{"b":"Rudauli","l":"Raujagaon","vf":1493,"rf":34,"sf":4,"m":8931,"off":5556,"on":1148,"sd":2},{"b":"Rudauli","l":"SAHANI","vf":1134,"rf":19,"sf":21,"m":6212,"off":3433,"on":1497,"sd":1},{"b":"Rudauli","l":"SANDARI","vf":884,"rf":41,"sf":0,"m":4819,"off":2218,"on":1009,"sd":1},{"b":"Rudauli","l":"SHAHPUR","vf":867,"rf":189,"sf":18,"m":5621,"off":2840,"on":1156,"sd":3},{"b":"Rudauli","l":"SHUJA GANJ","vf":1629,"rf":639,"sf":92,"m":11092,"off":4165,"on":3375,"sd":3},{"b":"Sohawal","l":"BADAGAON","vf":1805,"rf":2,"sf":7,"m":10036,"off":2632,"on":4264,"sd":60},{"b":"Sohawal","l":"DAXINPARA","vf":1328,"rf":1,"sf":0,"m":6947,"off":4587,"on":255,"sd":2},{"b":"Sohawal","l":"HAJIPUR BARSANDI","vf":940,"rf":34,"sf":4,"m":5369,"off":2703,"on":181,"sd":7},{"b":"Sohawal","l":"HAZIPUR BARSENDI","vf":722,"rf":14,"sf":0,"m":4091,"off":2834,"on":20,"sd":0},{"b":"Sohawal","l":"ISMAIL NAGAR SIHORA","vf":393,"rf":70,"sf":30,"m":2841,"off":1818,"on":219,"sd":4},{"b":"Sohawal","l":"KARERU","vf":992,"rf":19,"sf":24,"m":5602,"off":3252,"on":536,"sd":1},{"b":"Sohawal","l":"KUNDURKHA KHURD","vf":1731,"rf":47,"sf":0,"m":9557,"off":4634,"on":1695,"sd":4},{"b":"Sohawal","l":"MAHOLI","vf":951,"rf":10,"sf":0,"m":5442,"off":3320,"on":881,"sd":2},{"b":"Sohawal","l":"MAHOLI 2","vf":792,"rf":19,"sf":0,"m":4392,"off":2414,"on":741,"sd":2},{"b":"Sohawal","l":"PIRKHAULI","vf":1913,"rf":101,"sf":9,"m":10038,"off":3923,"on":4057,"sd":1},{"b":"Sohawal","l":"RAMNAGAR DHAURAHRA","vf":1002,"rf":3,"sf":0,"m":6131,"off":2950,"on":1725,"sd":1},{"b":"Sohawal","l":"ARTHAR","vf":1611,"rf":116,"sf":5,"m":8918,"off":3249,"on":2438,"sd":3},{"b":"Sohawal","l":"BAIDARAPUR","vf":1483,"rf":17,"sf":16,"m":8527,"off":5394,"on":1166,"sd":3},{"b":"Sohawal","l":"CHIRRA MOHAMMADPUR","vf":886,"rf":21,"sf":1,"m":5332,"off":2474,"on":1519,"sd":0},{"b":"Sohawal","l":"DEVRAKOT","vf":886,"rf":13,"sf":1,"m":5219,"off":1930,"on":1031,"sd":4},{"b":"Sohawal","l":"GAURA KURMIYAN","vf":930,"rf":112,"sf":0,"m":5318,"off":2336,"on":1346,"sd":34},{"b":"Sohawal","l":"HARBANDHAN PUR","vf":273,"rf":21,"sf":0,"m":1647,"off":1039,"on":84,"sd":8},{"b":"Sohawal","l":"JAGANPUR","vf":951,"rf":56,"sf":3,"m":6088,"off":3453,"on":584,"sd":1},{"b":"Sohawal","l":"KALAFARPUR","vf":689,"rf":20,"sf":0,"m":4184,"off":2163,"on":59,"sd":0},{"b":"Sohawal","l":"KATRAULI","vf":1478,"rf":92,"sf":4,"m":8853,"off":3419,"on":2880,"sd":7},{"b":"Sohawal","l":"MAJNAAVA","vf":1268,"rf":102,"sf":5,"m":7682,"off":3023,"on":2787,"sd":8},{"b":"Sohawal","l":"MANGALSI","vf":1660,"rf":30,"sf":4,"m":9785,"off":5234,"on":1591,"sd":2},{"b":"Sohawal","l":"MEERPURKANTA","vf":847,"rf":8,"sf":0,"m":4939,"off":2955,"on":416,"sd":0},{"b":"Sohawal","l":"MOIYA KAPURPUR","vf":1705,"rf":72,"sf":3,"m":9604,"off":3082,"on":3016,"sd":6},{"b":"Sohawal","l":"MUBARAKGANJ","vf":883,"rf":165,"sf":2,"m":5437,"off":2364,"on":767,"sd":3},{"b":"Sohawal","l":"PANDITPUR","vf":2228,"rf":17,"sf":5,"m":12617,"off":5677,"on":3267,"sd":2},{"b":"Sohawal","l":"PILKHAWAN","vf":1019,"rf":7,"sf":1,"m":6080,"off":3499,"on":938,"sd":9},{"b":"Sohawal","l":"RAUNAHI","vf":1580,"rf":31,"sf":0,"m":8734,"off":3774,"on":3041,"sd":3},{"b":"Sohawal","l":"SANAHA","vf":1053,"rf":90,"sf":26,"m":6441,"off":1540,"on":2473,"sd":2},{"b":"Sohawal","l":"SARAINAMU","vf":607,"rf":56,"sf":0,"m":4063,"off":1871,"on":1019,"sd":7},{"b":"Sohawal","l":"SHEKHPUR JAFAR","vf":1964,"rf":77,"sf":43,"m":11123,"off":4123,"on":4017,"sd":3},{"b":"Sohawal","l":"SURWARI","vf":1181,"rf":5,"sf":0,"m":6601,"off":3880,"on":1122,"sd":3},{"b":"Sohawal","l":"TAHSEENPUR","vf":1344,"rf":177,"sf":9,"m":8027,"off":2771,"on":2181,"sd":6},{"b":"Tarun","l":"ARSATH","vf":623,"rf":0,"sf":0,"m":4161,"off":1432,"on":1463,"sd":0},{"b":"Tarun","l":"BELA","vf":1107,"rf":38,"sf":8,"m":6336,"off":2469,"on":1375,"sd":2},{"b":"Tarun","l":"BERUGANJ","vf":999,"rf":55,"sf":33,"m":6001,"off":1383,"on":957,"sd":1},{"b":"Tarun","l":"GOTHAURA","vf":257,"rf":90,"sf":24,"m":1698,"off":559,"on":162,"sd":0},{"b":"Tarun","l":"HAIDARGANJ","vf":1460,"rf":17,"sf":33,"m":8981,"off":1106,"on":4258,"sd":2},{"b":"Tarun","l":"JAJWARA","vf":808,"rf":4,"sf":18,"m":4916,"off":1487,"on":1838,"sd":1},{"b":"Tarun","l":"KELA LAL KHAN","vf":1413,"rf":44,"sf":15,"m":8362,"off":3306,"on":2552,"sd":1},{"b":"Tarun","l":"KUNWADAND","vf":1621,"rf":25,"sf":49,"m":9483,"off":3457,"on":2695,"sd":1},{"b":"Tarun","l":"PANCHGANVA","vf":1216,"rf":288,"sf":9,"m":7475,"off":1918,"on":2349,"sd":0},{"b":"Tarun","l":"PARA HATHIGO","vf":1071,"rf":41,"sf":23,"m":6002,"off":1667,"on":2045,"sd":7},{"b":"Tarun","l":"BARAWAN","vf":1644,"rf":61,"sf":2,"m":9978,"off":3615,"on":3793,"sd":9},{"b":"Tarun","l":"BENI GADDOPUR","vf":1206,"rf":39,"sf":7,"m":6911,"off":1830,"on":2145,"sd":1},{"b":"Tarun","l":"JANA BAZAR","vf":2084,"rf":14,"sf":58,"m":12563,"off":5487,"on":3815,"sd":1},{"b":"Tarun","l":"KHAPRADEEH","vf":1301,"rf":3,"sf":5,"m":7747,"off":2450,"on":2554,"sd":16},{"b":"Tarun","l":"KORO RAGHAVPUR","vf":1010,"rf":23,"sf":18,"m":5897,"off":1544,"on":1763,"sd":4},{"b":"Tarun","l":"PEDRA","vf":449,"rf":105,"sf":1,"m":2630,"off":165,"on":436,"sd":0},{"b":"Tarun","l":"ROOHAREE","vf":708,"rf":35,"sf":5,"m":4800,"off":1270,"on":1836,"sd":1},{"b":"Tarun","l":"THARIYAKALA","vf":1242,"rf":23,"sf":23,"m":7159,"off":2262,"on":2604,"sd":0},{"b":"Tarun","l":"BAHARPUR","vf":1318,"rf":0,"sf":3,"m":8219,"off":4182,"on":1639,"sd":2},{"b":"Tarun","l":"BALAPUR","vf":1543,"rf":8,"sf":0,"m":9234,"off":3286,"on":3855,"sd":2},{"b":"Tarun","l":"BELGARA","vf":1504,"rf":13,"sf":4,"m":8819,"off":3192,"on":2844,"sd":1},{"b":"Tarun","l":"BHADAR KHURD","vf":1412,"rf":12,"sf":3,"m":8708,"off":3118,"on":3389,"sd":7},{"b":"Tarun","l":"CHITAWAN","vf":1345,"rf":97,"sf":5,"m":7868,"off":3129,"on":1819,"sd":0},{"b":"Tarun","l":"NANSA","vf":1654,"rf":8,"sf":18,"m":10465,"off":4494,"on":2548,"sd":15},{"b":"Tarun","l":"PANBHARIA","vf":1452,"rf":206,"sf":106,"m":9722,"off":1937,"on":3417,"sd":5},{"b":"Tarun","l":"SONAURA GAUPUR","vf":1568,"rf":1,"sf":0,"m":9490,"off":4042,"on":2906,"sd":0},{"b":"Tarun","l":"TIKRI","vf":1144,"rf":5,"sf":0,"m":6347,"off":2103,"on":2211,"sd":3},{"b":"Tarun","l":"TARUN MCH","vf":0,"rf":187,"sf":0,"m":538,"off":0,"on":0,"sd":0},{"b":"Tarun","l":"GAURA GAYASPUR","vf":1156,"rf":25,"sf":0,"m":6904,"off":2594,"on":1820,"sd":0},{"b":"Tarun","l":"KANAKPUR JHAGROOLI","vf":1059,"rf":12,"sf":0,"m":5897,"off":1965,"on":2528,"sd":0},{"b":"Tarun","l":"KHAPRAILA BAZAR","vf":1367,"rf":28,"sf":53,"m":8556,"off":2605,"on":3313,"sd":1},{"b":"Tarun","l":"NAGPALI","vf":867,"rf":2,"sf":0,"m":5167,"off":1400,"on":2406,"sd":0},{"b":"Tarun","l":"NETWARI CHATURPUR","vf":1251,"rf":2,"sf":2,"m":7412,"off":2400,"on":3020,"sd":1},{"b":"Tarun","l":"PARSAWAN MAHOLA","vf":1811,"rf":33,"sf":11,"m":10992,"off":4003,"on":3966,"sd":1},{"b":"Ayodhya Urban","l":"Abbu Saray","vf":370,"rf":58,"sf":42,"m":2059,"off":25,"on":359,"sd":0},{"b":"Ayodhya Urban","l":"Anguribaag","vf":1713,"rf":586,"sf":75,"m":8445,"off":190,"on":1265,"sd":0},{"b":"Ayodhya Urban","l":"Caintoment","vf":509,"rf":21,"sf":0,"m":1793,"off":685,"on":605,"sd":0},{"b":"Ayodhya Urban","l":"Guptarghat","vf":994,"rf":165,"sf":134,"m":4666,"off":445,"on":822,"sd":1},{"b":"Ayodhya Urban","l":"Sardar Bhgat Singh","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Slarpur","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"sahadatganj","vf":1890,"rf":1355,"sf":43,"m":11917,"off":808,"on":1991,"sd":8},{"b":"Ayodhya Urban","l":"Aswanipuram","vf":1970,"rf":195,"sf":227,"m":8066,"off":1221,"on":1889,"sd":39},{"b":"Ayodhya Urban","l":"Badi Devkali","vf":1109,"rf":163,"sf":72,"m":5115,"off":392,"on":1165,"sd":0},{"b":"Ayodhya Urban","l":"Dhaniram Ka Purwa","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Mahatmagandhi","vf":360,"rf":0,"sf":0,"m":1587,"off":217,"on":293,"sd":0},{"b":"Ayodhya Urban","l":"Swami vivekanand","vf":1000,"rf":669,"sf":74,"m":6123,"off":790,"on":1026,"sd":4},{"b":"Ayodhya Urban","l":"Wazeerganj","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Daalmandi","vf":773,"rf":500,"sf":13,"m":3675,"off":8,"on":602,"sd":1},{"b":"Ayodhya Urban","l":"Janaura","vf":2,"rf":0,"sf":0,"m":4,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Laalbagh","vf":477,"rf":1,"sf":0,"m":1512,"off":377,"on":428,"sd":0},{"b":"Ayodhya Urban","l":"Motibagh","vf":506,"rf":0,"sf":0,"m":2130,"off":449,"on":3,"sd":0},{"b":"Ayodhya Urban","l":"Mugalpura","vf":1681,"rf":1384,"sf":0,"m":11203,"off":95,"on":2447,"sd":0},{"b":"Ayodhya Urban","l":"Naka Hanumangarhi","vf":760,"rf":159,"sf":0,"m":3686,"off":258,"on":733,"sd":1},{"b":"Ayodhya Urban","l":"fatehganj","vf":1899,"rf":327,"sf":106,"m":10078,"off":1394,"on":1978,"sd":12},{"b":"Ayodhya Urban","l":"Amaniganj","vf":2176,"rf":648,"sf":139,"m":10452,"off":167,"on":1930,"sd":31},{"b":"Ayodhya Urban","l":"Bahadurganj","vf":837,"rf":114,"sf":4,"m":2835,"off":17,"on":709,"sd":0},{"b":"Ayodhya Urban","l":"Ram manohar lohiya","vf":744,"rf":0,"sf":0,"m":3293,"off":556,"on":1068,"sd":2},{"b":"Ayodhya Urban","l":"Ramprasad Bismil","vf":955,"rf":2,"sf":1,"m":3316,"off":132,"on":546,"sd":1},{"b":"Ayodhya Urban","l":"Rikabganj","vf":321,"rf":0,"sf":0,"m":1085,"off":124,"on":700,"sd":0},{"b":"Ayodhya Urban","l":"Sahabganj","vf":828,"rf":3,"sf":0,"m":2937,"off":335,"on":630,"sd":6},{"b":"Ayodhya Urban","l":"rathhaweli","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Civil line","vf":605,"rf":50,"sf":0,"m":3058,"off":261,"on":908,"sd":0},{"b":"Ayodhya Urban","l":"Railway Colony","vf":1441,"rf":482,"sf":30,"m":7158,"off":821,"on":1341,"sd":10},{"b":"Ayodhya Urban","l":"Anguribaag","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":1,"sd":0},{"b":"Ayodhya Urban","l":"Dilli Darwaja","vf":1333,"rf":0,"sf":0,"m":4157,"off":462,"on":1790,"sd":4},{"b":"Ayodhya Urban","l":"Kandhari Bazar","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Nisad Nagar","vf":2442,"rf":156,"sf":65,"m":9648,"off":1788,"on":2690,"sd":10},{"b":"Ayodhya Urban","l":"Niyawan","vf":1577,"rf":1272,"sf":49,"m":9581,"off":551,"on":1735,"sd":2},{"b":"Ayodhya Urban","l":"Retiya","vf":401,"rf":0,"sf":0,"m":1496,"off":104,"on":691,"sd":0},{"b":"Ayodhya Urban","l":"Devkali","vf":2146,"rf":489,"sf":0,"m":9516,"off":560,"on":2036,"sd":0},{"b":"Ayodhya Urban","l":"Hanuman Khand","vf":1981,"rf":538,"sf":1,"m":8763,"off":252,"on":966,"sd":2},{"b":"Ayodhya Urban","l":"Lakshaman ghat","vf":3640,"rf":925,"sf":0,"m":15840,"off":462,"on":1964,"sd":2},{"b":"Ayodhya Urban","l":"Raiganj","vf":418,"rf":1,"sf":0,"m":1627,"off":6,"on":125,"sd":0},{"b":"Ayodhya Urban","l":"Ram mangal das nagar","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Ramghat VACANT","vf":0,"rf":0,"sf":0,"m":0,"off":0,"on":0,"sd":0},{"b":"Ayodhya Urban","l":"Rinmochan ghat","vf":264,"rf":0,"sf":0,"m":1344,"off":374,"on":456,"sd":11},{"b":"Ayodhya Urban","l":"Seeta Kund","vf":65,"rf":0,"sf":0,"m":150,"off":0,"on":67,"sd":0},{"b":"Ayodhya Urban","l":"Vidyakund","vf":1425,"rf":1,"sf":0,"m":5512,"off":601,"on":778,"sd":4},{"b":"Ayodhya Urban","l":"Vivbhishan kund","vf":1136,"rf":0,"sf":0,"m":4942,"off":506,"on":1632,"sd":4},{"b":"Ayodhya Urban","l":"maniramdas Chawni","vf":137,"rf":0,"sf":0,"m":543,"off":138,"on":148,"sd":0},{"b":"Ayodhya Urban","l":"vashishth kund","vf":2072,"rf":1311,"sf":248,"m":12120,"off":672,"on":1692,"sd":0},{"b":"Ayodhya Urban","l":"vrahspati kund","vf":194,"rf":0,"sf":0,"m":849,"off":153,"on":228,"sd":2}];
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("nhm_ayodhya_officer");
-      window.location.href = "portal.html";
-    });
-
-    let allRecords = [];
-    let barChartInst = null;
-    let doughnutInst = null;
-    let currentWaMsg = "";
-
-    window.lastUnitRows = [];
-    window.lastAreaExport = [];
-
-    function normalizeBlockMatch(recBlock, officerBlock) {
-      const a = String(recBlock || "").toLowerCase().replace(/[^a-z]/g, "");
-      const b = String(officerBlock || "").toLowerCase().replace(/[^a-z]/g, "");
-      // Handles spelling variations like Hariyangatanganj vs Haringtonganj, Masodha vs Masaudha
-      return a.slice(0, 5) === b.slice(0, 5);
+    function normalizeBlockName(raw) {
+      const s = String(raw || "").trim();
+      const u = s.toUpperCase();
+      if (u.includes("AMANI")) return "Amaniganj";
+      if (u.includes("BIKA")) return "Bikapur";
+      if (u.includes("HARING") || u.includes("HARIY")) return "Haringtonganj";
+      if (u.includes("MASOD")) return "Masodha";
+      if (u.includes("MAWA") || u.includes("MAVA")) return "Mawai";
+      if (u.includes("MAYA")) return "Maya Bazar";
+      if (u.includes("MILKI")) return "Milkipur";
+      if (u.includes("PURA") || u.includes("POORA")) return "Pura Bazar";
+      if (u.includes("RUDAU")) return "Rudauli";
+      if (u.includes("SOHAW")) return "Sohawal";
+      if (u.includes("TARUN")) return "Tarun";
+      if (u.includes("URBAN") || u.includes("MUNICIPAL")) return "Urban";
+      return s;
     }
 
-    async function loadAbhaData() {
-      const snap = await get(abhaRef);
-      if (!snap.exists()) {
-        alert("अभी ABHA डेटा अपलोड नहीं किया गया है। कृपया पहले admin.html से ABHA Excel अपलोड करें।");
-        return;
-      }
-      const data = snap.val();
-      allRecords = (data.records || []).filter(r => isDistrict || normalizeBlockMatch(r.block, officer.block));
+    let allFirebaseRecords = [];
+    let rawData = [];
+    let reportDate = DEFAULT_REPORT_DATE;
+    let tableMode = "BLOCK";
+    let sortCol = "abhaPct";
+    let sortAsc = false;
+    let coverageChartInstance = null;
+    let modeSplitChartInstance = null;
 
-      const dates = Array.from(new Set(allRecords.map(r => r.date))).sort().reverse();
-      const dSel = document.getElementById("dateFilter");
-      dSel.innerHTML = dates.map(d => `<option value="${d}">दिनांक: ${d}</option>`).join("");
-
-      const bSel = document.getElementById("blockFilter");
-      if (!isDistrict) {
-        const matchedBlockName = allRecords[0]?.block || officer.block;
-        bSel.innerHTML = `<option value="${matchedBlockName}">${matchedBlockName}</option>`;
-        bSel.disabled = true;
+    function applyDatasetForDate(targetDate, sourceTag) {
+      const subset = allFirebaseRecords.filter(r => r.date === targetDate);
+      if (subset.length > 0) {
+        rawData = subset.map(r => ({
+          b: normalizeBlockName(r.b),
+          l: r.l,
+          vf: Number(r.vf) || 0,
+          rf: Number(r.rf) || 0,
+          sf: Number(r.sf) || 0,
+          m: Number(r.m) || 0,
+          off: Number(r.off) || 0,
+          on: Number(r.on) || 0,
+          sd: Number(r.sd) || 0
+        }));
+        reportDate = targetDate;
       } else {
-        const blocks = Array.from(new Set(allRecords.map(r => r.block))).sort();
-        bSel.innerHTML = `<option value="ALL">सभी 18 ब्लॉक एवं UPHC</option>` + blocks.map(b => `<option value="${b}">${b}</option>`).join("");
+        rawData = DEFAULT_ABHA_DATA.map(d => ({ ...d, b: normalizeBlockName(d.b) }));
+        reportDate = DEFAULT_REPORT_DATE;
       }
 
-      updateScDropdown();
-
-      dSel.onchange = renderDashboard;
-      bSel.onchange = () => { updateScDropdown(); renderDashboard(); };
-      document.getElementById("scFilter").onchange = renderDashboard;
-      document.getElementById("gapFilter").onchange = renderDashboard;
-      document.getElementById("areaSearch").oninput = renderDashboard;
-
+      document.getElementById("reportDateBadge").textContent = `As of ${reportDate}`;
+      document.getElementById("syncStatusText").textContent = `${sourceTag}: ${reportDate} (${rawData.length} Locations)`;
+      populateBlockDropdown();
+      populateLocationDropdown();
       renderDashboard();
     }
 
-    function updateScDropdown() {
-      const selDate = document.getElementById("dateFilter").value;
-      const selBlock = document.getElementById("blockFilter").value;
-      const scSel = document.getElementById("scFilter");
-      scSel.innerHTML = `<option value="ALL">सभी उप-केंद्र (Sub-Centers)</option>`;
-      const scSet = new Set();
-      allRecords.forEach(r => {
-        if ((!selDate || r.date === selDate) && (selBlock === "ALL" || r.block === selBlock) && r.sc) {
-          scSet.add(r.sc);
+    function initApp() {
+      // Clear any legacy localStorage ABHA cache
+      try {
+        localStorage.removeItem("nhm_ayodhya_abha_records");
+        localStorage.removeItem("abha_portal_old");
+      } catch (e) {}
+
+      // Load embedded 01-12-2026 baseline immediately
+      rawData = DEFAULT_ABHA_DATA.map(d => ({ ...d, b: normalizeBlockName(d.b) }));
+      reportDate = DEFAULT_REPORT_DATE;
+      populateDateDropdown([reportDate], reportDate);
+      populateBlockDropdown();
+      populateLocationDropdown();
+      renderDashboard();
+
+      // Sync live with Firebase Realtime Database (asha_portal_v2/abha_portal)
+      onValue(abhaRef, (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        const recs = Array.isArray(val.records) ? val.records : [];
+        // Filter strictly for new format records (containing m / off / on)
+        const v2Recs = recs.filter(r => r && ("m" in r || "off" in r));
+        if (v2Recs.length > 0) {
+          allFirebaseRecords = v2Recs;
+          const dates = [...new Set(v2Recs.map(r => r.date).filter(Boolean))];
+          const activeDt = val.latestDate && dates.includes(val.latestDate) ? val.latestDate : dates[dates.length - 1];
+          populateDateDropdown(dates, activeDt);
+          applyDatasetForDate(activeDt, "Live Firebase");
         }
-      });
-      Array.from(scSet).sort().forEach(sc => {
-        const opt = document.createElement("option");
-        opt.value = sc;
-        opt.textContent = sc;
-        scSel.appendChild(opt);
       });
     }
 
-    function renderDashboard() {
-      const selDate = document.getElementById("dateFilter").value;
-      const selBlock = document.getElementById("blockFilter").value;
-      const selSc = document.getElementById("scFilter").value;
-      const selGap = document.getElementById("gapFilter").value;
-      const q = document.getElementById("areaSearch").value.toLowerCase();
+    function populateDateDropdown(dates, selectedDate) {
+      const sel = document.getElementById("dateFilter");
+      sel.innerHTML = dates.map(d => `<option value="${d}" ${d === selectedDate ? "selected" : ""}>${d}</option>`).join("");
+    }
 
-      document.getElementById("headerDateBadge").textContent = `📅 दिनांक: ${selDate}`;
+    window.onDateChange = function() {
+      const chosen = document.getElementById("dateFilter").value;
+      applyDatasetForDate(chosen, "Firebase");
+    };
 
-      const scoped = allRecords.filter(r =>
-        (!selDate || r.date === selDate) &&
-        (selBlock === "ALL" || r.block === selBlock) &&
-        (selSc === "ALL" || r.sc === selSc)
-      );
+    function populateBlockDropdown() {
+      const sel = document.getElementById("blockFilter");
+      const current = sel.value;
+      const blocks = [...new Set(rawData.map(r => r.b))].sort();
+      sel.innerHTML = `<option value="ALL">All Blocks & Urban (${blocks.length} Units)</option>`;
+      blocks.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+    }
 
-      let totalPop = 0, totalCreated = 0, zeroAreas = 0, low50Areas = 0, sanginiAreas = 0;
-      let tier90Plus = 0, tier70to90 = 0, tier50to70 = 0, tierBelow50 = 0;
+    function populateLocationDropdown() {
+      const blockVal = document.getElementById("blockFilter").value;
+      const locSel = document.getElementById("locationFilter");
+      const subset = blockVal === "ALL" ? rawData : rawData.filter(r => r.b === blockVal);
+      const locs = [...new Set(subset.map(r => r.l))].sort();
+      locSel.innerHTML = `<option value="ALL">All Locations (${subset.length})</option>`;
+      locs.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l;
+        opt.textContent = l;
+        locSel.appendChild(opt);
+      });
+    }
 
-      const groupBySc = selBlock !== "ALL" || !isDistrict;
-      document.getElementById("unitColHeader").textContent = groupBySc ? "उप-केंद्र (Sub-Center)" : "ब्लॉक / UPHC";
-      document.getElementById("barChartTitle").textContent = groupBySc
-        ? `1. ${selBlock}: उप-केंद्रवार ABHA उपलब्धि % (${selDate})`
-        : `1. ब्लॉक / UPHC वार ABHA उपलब्धि % (${selDate})`;
+    window.onBlockChange = function() {
+      populateLocationDropdown();
+      const blockVal = document.getElementById("blockFilter").value;
+      if (blockVal !== "ALL" && tableMode === "BLOCK") {
+        setTableMode("LOCATION", false);
+      } else if (blockVal === "ALL" && tableMode === "LOCATION") {
+        setTableMode("BLOCK", false);
+      }
+      renderDashboard();
+    };
 
-      const unitMap = new Map();
+    window.resetFilters = function() {
+      document.getElementById("blockFilter").value = "ALL";
+      populateLocationDropdown();
+      document.getElementById("locationFilter").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      setTableMode("BLOCK", false);
+      renderDashboard();
+    };
 
-      const enriched = scoped.map(r => {
-        const pop = Number(r.pop) || 0;
-        const created = Number(r.created) || 0;
-        const pct = pop > 0 ? (created / pop) * 100 : (created > 0 ? 100 : 0);
-        const pending = Math.max(0, pop - created);
-        const isSangini = String(r.ashaId || "").toLowerCase().includes("sangini");
+    function getFilteredRows() {
+      const blockVal = document.getElementById("blockFilter").value;
+      const locVal = document.getElementById("locationFilter").value;
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
 
-        totalPop += pop;
-        totalCreated += created;
-        if (created === 0) zeroAreas++;
-        if (pct < 50) low50Areas++;
-        if (isSangini) sanginiAreas++;
+      return rawData.filter(r => {
+        if (blockVal !== "ALL" && r.b !== blockVal) return false;
+        if (locVal !== "ALL" && r.l !== locVal) return false;
+        if (query && !r.l.toLowerCase().includes(query) && !r.b.toLowerCase().includes(query)) return false;
+        return true;
+      });
+    }
 
-        if (pct >= 90) tier90Plus++;
-        else if (pct >= 70) tier70to90++;
-        else if (pct >= 50) tier50to70++;
-        else tierBelow50++;
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-IN");
+    }
 
-        const uKey = groupBySc ? (r.sc || "Other") : r.block;
-        if (!unitMap.has(uKey)) unitMap.set(uKey, { unit: uKey, areas: 0, pop: 0, created: 0, zero: 0 });
-        const u = unitMap.get(uKey);
-        u.areas++;
-        u.pop += pop;
-        u.created += created;
-        if (created === 0) u.zero++;
+    window.renderDashboard = function() {
+      const rows = getFilteredRows();
 
-        return { ...r, pop, created, pending, pct, isSangini };
+      let vf = 0, rf = 0, sf = 0, m = 0, off = 0, on = 0, sd = 0;
+      rows.forEach(r => {
+        vf += r.vf; rf += r.rf; sf += r.sf;
+        m += r.m; off += r.off; on += r.on; sd += r.sd;
       });
 
-      const overallPct = totalPop > 0 ? ((totalCreated / totalPop) * 100).toFixed(1) : 0;
-      const totalPending = Math.max(0, totalPop - totalCreated);
+      const totalAbha = off + on;
+      const abhaPct = m > 0 ? (totalAbha / m * 100) : 0;
+      const seededPct = m > 0 ? (sd / m * 100) : 0;
+      const gap = Math.max(0, m - totalAbha);
+      const gapPct = m > 0 ? (gap / m * 100) : 0;
+      const offShare = totalAbha > 0 ? (off / totalAbha * 100) : 0;
+      const onShare = totalAbha > 0 ? (on / totalAbha * 100) : 0;
 
-      document.getElementById("kPop").textContent = totalPop.toLocaleString("en-IN");
-      document.getElementById("kAreas").textContent = `कुल ${scoped.length.toLocaleString("en-IN")} आशा क्षेत्र`;
-      document.getElementById("kCreated").textContent = totalCreated.toLocaleString("en-IN");
-      document.getElementById("kPctBadge").textContent = `${overallPct}% उपलब्धि`;
-      document.getElementById("kPending").textContent = totalPending.toLocaleString("en-IN");
-      document.getElementById("kPendingPct").textContent = `${(100 - Number(overallPct)).toFixed(1)}% शेष`;
-      document.getElementById("kLowCount").textContent = low50Areas.toLocaleString("en-IN");
-      document.getElementById("kZeroText").textContent = `${zeroAreas} क्षेत्र पूर्णतः शून्य (0)`;
-      document.getElementById("kSanginiCount").textContent = sanginiAreas.toLocaleString("en-IN");
+      document.getElementById("kpiMembers").textContent = fmt(m);
+      document.getElementById("kpiLocationsSub").textContent = `Across ${fmt(rows.length)} Location${rows.length === 1 ? '' : 's'}`;
+      document.getElementById("kpiTotalAbha").textContent = fmt(totalAbha);
+      document.getElementById("kpiAbhaPct").textContent = `${abhaPct.toFixed(2)}% Coverage`;
+      document.getElementById("kpiOffline").textContent = fmt(off);
+      document.getElementById("kpiOfflineShare").textContent = `${offShare.toFixed(1)}% of Total ABHA`;
+      document.getElementById("kpiOnline").textContent = fmt(on);
+      document.getElementById("kpiOnlineShare").textContent = `${onShare.toFixed(1)}% of Total ABHA`;
+      document.getElementById("kpiSeeded").textContent = fmt(sd);
+      document.getElementById("kpiSeededPct").textContent = `${seededPct.toFixed(2)}% of Members`;
+      document.getElementById("kpiGap").textContent = fmt(gap);
+      document.getElementById("kpiGapPct").textContent = `${gapPct.toFixed(2)}% Remaining`;
 
-      // Unit Summary Ranking
-      window.lastUnitRows = Array.from(unitMap.values()).map(u => ({
-        Unit: u.unit,
-        Areas: u.areas,
-        Population: u.pop,
-        ABHA_Created: u.created,
-        Pending: Math.max(0, u.pop - u.created),
-        Achievement_Pct: u.pop > 0 ? Number(((u.created / u.pop) * 100).toFixed(1)) : 0,
-        Zero_Areas: u.zero
-      })).sort((a, b) => b.Achievement_Pct - a.Achievement_Pct);
+      document.getElementById("kpiVhir").textContent = fmt(vf);
+      document.getElementById("kpiRi").textContent = fmt(rf);
+      document.getElementById("kpiSm").textContent = fmt(sf);
+      document.getElementById("districtAvgLabel").textContent = `${abhaPct.toFixed(2)}%`;
 
-      document.getElementById("unitSummaryBody").innerHTML = window.lastUnitRows.map((u, i) => {
-        const badge = u.Achievement_Pct >= 70 ? "bg-emerald-100 text-emerald-900"
-          : u.Achievement_Pct >= 50 ? "bg-amber-100 text-amber-900"
-          : "bg-rose-100 text-rose-900";
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-bold text-slate-500">#${i + 1}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-900">${u.Unit}</td>
-            <td class="py-2.5 px-3 text-right">${u.Areas}</td>
-            <td class="py-2.5 px-3 text-right">${u.Population.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${u.ABHA_Created.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-rose-700">${u.Pending.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded font-extrabold ${badge}">${u.Achievement_Pct}%</span></td>
-            <td class="py-2.5 px-3 text-right font-bold text-rose-800">${u.Zero_Areas}</td>
-          </tr>`;
-      }).join("");
+      renderCharts(rows);
+      renderTopBottomLists(rows);
+      renderTable(rows);
+    };
 
-      // 1. Horizontal Bar Chart with Direct Data Labels
-      const chartUnits = window.lastUnitRows.slice(0, 18);
-      if (barChartInst) barChartInst.destroy();
-      barChartInst = new Chart(document.getElementById("unitBarChart"), {
+    function aggregateByBlock(rows) {
+      const map = new Map();
+      rows.forEach(r => {
+        if (!map.has(r.b)) {
+          map.set(r.b, { name: r.b, count: 0, vf: 0, rf: 0, sf: 0, m: 0, off: 0, on: 0, sd: 0 });
+        }
+        const g = map.get(r.b);
+        g.count += 1;
+        g.vf += r.vf; g.rf += r.rf; g.sf += r.sf;
+        g.m += r.m; g.off += r.off; g.on += r.on; g.sd += r.sd;
+      });
+      return [...map.values()].map(g => {
+        const totalAbha = g.off + g.on;
+        return {
+          ...g,
+          totalAbha,
+          abhaPct: g.m > 0 ? +(totalAbha / g.m * 100).toFixed(2) : 0,
+          seededPct: g.m > 0 ? +(g.sd / g.m * 100).toFixed(2) : 0
+        };
+      });
+    }
+
+    function renderCharts(rows) {
+      const blockVal = document.getElementById("blockFilter").value;
+      let chartItems = [];
+
+      if (blockVal === "ALL") {
+        chartItems = aggregateByBlock(rows).sort((a, b) => b.abhaPct - a.abhaPct);
+        document.getElementById("barChartTitle").textContent = "Block-Wise ABHA Coverage %";
+        document.getElementById("splitChartTitle").textContent = "Block-Wise Offline vs Online ABHA Split";
+      } else {
+        chartItems = rows.map(r => {
+          const totalAbha = r.off + r.on;
+          return {
+            name: r.l,
+            off: r.off,
+            on: r.on,
+            abhaPct: r.m > 0 ? +(totalAbha / r.m * 100).toFixed(2) : 0
+          };
+        }).sort((a, b) => b.abhaPct - a.abhaPct).slice(0, 15);
+        document.getElementById("barChartTitle").textContent = `${blockVal} — Top 15 Locations by ABHA %`;
+        document.getElementById("splitChartTitle").textContent = `${blockVal} — Offline vs Online ABHA (Top 15)`;
+      }
+
+      const labels = chartItems.map(i => i.name);
+      const pctData = chartItems.map(i => i.abhaPct);
+      const barColors = pctData.map(v => v >= 70 ? "#059669" : (v >= 55 ? "#2563eb" : "#e11d48"));
+
+      if (coverageChartInstance) coverageChartInstance.destroy();
+      coverageChartInstance = new Chart(document.getElementById("coverageChart"), {
         type: "bar",
         data: {
-          labels: chartUnits.map(u => u.Unit.length > 18 ? u.Unit.slice(0, 17) + "…" : u.Unit),
+          labels,
           datasets: [{
-            label: "उपलब्धि %",
-            data: chartUnits.map(u => u.Achievement_Pct),
-            backgroundColor: chartUnits.map(u => u.Achievement_Pct >= 70 ? "#059669" : u.Achievement_Pct >= 50 ? "#d97706" : "#e11d48"),
-            borderRadius: 4
+            label: "ABHA Coverage %",
+            data: pctData,
+            backgroundColor: barColors,
+            borderRadius: 6,
+            maxBarThickness: 28
           }]
         },
         options: {
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 42 } },
-          scales: {
-            x: { beginAtZero: true, max: 112, grid: { color: "#f1f5f9" } },
-            y: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } }
+          onClick: (_, el) => {
+            if (el.length > 0 && blockVal === "ALL") {
+              const clickedBlock = labels[el[0].index];
+              document.getElementById("blockFilter").value = clickedBlock;
+              window.onBlockChange();
+            }
           },
           plugins: {
             legend: { display: false },
             datalabels: {
               anchor: "end",
               align: "right",
-              offset: 4,
               color: "#0f172a",
-              font: { weight: "bold", size: 10 },
-              formatter: (val) => `${val}%`
+              font: { weight: "bold", size: 11 },
+              formatter: v => v.toFixed(1) + "%"
             }
+          },
+          scales: {
+            x: { max: 115, grid: { color: "#f1f5f9" }, ticks: { callback: v => v + "%" } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } }
           }
         }
       });
 
-      // 2. Doughnut Chart for Performance Tiers
-      if (doughnutInst) doughnutInst.destroy();
-      doughnutInst = new Chart(document.getElementById("tierDoughnutChart"), {
-        type: "doughnut",
+      if (modeSplitChartInstance) modeSplitChartInstance.destroy();
+      modeSplitChartInstance = new Chart(document.getElementById("modeSplitChart"), {
+        type: "bar",
         data: {
-          labels: ["90%+ (उत्कृष्ट)", "70%–90% (अच्छा)", "50%–70% (मध्यम)", "<50% (गंभीर गैप)"],
-          datasets: [{
-            data: [tier90Plus, tier70to90, tier50to70, tierBelow50],
-            backgroundColor: ["#059669", "#0284c7", "#d97706", "#e11d48"]
-          }]
+          labels,
+          datasets: [
+            {
+              label: "Offline ABHA",
+              data: chartItems.map(i => i.off),
+              backgroundColor: "#4f46e5",
+              borderRadius: 4
+            },
+            {
+              label: "Online ABHA",
+              data: chartItems.map(i => i.on),
+              backgroundColor: "#0d9488",
+              borderRadius: 4
+            }
+          ]
         },
         options: {
+          indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "bottom", labels: { font: { size: 11, weight: "bold" } } },
-            datalabels: {
-              color: "#ffffff",
-              font: { weight: "bold", size: 11 },
-              formatter: (val) => val > 0 ? val : ""
-            }
+            legend: { position: "top", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } },
+            datalabels: { display: false }
+          },
+          scales: {
+            x: { stacked: true, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 } } },
+            y: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, weight: "600" } } }
           }
         }
       });
-
-      // Filtered ASHA Areas
-      const filteredAreas = enriched.filter(r => {
-        if (selGap === "ZERO" && r.created !== 0) return false;
-        if (selGap === "LOW_50" && r.pct >= 50) return false;
-        if (selGap === "SANGINI" && !r.isSangini) return false;
-        if (selGap === "HIGH_90" && r.pct < 90) return false;
-        if (q && !(r.ashaName.toLowerCase().includes(q) || r.ashaId.toLowerCase().includes(q) || r.village.toLowerCase().includes(q) || r.sc.toLowerCase().includes(q))) return false;
-        return true;
-      }).sort((a, b) => a.pct - b.pct);
-
-      document.getElementById("badgeAreas").textContent = filteredAreas.length;
-      window.lastAreaExport = filteredAreas.map(r => ({
-        Block: r.block, Sub_Center: r.sc, Village: r.village, Asha_Area: r.area,
-        ASHA_Name: r.ashaName, ASHA_ID: r.ashaId, Population: r.pop,
-        ABHA_Created: r.created, Pending: r.pending, Achievement_Pct: Number(r.pct.toFixed(1))
-      }));
-
-      // Mobile Cards
-      document.getElementById("mobileAreaCards").innerHTML = filteredAreas.slice(0, 300).map(r => {
-        const badge = r.created === 0 ? "bg-rose-600 text-white" : r.pct < 50 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900";
-        return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-slate-400">${r.block} • ${r.sc}</span>
-                <h4 class="text-sm font-bold text-slate-900">${r.ashaName} <span class="text-xs font-mono text-slate-500">(${r.ashaId})</span></h4>
-                <p class="text-xs text-slate-600">गाँव: ${r.village} (${r.area})</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${badge}">${r.pct.toFixed(1)}%</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2 rounded-xl text-center text-xs">
-              <div><span class="text-[10px] text-slate-500 block">लक्ष्य</span><strong>${r.pop}</strong></div>
-              <div><span class="text-[10px] text-emerald-700 block">ABHA Created</span><strong class="text-emerald-800">${r.created}</strong></div>
-              <div><span class="text-[10px] text-rose-700 block">शेष</span><strong class="text-rose-800">${r.pending}</strong></div>
-            </div>
-          </div>`;
-      }).join("");
-
-      // Desktop Table
-      document.getElementById("desktopAreaBody").innerHTML = filteredAreas.slice(0, 600).map(r => {
-        const badge = r.created === 0 ? "bg-rose-100 text-rose-900 font-bold" : r.pct < 50 ? "bg-amber-100 text-amber-900 font-bold" : "bg-emerald-100 text-emerald-900 font-bold";
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-semibold">${r.block}</td>
-            <td class="py-2.5 px-3">${r.sc}</td>
-            <td class="py-2.5 px-3">${r.village} <span class="text-slate-400">(${r.area})</span></td>
-            <td class="py-2.5 px-3 font-bold text-slate-900">${r.ashaName} <span class="font-mono text-[11px] text-slate-500">[${r.ashaId}]</span></td>
-            <td class="py-2.5 px-3 text-right">${r.pop.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${r.created.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right text-rose-700">${r.pending.toLocaleString("en-IN")}</td>
-            <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded ${badge}">${r.pct.toFixed(1)}%</span></td>
-          </tr>`;
-      }).join("");
-
-      // WhatsApp Brief
-      const scopeName = selBlock === "ALL" ? "जनपद अयोध्या (समस्त 18 ब्लॉक/UPHC)" : `ब्लॉक ${selBlock}`;
-      const worstUnits = [...window.lastUnitRows].reverse().slice(0, 3).map(u => `• ${u.Unit}: ${u.Achievement_Pct}% (${u.Zero_Areas} शून्य क्षेत्र)`).join("\n");
-      currentWaMsg =
-`*NHM अयोध्या — ABHA ID प्रगति समीक्षा*
-📍 *क्षेत्र:* ${scopeName} | 📅 *दिनांक:* ${selDate}
-
-📊 *मुख्य प्रगति:*
-• लक्षित जनसंख्या: *${totalPop.toLocaleString("en-IN")}*
-• निर्मित ABHA ID: *${totalCreated.toLocaleString("en-IN")}* (*${overallPct}%*)
-• शेष लंबित: *${totalPending.toLocaleString("en-IN")}*
-• 🚨 शून्य (0 ABHA) क्षेत्र: *${zeroAreas}*
-
-🔻 *न्यूनतम उपलब्धि वाली इकाइयाँ:*
-${worstUnits}
-
-🔗 *पोर्टल:* https://ramkp007-ctrl.github.io/asha-ayodhya/portal.html`;
     }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => {
-          b.classList.remove("active", "border-emerald-700", "text-emerald-900", "font-bold");
-          b.classList.add("border-transparent", "text-slate-600", "font-semibold");
-        });
-        btn.classList.add("active", "border-emerald-700", "text-emerald-900", "font-bold");
-        btn.classList.remove("border-transparent", "text-slate-600", "font-semibold");
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-        document.getElementById(btn.dataset.tab).classList.remove("hidden");
-      });
-    });
+    function renderTopBottomLists(rows) {
+      const enriched = rows
+        .filter(r => r.m > 0)
+        .map(r => {
+          const totalAbha = r.off + r.on;
+          return { ...r, totalAbha, abhaPct: (totalAbha / r.m * 100) };
+        })
+        .sort((a, b) => b.abhaPct - a.abhaPct);
 
-    document.getElementById("waShareBtn").addEventListener("click", () => {
-      document.getElementById("waTextBox").value = currentWaMsg;
-      document.getElementById("openWaLink").href = `https://wa.me/?text=${encodeURIComponent(currentWaMsg)}`;
-      document.getElementById("waModal").classList.remove("hidden");
-    });
+      const top5 = enriched.slice(0, 5);
+      const bottom5 = [...enriched].reverse().slice(0, 5);
 
-    document.getElementById("copyWaBtn").addEventListener("click", () => {
-      navigator.clipboard.writeText(document.getElementById("waTextBox").value);
-      alert("संदेश कॉपी हो गया!");
-    });
+      const renderItem = (item, idx, isTop) => `
+        <div class="flex items-center justify-between p-2.5 rounded-lg ${isTop ? 'bg-emerald-50/70 border border-emerald-100' : 'bg-rose-50/70 border border-rose-100'}">
+          <div>
+            <p class="text-xs font-bold text-slate-800">${idx + 1}. ${item.l}</p>
+            <p class="text-[11px] text-slate-500">${item.b} • ${fmt(item.totalAbha)} / ${fmt(item.m)} members</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${isTop ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+            ${item.abhaPct.toFixed(1)}%
+          </span>
+        </div>
+      `;
 
-    window.exportSheet = (rows, name) => {
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name);
-      XLSX.writeFile(wb, `${name}_${document.getElementById("dateFilter").value}.xlsx`);
+      document.getElementById("top5List").innerHTML = top5.length
+        ? top5.map((it, i) => renderItem(it, i, true)).join("")
+        : `<p class="text-xs text-slate-400">No records available</p>`;
+
+      document.getElementById("bottom5List").innerHTML = bottom5.length
+        ? bottom5.map((it, i) => renderItem(it, i, false)).join("")
+        : `<p class="text-xs text-slate-400">No records available</p>`;
+    }
+
+    window.setTableMode = function(mode, shouldRender = true) {
+      tableMode = mode;
+      const btnB = document.getElementById("btnViewBlock");
+      const btnL = document.getElementById("btnViewLocation");
+      const thBlock = document.getElementById("thParentBlock");
+
+      if (mode === "BLOCK") {
+        btnB.className = "px-3 py-1 rounded-md text-xs font-bold bg-white text-blue-700 shadow-sm transition";
+        btnL.className = "px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        thBlock.classList.add("hidden");
+      } else {
+        btnL.className = "px-3 py-1 rounded-md text-xs font-bold bg-white text-blue-700 shadow-sm transition";
+        btnB.className = "px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        thBlock.classList.remove("hidden");
+      }
+      if (shouldRender) renderDashboard();
     };
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.lastUnitRows), "1_Unit_Summary");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.lastAreaExport), "2_ASHA_Areas_Detail");
-      XLSX.writeFile(wb, `NHM_Ayodhya_ABHA_Report_${document.getElementById("dateFilter").value}.xlsx`);
-    });
+    window.sortTable = function(col) {
+      if (sortCol === col) {
+        sortAsc = !sortAsc;
+      } else {
+        sortCol = col;
+        sortAsc = col === "name";
+      }
+      renderDashboard();
+    };
 
-    loadAbhaData();
+    function renderTable(rows) {
+      let displayRows = [];
+      if (tableMode === "BLOCK") {
+        displayRows = aggregateByBlock(rows);
+      } else {
+        displayRows = rows.map(r => {
+          const totalAbha = r.off + r.on;
+          return {
+            name: r.l,
+            block: r.b,
+            vf: r.vf, rf: r.rf, sf: r.sf,
+            m: r.m, off: r.off, on: r.on, sd: r.sd,
+            totalAbha,
+            abhaPct: r.m > 0 ? +(totalAbha / r.m * 100).toFixed(2) : 0,
+            seededPct: r.m > 0 ? +(r.sd / r.m * 100).toFixed(2) : 0
+          };
+        });
+      }
+
+      displayRows.sort((a, b) => {
+        const valA = a[sortCol];
+        const valB = b[sortCol];
+        if (typeof valA === "string") {
+          return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        }
+        return sortAsc ? valA - valB : valB - valA;
+      });
+
+      const tbody = document.getElementById("tableBody");
+      const isLoc = tableMode === "LOCATION";
+
+      tbody.innerHTML = displayRows.map((r, idx) => {
+        const badgeCls = r.abhaPct >= 70
+          ? "bg-emerald-100 text-emerald-800"
+          : (r.abhaPct >= 55 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
+
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="py-2.5 px-3 text-slate-400 font-medium">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${r.name}</td>
+            ${isLoc ? `<td class="py-2.5 px-3 text-slate-600">${r.block}</td>` : ""}
+            <td class="py-2.5 px-3 text-right text-slate-700">${fmt(r.vf)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${fmt(r.rf)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${fmt(r.sf)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${fmt(r.m)}</td>
+            <td class="py-2.5 px-3 text-right text-indigo-700 font-medium">${fmt(r.off)}</td>
+            <td class="py-2.5 px-3 text-right text-teal-700 font-medium">${fmt(r.on)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-900">${fmt(r.totalAbha)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${r.abhaPct.toFixed(2)}%</span>
+            </td>
+            <td class="py-2.5 px-3 text-right text-amber-700 font-semibold">${fmt(r.sd)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${r.seededPct.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join("");
+
+      const tot = displayRows.reduce((acc, r) => {
+        acc.vf += r.vf; acc.rf += r.rf; acc.sf += r.sf;
+        acc.m += r.m; acc.off += r.off; acc.on += r.on;
+        acc.totalAbha += r.totalAbha; acc.sd += r.sd;
+        return acc;
+      }, { vf: 0, rf: 0, sf: 0, m: 0, off: 0, on: 0, totalAbha: 0, sd: 0 });
+
+      const totAbhaPct = tot.m > 0 ? (tot.totalAbha / tot.m * 100).toFixed(2) : "0.00";
+      const totSeedPct = tot.m > 0 ? (tot.sd / tot.m * 100).toFixed(2) : "0.00";
+
+      document.getElementById("tableFoot").innerHTML = `
+        <tr>
+          <td class="py-3 px-3">Σ</td>
+          <td class="py-3 px-3">TOTAL (${displayRows.length} ${isLoc ? 'Locations' : 'Units'})</td>
+          ${isLoc ? `<td class="py-3 px-3">—</td>` : ""}
+          <td class="py-3 px-3 text-right">${fmt(tot.vf)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.rf)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.sf)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.m)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.off)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.on)}</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.totalAbha)}</td>
+          <td class="py-3 px-3 text-right">${totAbhaPct}%</td>
+          <td class="py-3 px-3 text-right">${fmt(tot.sd)}</td>
+          <td class="py-3 px-3 text-right">${totSeedPct}%</td>
+        </tr>
+      `;
+    }
+
+    window.exportCurrentExcel = function() {
+      const rows = getFilteredRows().map(r => {
+        const totalAbha = r.off + r.on;
+        return {
+          "Block": r.b,
+          "Location": r.l,
+          "VHIR Family": r.vf,
+          "RI Family": r.rf,
+          "Safe Motherhood Family": r.sf,
+          "Total Members": r.m,
+          "Offline ABHA Numbers": r.off,
+          "Online ABHA Numbers": r.on,
+          "Total ABHA Generated": totalAbha,
+          "ABHA Coverage %": r.m > 0 ? +(totalAbha / r.m * 100).toFixed(2) : 0,
+          "Total Seeded ABHA Number": r.sd,
+          "Seeded %": r.m > 0 ? +(r.sd / r.m * 100).toFixed(2) : 0
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "ABHA_Report");
+      XLSX.writeFile(wb, `NHM_Ayodhya_ABHA_${reportDate}.xlsx`);
+    };
+
+    window.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
 </html>
