@@ -267,7 +267,7 @@
           </div>
         </div>
 
-        <!-- 5. NCD (SINGLE UNIFIED MO EXAMINATION MODULE) -->
+        <!-- 5. NCD -->
         <div class="rounded-xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
           <button onclick="toggleAccordion('grp_ncd', 'arr_ncd')"
             class="w-full flex items-center justify-between px-3 py-2.5 font-extrabold text-rose-300 hover:bg-slate-800/60 transition">
@@ -288,9 +288,9 @@
           </div>
         </div>
 
-        <!-- 6. HUMAN RESOURCE (RESTRICTED: ADMIN & AUTHORIZED OFFICERS ONLY) -->
+        <!-- 6. HUMAN RESOURCE (ALWAYS VISIBLE IN SIDEBAR, ACCESS VERIFIED ON CLICK) -->
         <button onclick="selectSubProgram('hr_dashboard')" id="nav_hr_dashboard"
-          class="hidden nav-sub-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-purple-950/80 border border-purple-700/60 font-extrabold text-purple-200 hover:bg-purple-900 hover:text-white transition text-left">
+          class="nav-sub-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-purple-950/90 border border-purple-600/70 font-extrabold text-purple-200 hover:bg-purple-900 hover:text-white transition text-left shadow-sm">
           <span class="flex items-center gap-1.5">🔒 6. Human Resource (HR)</span>
           <span id="cnt_hr_dashboard" class="text-[10px] bg-purple-500/30 text-purple-100 px-1.5 py-0.5 rounded font-bold">—</span>
         </button>
@@ -417,7 +417,7 @@
           </div>
         </div>
 
-        <!-- HR DEEP ANALYTICAL PANEL (CADRE, FACILITY TIER, PROGRAM & SERVICE BOOK AUDIT) -->
+        <!-- HR DEEP ANALYTICAL PANEL -->
         <div id="hrAnalysisGrid" class="hidden grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-purple-950 text-white flex justify-between items-center">
@@ -691,7 +691,11 @@
 
     function isOfficerHrAuthorized() {
       if (!savedOfficer) return false;
-      if (String(savedOfficer.id || "").toLowerCase() === "admin" || String(savedOfficer.key || "").toLowerCase() === "admin") return true;
+      const idLow = String(savedOfficer.id || "").trim().toLowerCase();
+      const keyLow = String(savedOfficer.key || "").trim().toLowerCase();
+      const nameLow = String(savedOfficer.name || "").trim().toLowerCase();
+      if (idLow === "admin" || keyLow === "admin" || nameLow.includes("admin")) return true;
+      if (savedOfficer.hrAccess === true) return true;
       return portalData.officers?.[savedOfficer.key]?.hrAccess === true;
     }
 
@@ -781,6 +785,7 @@
                 key, id: o.id || key, name: o.name || key,
                 role: (o.role || (o.block && o.block.toUpperCase() !== "ALL" && o.block.toUpperCase() !== "DISTRICT" ? "BLOCK" : "DISTRICT")).toUpperCase(),
                 block: o.block || "", email: o.email || "", totpSecret: o.totpSecret || "",
+                hrAccess: Boolean(o.hrAccess),
                 otpRequired: Boolean(o.otpRequired || o.totpSecret)
               };
               break;
@@ -789,7 +794,7 @@
         }
 
         if (!matchedOfficer && uid.toLowerCase() === "admin" && pwd === "nhm@2026") {
-          matchedOfficer = { key: "admin", id: "admin", name: "District Admin", role: "DISTRICT", block: "ALL", otpRequired: false };
+          matchedOfficer = { key: "admin", id: "admin", name: "District Admin", role: "DISTRICT", block: "ALL", hrAccess: true, otpRequired: false };
         }
 
         if (matchedOfficer) {
@@ -1092,10 +1097,7 @@
           portalData = snap.val() || {};
         }
 
-        // Toggle Restricted HR Tab visibility based on Authorization
         const hrAllowed = isOfficerHrAuthorized();
-        const hrNavBtn = document.getElementById("nav_hr_dashboard");
-        if (hrNavBtn) hrNavBtn.classList.toggle("hidden", !hrAllowed);
 
         flatAshaWorkers = [];
         for (const entry of Object.values(portalData.workers || {})) {
@@ -1151,7 +1153,7 @@
 
     window.selectSubProgram = function(key) {
       if (key === "hr_dashboard" && !isOfficerHrAuthorized()) {
-        alert("⛔ आपको Human Resource (HR) डैशबोर्ड देखने की अनुमति नहीं है।");
+        alert("⛔ आपको Human Resource (HR) डैशबोर्ड देखने की अनुमति नहीं है। कृपया Admin से Authorization लें।");
         return selectSubProgram("jsy");
       }
 
