@@ -1062,7 +1062,7 @@
       if (key.includes("SOHAW")) return "Sohawal";
       if (key.includes("TARUN")) return "Tarun";
       if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
-      return s.toLowerCase().replace(/ \w/g, c => c.toUpperCase());
+      return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     }
 
     function normalizeAbhaRow(r) {
