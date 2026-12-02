@@ -413,6 +413,33 @@
           </div>
         </div>
 
+        <!-- ABHA NEW FORMAT ANALYSIS PANEL (FAMILY COHORTS, OFFLINE/ONLINE SPLIT & SEEDED ABHA) -->
+        <div id="abhaAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-blue-950 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">👨‍👩‍👧‍👦 पंजीकृत परिवार (Family Cohorts)</h3>
+              <span class="text-[10px] text-blue-200">VHIR / RI / SM</span>
+            </div>
+            <div id="abhaFamilyBox" class="p-3.5 space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">📱 Offline vs Online ABHA Split</h3>
+              <span class="text-[10px] text-indigo-200">Creation Mode</span>
+            </div>
+            <div id="abhaModeBox" class="p-3.5 space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
+              <h3 class="text-xs font-extrabold">🔗 Seeded ABHA &amp; Pending Gap</h3>
+              <span class="text-[10px] text-amber-200">Coverage Status</span>
+            </div>
+            <div id="abhaSeededBox" class="p-3.5 space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
         <!-- MDSR CLINICAL ANALYSIS PANEL (CAUSE, PLACE & TIMING OF DEATH) -->
         <div id="mdsrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
@@ -539,10 +566,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // Optional Free Google Apps Script URL for Email OTP delivery (if officer has email configured)
     const OTP_MAILER_WEBHOOK = "";
 
-    // Security Constants: Brute-force Lockout + 30-Min Session Timeout
     const SESSION_KEY = "nhm_ayodhya_officer";
     const ATTEMPT_KEY = "nhm_login_guard";
     const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -582,7 +607,6 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    // RFC 6238 TOTP Verification (for Google Authenticator / Microsoft Authenticator)
     function base32ToBytes(base32) {
       const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
       const clean = String(base32 || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
@@ -701,7 +725,6 @@
         return;
       }
 
-      // Email / Firebase OTP fallback (valid for 5 minutes)
       const otp = generateSixDigitOtp();
       const otpHash = await sha256Hex(`${officer.id}:${otp}`);
       activeOtpState = {
@@ -950,8 +973,8 @@
       abha: {
         category: "2. Community Process",
         badgeClass: "bg-sky-100 text-sky-800",
-        title: "ABHA ID — ब्लॉक एवं आशा क्षेत्र-वार समीक्षा",
-        sub: "जनसंख्या लक्ष्य के सापेक्ष निर्मित ABHA ID प्रतिशत",
+        title: "ABHA ID — ब्लॉक एवं लोकेशन-वार प्रगति समीक्षा (New Format)",
+        sub: "Total Members के सापेक्ष Offline + Online ABHA निर्माण प्रतिशत, Family Cohorts एवं Seeded ABHA",
         dbNode: "abha_portal",
         mode: "abha"
       },
@@ -1038,8 +1061,35 @@
       if (key.includes("RUDAU")) return "Rudauli";
       if (key.includes("SOHAW")) return "Sohawal";
       if (key.includes("TARUN")) return "Tarun";
-      if (key.includes("URBAN") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
+      if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
       return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    // Unified ABHA Record Normalizer (supports both New 9-column V2 schema and any legacy record)
+    function normalizeAbhaRow(r) {
+      const block = normalizeAyodhyaBlock(r.b || r.block || r.Block || "");
+      const location = String(r.l || r.location || r.sc || r.ashaName || "-").trim();
+      const vhir = Number(r.vf ?? r.vhir ?? 0) || 0;
+      const ri = Number(r.rf ?? r.ri ?? 0) || 0;
+      const safeMother = Number(r.sf ?? r.safeMother ?? 0) || 0;
+      const members = Number(r.m ?? r.pop ?? 0) || 0;
+      const offline = Number(r.off ?? 0) || 0;
+      const online = Number(r.on ?? 0) || 0;
+      const totalAbha = ("off" in r || "on" in r) ? (offline + online) : (Number(r.created) || 0);
+      const seeded = Number(r.sd ?? r.seeded ?? 0) || 0;
+      return {
+        date: r.date || "",
+        block,
+        location,
+        vhir,
+        ri,
+        safeMother,
+        members,
+        offline,
+        online,
+        totalAbha,
+        seeded
+      };
     }
 
     function normalizeCdrAgeGroup(r) {
@@ -1181,6 +1231,17 @@
         fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
       }
 
+      const abhaGrid = document.getElementById("abhaAnalysisGrid");
+      if (abhaGrid) {
+        if (key === "abha") {
+          abhaGrid.classList.remove("hidden");
+          abhaGrid.classList.add("grid");
+        } else {
+          abhaGrid.classList.add("hidden");
+          abhaGrid.classList.remove("grid");
+        }
+      }
+
       const mdsrGrid = document.getElementById("mdsrAnalysisGrid");
       if (mdsrGrid) {
         if (key === "mh_maternal_death") {
@@ -1296,15 +1357,16 @@
         causeSel.classList.add("hidden");
       }
 
-      const blockField = meta.mode === "ncd" ? "unit" : (records[0] && "block" in records[0] ? "block" : (records[0] ? (Object.keys(records[0]).find(k => /block/i.test(k)) || Object.keys(records[0])[0]) : "block"));
       const blocks = Array.from(new Set(records.map(r => {
+        if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
+        const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
         const rawB = String(r[blockField] || "").trim();
         return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
       }).filter(Boolean))).sort();
 
       const sel = document.getElementById("wsBlockFilter");
       sel.disabled = false;
-      sel.innerHTML = `<option value="ALL">All ${blocks.length || 11} ${meta.mode === "ncd" ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
+      sel.innerHTML = `<option value="ALL">All ${blocks.length || 12} ${meta.mode === "ncd" ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
         blocks.map(b => `<option value="${b}">${b}</option>`).join("");
 
       if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
@@ -1359,10 +1421,15 @@
         }
       }
 
-      const blockField = meta.mode === "ncd" ? "unit" : ("block" in records[0] ? "block" : (Object.keys(records[0]).find(k => /block/i.test(k)) || Object.keys(records[0])[0]));
       const filtered = records.filter(r => {
-        const rawB = String(r[blockField] || "").trim();
-        const b = meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+        let b = "";
+        if (meta.mode === "abha") {
+          b = normalizeAyodhyaBlock(r.b || r.block || "");
+        } else {
+          const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
+          const rawB = String(r[blockField] || "").trim();
+          b = meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+        }
         if (selBlk !== "ALL" && b.toLowerCase() !== selBlk.toLowerCase()) return false;
         if (searchQ && !Object.values(r).join(" ").toLowerCase().includes(searchQ)) return false;
         return true;
@@ -1377,7 +1444,238 @@
       let kpi4LabelText = "सुधार की आवश्यकता (Lowest)";
       let tableHtml = "";
 
-      if (meta.mode === "mdsr") {
+      if (meta.mode === "abha") {
+        const normList = filtered.map(normalizeAbhaRow);
+        currentExportRows = normList.map(r => ({
+          "Block": r.block,
+          "Location": r.location,
+          "VHIR Family": r.vhir,
+          "RI Family": r.ri,
+          "Safe Motherhood Family": r.safeMother,
+          "Total Members": r.members,
+          "Offline ABHA Numbers": r.offline,
+          "Online ABHA Numbers": r.online,
+          "Total ABHA Generated": r.totalAbha,
+          "ABHA Coverage %": r.members > 0 ? Number(((r.totalAbha / r.members) * 100).toFixed(2)) : 0,
+          "Total Seeded ABHA Number": r.seeded
+        }));
+
+        const grp = new Map();
+        normList.forEach(r => {
+          const key = selBlk === "ALL" ? (r.block || "Other") : (r.location || "Other");
+          if (!grp.has(key)) grp.set(key, { name: key, members: 0, totalAbha: 0, offline: 0, online: 0, seeded: 0, locs: 0 });
+          const g = grp.get(key);
+          g.members += r.members;
+          g.totalAbha += r.totalAbha;
+          g.offline += r.offline;
+          g.online += r.online;
+          g.seeded += r.seeded;
+          g.locs += 1;
+        });
+
+        ranked = Array.from(grp.values())
+          .filter(g => g.members > 0)
+          .map(g => ({
+            name: g.name,
+            val: Number(((g.totalAbha / g.members) * 100).toFixed(1)),
+            subText: `ABHA: ${g.totalAbha.toLocaleString("en-IN")} / ${g.members.toLocaleString("en-IN")}`
+          }))
+          .sort((a, b) => b.val - a.val);
+
+        const totVhir = normList.reduce((s, r) => s + r.vhir, 0);
+        const totRi = normList.reduce((s, r) => s + r.ri, 0);
+        const totSm = normList.reduce((s, r) => s + r.safeMother, 0);
+        const totMembers = normList.reduce((s, r) => s + r.members, 0);
+        const totOffline = normList.reduce((s, r) => s + r.offline, 0);
+        const totOnline = normList.reduce((s, r) => s + r.online, 0);
+        const totAbha = normList.reduce((s, r) => s + r.totalAbha, 0);
+        const totSeeded = normList.reduce((s, r) => s + r.seeded, 0);
+        const gap = Math.max(0, totMembers - totAbha);
+
+        const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
+        const offShare = totAbha > 0 ? ((totOffline / totAbha) * 100).toFixed(1) : "0.0";
+        const onShare = totAbha > 0 ? ((totOnline / totAbha) * 100).toFixed(1) : "0.0";
+        const seedPct = totMembers > 0 ? ((totSeeded / totMembers) * 100).toFixed(2) : "0.00";
+        const gapPct = totMembers > 0 ? ((gap / totMembers) * 100).toFixed(2) : "0.00";
+
+        kpi1 = {
+          label: "कुल सदस्य (Total Members)",
+          val: totMembers.toLocaleString("en-IN"),
+          sub: `${normList.length} लोकेशन / HWC`
+        };
+        kpi2 = {
+          label: "ABHA उपलब्धि % (Offline + Online)",
+          val: `${pct}%`,
+          sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}`
+        };
+
+        // Populate 3-card ABHA Analysis Grid
+        document.getElementById("abhaFamilyBox").innerHTML = `
+          <div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="font-bold text-slate-700">VHIR Family</span>
+            <span class="font-extrabold text-slate-900">${totVhir.toLocaleString("en-IN")}</span>
+          </div>
+          <div class="flex justify-between items-center p-2 rounded-xl bg-blue-50/60 border border-blue-100">
+            <span class="font-bold text-blue-900">RI Family</span>
+            <span class="font-extrabold text-blue-700">${totRi.toLocaleString("en-IN")}</span>
+          </div>
+          <div class="flex justify-between items-center p-2 rounded-xl bg-purple-50/60 border border-purple-100">
+            <span class="font-bold text-purple-900">Safe Motherhood Family</span>
+            <span class="font-extrabold text-purple-700">${totSm.toLocaleString("en-IN")}</span>
+          </div>
+        `;
+
+        document.getElementById("abhaModeBox").innerHTML = `
+          <div class="p-2 rounded-xl bg-indigo-50/60 border border-indigo-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-indigo-950">Offline ABHA Numbers</span>
+              <span class="font-extrabold text-indigo-700">${totOffline.toLocaleString("en-IN")} (${offShare}%)</span>
+            </div>
+            <div class="w-full bg-indigo-100 h-2 rounded-full overflow-hidden">
+              <div class="bg-indigo-600 h-full rounded-full" style="width:${offShare}%"></div>
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-teal-50/60 border border-teal-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-teal-950">Online ABHA Numbers</span>
+              <span class="font-extrabold text-teal-700">${totOnline.toLocaleString("en-IN")} (${onShare}%)</span>
+            </div>
+            <div class="w-full bg-teal-100 h-2 rounded-full overflow-hidden">
+              <div class="bg-teal-600 h-full rounded-full" style="width:${onShare}%"></div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("abhaSeededBox").innerHTML = `
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div>
+              <div class="font-bold text-amber-950">Total Seeded ABHA Number</div>
+              <div class="text-[10px] text-amber-700">${seedPct}% of Total Members</div>
+            </div>
+            <span class="text-sm font-extrabold text-amber-800">${totSeeded.toLocaleString("en-IN")}</span>
+          </div>
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div>
+              <div class="font-bold text-rose-950">Pending ABHA Gap</div>
+              <div class="text-[10px] text-rose-700">${gapPct}% Remaining</div>
+            </div>
+            <span class="text-sm font-extrabold text-rose-700">${gap.toLocaleString("en-IN")}</span>
+          </div>
+        `;
+
+        if (selBlk === "ALL") {
+          // Block-wise consolidated summary table when viewing All Blocks
+          const blockSummaryMap = new Map();
+          normList.forEach(r => {
+            const b = r.block || "Other";
+            if (!blockSummaryMap.has(b)) {
+              blockSummaryMap.set(b, { block: b, locs: 0, vhir: 0, ri: 0, safeMother: 0, members: 0, offline: 0, online: 0, totalAbha: 0, seeded: 0 });
+            }
+            const g = blockSummaryMap.get(b);
+            g.locs += 1;
+            g.vhir += r.vhir;
+            g.ri += r.ri;
+            g.safeMother += r.safeMother;
+            g.members += r.members;
+            g.offline += r.offline;
+            g.online += r.online;
+            g.totalAbha += r.totalAbha;
+            g.seeded += r.seeded;
+          });
+          const blockRows = Array.from(blockSummaryMap.values()).sort((a, b) => {
+            const pa = a.members > 0 ? a.totalAbha / a.members : 0;
+            const pb = b.members > 0 ? b.totalAbha / b.members : 0;
+            return pb - pa;
+          });
+
+          tableHtml = `
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-900 text-white sticky top-0">
+                <tr>
+                  <th class="p-3">#</th>
+                  <th class="p-3">Block / Urban</th>
+                  <th class="p-3 text-right">Locations</th>
+                  <th class="p-3 text-right">VHIR Family</th>
+                  <th class="p-3 text-right">RI Family</th>
+                  <th class="p-3 text-right">Safe Motherhood</th>
+                  <th class="p-3 text-right">Total Members</th>
+                  <th class="p-3 text-right">Offline ABHA</th>
+                  <th class="p-3 text-right">Online ABHA</th>
+                  <th class="p-3 text-right">Total ABHA</th>
+                  <th class="p-3 text-right">ABHA %</th>
+                  <th class="p-3 text-right">Seeded ABHA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${blockRows.map((r, i) => {
+                  const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
+                  const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-400">${i + 1}</td>
+                    <td class="p-3 font-extrabold text-slate-900">${r.block}</td>
+                    <td class="p-3 text-right">${r.locs}</td>
+                    <td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-bold text-slate-900">${r.totalAbha.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-extrabold ${clr}">${p}%</td>
+                    <td class="p-3 text-right font-semibold text-amber-700">${r.seeded.toLocaleString("en-IN")}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>`;
+        } else {
+          // Location-wise granular table when a specific block is chosen
+          const locRows = [...normList].sort((a, b) => {
+            const pa = a.members > 0 ? a.totalAbha / a.members : 0;
+            const pb = b.members > 0 ? b.totalAbha / b.members : 0;
+            return pb - pa;
+          });
+          tableHtml = `
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-900 text-white sticky top-0">
+                <tr>
+                  <th class="p-3">#</th>
+                  <th class="p-3">Block</th>
+                  <th class="p-3">Location / HWC</th>
+                  <th class="p-3 text-right">VHIR Family</th>
+                  <th class="p-3 text-right">RI Family</th>
+                  <th class="p-3 text-right">Safe Motherhood</th>
+                  <th class="p-3 text-right">Total Members</th>
+                  <th class="p-3 text-right">Offline ABHA</th>
+                  <th class="p-3 text-right">Online ABHA</th>
+                  <th class="p-3 text-right">Total ABHA</th>
+                  <th class="p-3 text-right">ABHA %</th>
+                  <th class="p-3 text-right">Seeded ABHA</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${locRows.map((r, i) => {
+                  const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
+                  const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-400">${i + 1}</td>
+                    <td class="p-3 font-semibold">${r.block}</td>
+                    <td class="p-3 font-extrabold text-slate-900">${r.location}</td>
+                    <td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-bold text-slate-900">${r.totalAbha.toLocaleString("en-IN")}</td>
+                    <td class="p-3 text-right font-extrabold ${clr}">${p}%</td>
+                    <td class="p-3 text-right font-semibold text-amber-700">${r.seeded.toLocaleString("en-IN")}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>`;
+        }
+
+      } else if (meta.mode === "mdsr") {
         valueMode = "deaths";
         kpi3LabelText = "सर्वाधिक मृत्यु रिपोर्ट (Highest)";
         kpi4LabelText = "न्यूनतम मृत्यु रिपोर्ट (Lowest)";
@@ -1838,53 +2136,6 @@
             </tbody>
           </table>`;
 
-      } else if (meta.mode === "abha") {
-        const grp = new Map();
-        filtered.forEach(r => {
-          const key = selBlk === "ALL" ? r.block : (r.sc || r.ashaName);
-          if (!grp.has(key)) grp.set(key, { name: key, pop: 0, created: 0 });
-          const g = grp.get(key);
-          g.pop += Number(r.pop) || 0;
-          g.created += Number(r.created) || 0;
-        });
-        ranked = Array.from(grp.values()).map(g => ({
-          name: g.name,
-          val: g.pop > 0 ? Number(((g.created / g.pop) * 100).toFixed(1)) : 0,
-          subText: `निर्मित: ${g.created.toLocaleString("en-IN")} / ${g.pop.toLocaleString("en-IN")}`
-        })).sort((a, b) => b.val - a.val);
-
-        const totPop = filtered.reduce((s, r) => s + (Number(r.pop) || 0), 0);
-        const totCr = filtered.reduce((s, r) => s + (Number(r.created) || 0), 0);
-        const pct = totPop > 0 ? ((totCr / totPop) * 100).toFixed(1) : "0.0";
-
-        kpi1 = { label: "लक्षित जनसंख्या", val: totPop.toLocaleString("en-IN"), sub: `${filtered.length} आशा क्षेत्र` };
-        kpi2 = { label: "ABHA उपलब्धि %", val: `${pct}%`, sub: `निर्मित ABHA: ${totCr.toLocaleString("en-IN")}` };
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">SC / Sub-Center</th>
-                <th class="p-3">ASHA Name</th><th class="p-3 text-right">Population</th>
-                <th class="p-3 text-right">ABHA Created</th><th class="p-3 text-right">Progress %</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${filtered.slice(0, 300).map((r, i) => {
-                const p = r.pop > 0 ? ((r.created / r.pop) * 100).toFixed(1) : "0.0";
-                return `<tr class="hover:bg-slate-50">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
-                  <td class="p-3 font-semibold">${r.block}</td>
-                  <td class="p-3">${r.sc}</td>
-                  <td class="p-3 font-bold">${r.ashaName}</td>
-                  <td class="p-3 text-right">${r.pop}</td>
-                  <td class="p-3 text-right font-bold text-sky-800">${r.created}</td>
-                  <td class="p-3 text-right font-extrabold">${p}%</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>`;
-
       } else if (meta.mode === "ncd") {
         ranked = filtered.map(u => ({
           name: u.unit,
@@ -2045,7 +2296,7 @@
       document.getElementById("kpi4Sub").textContent = last ? `${fmtVal(last.val)} (${last.subText})` : "—";
 
       const isAllBlocks = selBlk === "ALL";
-      const entityLabel = isAllBlocks ? "Blocks" : (meta.mode === "asha" ? `Sub-Centers (${selBlk})` : `Facilities (${selBlk})`);
+      const entityLabel = isAllBlocks ? "Blocks" : (meta.mode === "asha" ? `Sub-Centers (${selBlk})` : (meta.mode === "abha" ? `Locations (${selBlk})` : `Facilities (${selBlk})`));
 
       const halfCount = Math.min(5, Math.floor(ranked.length / 2));
       const topList = ranked.length === 1 ? ranked : ranked.slice(0, halfCount);
