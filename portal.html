@@ -1129,6 +1129,356 @@
       if (!mod) return meta.mode === "mo_exam" ? DEFAULT_MO_FACILITIES : [];
       if (meta.mode === "jsy" || meta.mode === "abha") return mod.records || [];
       if (meta.mode === "mo_exam") {
+        const recs = mod.records || mod.rows || [];
+        return (recs.length && "facility" in recs[0]) ? recs : DEFAULT_MO_FACILITIES;
+      }
+      if (meta.mode === "ncd") return mod.units || [];
+      return mod.rows || mod.records || [];
+    }
+
+    window.filterByAgeGroup = function(ageName) {
+      const ageSel = document.getElementById("wsDateFilter");
+      if (!ageSel) return;
+      ageSel.value = (ageSel.value === ageName) ? "ALL" : ageName;
+      renderActiveProgram();
+    };
+
+    window.filterByPlace = function(placeName) {
+      const placeSel = document.getElementById("wsPlaceFilter");
+      if (!placeSel) return;
+      placeSel.value = (placeSel.value === placeName) ? "ALL" : placeName;
+      renderActiveProgram();
+    };
+
+    window.filterByCause = function(causeName) {
+      const causeSel = document.getElementById("wsCauseFilter");
+      if (!causeSel) return;
+      causeSel.value = (causeSel.value === causeName) ? "ALL" : causeName;
+      renderActiveProgram();
+    };
+
+    async function initPortal() {
+      try {
+        const snap = await get(ref(db, "asha_portal_v2"));
+        if (snap.exists()) {
+          portalData = snap.val() || {};
+        }
+
+        flatAshaWorkers = [];
+        for (const entry of Object.values(portalData.workers || {})) {
+          toWorkerList(entry).forEach(w => {
+            flatAshaWorkers.push({
+              id: w.id || "",
+              name: w.n || "Unknown",
+              block: (w.b || "Other").trim(),
+              sc: (w.s || "-").trim(),
+              village: (w.v || "-").trim(),
+              total: Number(w.t) || 0,
+              p: w.p || {}
+            });
+          });
+        }
+        if (flatAshaWorkers.length > 0) {
+          document.getElementById("cnt_asha").textContent = flatAshaWorkers.length.toLocaleString("en-IN");
+        }
+
+        const instRows = portalData.mh_inst_delivery?.rows || [];
+        if (instRows.length > 0) {
+          document.getElementById("cnt_mh_inst_delivery").textContent = `${instRows.length}`;
+        }
+
+        const delEkavachRows = portalData.mh_delivery_ekavach?.rows || [];
+        if (delEkavachRows.length > 0) {
+          document.getElementById("cnt_mh_delivery_ekavach").textContent = `${delEkavachRows.length}`;
+        }
+
+        const ancRows = portalData.mh_anc_ekavach?.rows || [];
+        if (ancRows.length > 0) {
+          document.getElementById("cnt_mh_anc_ekavach").textContent = `${ancRows.length}`;
+        }
+
+        const choRows = portalData.tele_cho?.rows || [];
+        const moRows = portalData.tele_mo?.rows || [];
+        const choTc = choRows.reduce((s, r) => s + (Number(r.tc) || 0), 0);
+        const moTc = moRows.reduce((s, r) => s + (Number(r.tc) || 0), 0);
+        if (choTc > 0) document.getElementById("cnt_tele_cho").textContent = `${choTc.toLocaleString("en-IN")}`;
+        if (moTc > 0) document.getElementById("cnt_tele_mo").textContent = `${moTc.toLocaleString("en-IN")}`;
+
+        Object.keys(PROGRAMS).forEach(k => {
+          if (k === "asha") return;
+          const list = getRecordsForProgram(k);
+          const cntEl = document.getElementById(`cnt_${k}`);
+          if (cntEl && list.length) {
+            if (k === "qa") {
+              const cert = list.filter(x => x.status === "Quality Certified").length;
+              cntEl.textContent = `${cert}/${list.length}`;
+            } else {
+              cntEl.textContent = `${list.length}`;
+            }
+          }
+        });
+
+        selectSubProgram("jsy");
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    window.selectSubProgram = function(key) {
+      activeProg = key;
+
+      document.querySelectorAll(".nav-sub-btn").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById(`nav_${key}`);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const fullMdsrBtn = document.getElementById("wsFullMdsrLink");
+      if (fullMdsrBtn) {
+        fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
+      }
+
+      const abhaGrid = document.getElementById("abhaAnalysisGrid");
+      if (abhaGrid) {
+        if (key === "abha") {
+          abhaGrid.classList.remove("hidden");
+          abhaGrid.classList.add("grid");
+        } else {
+          abhaGrid.classList.add("hidden");
+          abhaGrid.classList.remove("grid");
+        }
+      }
+
+      const mdsrGrid = document.getElementById("mdsrAnalysisGrid");
+      if (mdsrGrid) {
+        if (key === "mh_maternal_death") {
+          mdsrGrid.classList.remove("hidden");
+          mdsrGrid.classList.add("grid");
+        } else {
+          mdsrGrid.classList.add("hidden");
+          mdsrGrid.classList.remove("grid");
+        }
+      }
+
+      const cdrGrid = document.getElementById("cdrAnalysisGrid");
+      if (cdrGrid) {
+        if (key === "mh_child_death") {
+          cdrGrid.classList.remove("hidden");
+          cdrGrid.classList.add("grid");
+        } else {
+          cdrGrid.classList.add("hidden");
+          cdrGrid.classList.remove("grid");
+        }
+      }
+
+      if (window.innerWidth < 1024 && !document.getElementById("leftSidebar").classList.contains("-translate-x-full")) {
+        toggleSidebar();
+      }
+
+      const meta = PROGRAMS[key];
+      const catEl = document.getElementById("wsCategoryPill");
+      catEl.textContent = meta.category;
+      catEl.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
+
+      document.getElementById("wsTitle").textContent = meta.title;
+      document.getElementById("wsSubTitle").textContent = meta.sub;
+
+      const legendBar = document.getElementById("wsLegendBar");
+      const chartSub = document.getElementById("wsChartSub");
+      if (meta.mode === "mo_exam") {
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> &ge;200 Examined</span>
+          <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 50–199 Examined</span>
+          <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> &lt;50 Examined</span>
+        `;
+        chartSub.textContent = "ब्लॉक / स्वास्थ्य इकाई-वार Examined Members तुलना (Top से Bottom)";
+      } else if (meta.mode === "mdsr" || meta.mode === "cdr") {
+        const deathLabel = meta.mode === "cdr" ? "शिशु मृत्यु" : "मातृ मृत्यु";
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-700 inline-block"></span> ≥4 Deaths (High)</span>
+          <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 2–3 Deaths</span>
+          <span class="flex items-center gap-1 text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span> 1 Death</span>
+        `;
+        chartSub.textContent = `ब्लॉक-वार कुल ${deathLabel} रिपोर्ट संख्या (अधिकतम से न्यूनतम मृत्यु के क्रम में)`;
+      } else {
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> &gt;85% Best</span>
+          <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 80–85% Moderate</span>
+          <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> &lt;80% Focus</span>
+        `;
+        chartSub.textContent = "QGIS कलर कोड: हरा (>85%), पीला (80–85%), लाल (<80%)";
+      }
+
+      const mod = portalData[meta.dbNode] || {};
+      if (meta.mode === "asha") {
+        const months = (portalData.months || []).join(", ");
+        document.getElementById("wsUpdatedBadge").textContent = months ? `माह: ${months}` : "ASHA Portal Live";
+      } else if (meta.mode === "mo_exam") {
+        document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${mod.fromDate || "01/11/2026"} – ${mod.toDate || "30/11/2026"}`;
+      } else {
+        document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "N/A"}`;
+      }
+
+      const records = getRecordsForProgram(key);
+
+      const dateSel = document.getElementById("wsDateFilter");
+      const placeSel = document.getElementById("wsPlaceFilter");
+      const causeSel = document.getElementById("wsCauseFilter");
+
+      if ((meta.mode === "jsy" || meta.mode === "abha") && records.length) {
+        const dates = Array.from(new Set(records.map(r => r.date).filter(Boolean)));
+        dateSel.innerHTML = dates.map(d => `<option value="${d}">📅 दिनांक: ${d}</option>`).join("");
+        if (mod.latestDate && dates.includes(mod.latestDate)) dateSel.value = mod.latestDate;
+        dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
+        causeSel.classList.add("hidden");
+      } else if (meta.mode === "mo_exam" && mod.history && typeof mod.history === "object") {
+        const hKeys = Object.keys(mod.history).sort().reverse();
+        dateSel.innerHTML = `<option value="LATEST">📅 नवीनतम माह (${mod.monthKey || "Latest"})</option>` +
+          hKeys.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
+        dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
+        causeSel.classList.add("hidden");
+      } else if (meta.mode === "asha" && (portalData.months || []).length) {
+        const months = (portalData.months || []).slice().sort().reverse();
+        dateSel.innerHTML = `<option value="ALL">📅 सभी माह (All Months)</option>` +
+          months.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
+        dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
+        causeSel.classList.add("hidden");
+      } else if (meta.mode === "mdsr") {
+        dateSel.innerHTML = `
+          <option value="ALL">📋 Audit Status: All</option>
+          <option value="Yes">✅ Audited (Yes)</option>
+          <option value="No">⚠️ Pending Audit (No)</option>
+        `;
+        dateSel.classList.remove("hidden");
+        placeSel.classList.add("hidden");
+
+        const causes = Array.from(new Set(records.map(r => r.cause || "Not Specified"))).sort();
+        causeSel.innerHTML = `<option value="ALL">🩺 Cause of Death: All</option>` +
+          causes.map(c => `<option value="${c}">${c}</option>`).join("");
+        causeSel.classList.remove("hidden");
+      } else if (meta.mode === "cdr") {
+        const ageGroups = Array.from(new Set(records.map(r => normalizeCdrAgeGroup(r)))).sort();
+        dateSel.innerHTML = `<option value="ALL">👶 Age Group: All</option>` +
+          ageGroups.map(ag => `<option value="${ag}">${ag}</option>`).join("");
+        dateSel.classList.remove("hidden");
+
+        const places = Array.from(new Set(records.map(r => normalizeCdrPlace(r)))).sort();
+        placeSel.innerHTML = `<option value="ALL">🏥 Place of Death: All</option>` +
+          places.map(pl => `<option value="${pl}">${pl}</option>`).join("");
+        placeSel.classList.remove("hidden");
+
+        const reasons = Array.from(new Set(records.map(r => normalizeCdrReason(r)))).sort();
+        causeSel.innerHTML = `<option value="ALL">🩺 Reason of Death: All</option>` +
+          reasons.map(rs => `<option value="${rs}">${rs}</option>`).join("");
+        causeSel.classList.remove("hidden");
+      } else {
+        dateSel.classList.add("hidden");
+        placeSel.classList.add("hidden");
+        causeSel.classList.add("hidden");
+      }
+
+      const blocks = Array.from(new Set(records.map(r => {
+        if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
+        if (meta.mode === "mo_exam") return String(r.block || r.location || "").trim();
+        const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
+        const rawB = String(r[blockField] || "").trim();
+        return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+      }).filter(Boolean))).sort();
+
+      const sel = document.getElementById("wsBlockFilter");
+      sel.disabled = false;
+      sel.innerHTML = `<option value="ALL">All ${blocks.length || 12} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
+        blocks.map(b => `<option value="${b}">${b}</option>`).join("");
+
+      if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
+        const officerNorm = normalizeAyodhyaBlock(savedOfficer.block);
+        const m = blocks.find(b => b.toLowerCase() === savedOfficer.block.toLowerCase() || b.toLowerCase().includes(officerNorm.toLowerCase()));
+        if (m) { sel.value = m; sel.disabled = true; }
+      }
+
+      renderActiveProgram();
+    };
+
+    window.renderActiveProgram = function() {
+      const meta = PROGRAMS[activeProg];
+      let records = getRecordsForProgram(activeProg);
+      const selDate = document.getElementById("wsDateFilter").value;
+      const selPlace = document.getElementById("wsPlaceFilter").value;
+      const selCause = document.getElementById("wsCauseFilter").value;
+      const selBlk = document.getElementById("wsBlockFilter").value;
+      const searchQ = document.getElementById("wsSearchInput").value.trim().toLowerCase();
+
+      if (meta.mode === "mo_exam" && selDate && selDate !== "LATEST") {
+        const histNode = portalData.mo_performance?.history?.[selDate];
+        if (histNode && Array.isArray(histNode.records)) {
+          records = histNode.records;
+          if (histNode.fromDate && histNode.toDate) {
+            document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${histNode.fromDate} – ${histNode.toDate}`;
+          }
+        }
+      }
+
+      if (!records.length) {
+        document.getElementById("kpi1Val").textContent = "0";
+        document.getElementById("kpi2Val").textContent = "—";
+        document.getElementById("kpi3Val").textContent = "—";
+        document.getElementById("kpi4Val").textContent = "—";
+        document.getElementById("wsTop5List").innerHTML = `<p class="p-4 text-xs text-slate-400">इस सब-प्रोग्राम की रिपोर्ट <b>admin.html</b> से अपलोड करें।</p>`;
+        document.getElementById("wsPoor5List").innerHTML = `<p class="p-4 text-xs text-slate-400">डेटा अपलोड होते ही विवरण स्वतः दिखने लगेगा।</p>`;
+        document.getElementById("wsTableContainer").innerHTML = `<p class="p-8 text-center text-xs text-slate-500">अभी <b>${meta.title}</b> के लिए डेटा अपलोड नहीं किया गया है।</p>`;
+        document.getElementById("wsRowCount").textContent = "0 Rows";
+        if (wsChart) wsChart.destroy();
+        return;
+      }
+
+      if ((meta.mode === "jsy" || meta.mode === "abha") && selDate) {
+        records = records.filter(r => r.date === selDate);
+      } else if (meta.mode === "mdsr") {
+        if (selDate && selDate !== "ALL") {
+          records = records.filter(r => String(r.audit || "").toLowerCase() === selDate.toLowerCase());
+        }
+        if (selCause && selCause !== "ALL") {
+          records = records.filter(r => (r.cause || "Not Specified") === selCause);
+        }
+      } else if (meta.mode === "cdr") {
+        if (selDate && selDate !== "ALL") {
+          records = records.filter(r => normalizeCdrAgeGroup(r) === selDate);
+        }
+        if (selPlace && selPlace !== "ALL") {
+          records = records.filter(r => normalizeCdrPlace(r) === selPlace);
+        }
+        if (selCause && selCause !== "ALL") {
+          records = records.filter(r => normalizeCdrReason(r) === selCause);
+        }
+      }
+
+      const filtered = records.filter(r => {
+        let b = "";
+        if (meta.mode === "abha") {
+          b = normalizeAyodhyaBlock(r.b || r.block || "");
+        } else if (meta.mode === "mo_exam") {
+          b = String(r.block || r.location || "").trim();
+        } else {
+          const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
+          const rawB = String(r[blockField] || "").trim();
+          b = meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
+        }
+        if (selBlk !== "ALL" && b.toLowerCase() !== selBlk.toLowerCase()) return false;
+        if (searchQ && !Object.values(r).join(" ").toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+      currentExportRows = filtered;
+
+      let ranked = [];
+      let valueMode = "pct";
+      let kpi1 = { label: "कुल रिकॉर्ड", val: filtered.length, sub: "" };
+      let kpi2 = { label: "जनपद औसत", val: "0%", sub: "" };
+      let kpi3LabelText = "सर्वश्रेष्ठ (Top)";
+      let kpi4LabelText = "सुधार की आवश्यकता (Lowest)";
+      let tableHtml = "";
+
+      if (meta.mode === "mo_exam") {
         valueMode = "count_exam";
         currentExportRows = filtered.map(r => ({
           "S.N.": r.sn,
