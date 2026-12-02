@@ -13,7 +13,7 @@
 <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
 <div>
 <h1 class="text-base sm:text-xl font-bold">NHM अयोध्या — Master Data Uploader &amp; Control</h1>
-<p class="text-[11px] sm:text-xs text-slate-300">ASHA Payment, JSY, ABHA, Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, MO Examination, RBSK, QA, Tele Consultation</p>
+<p class="text-[11px] sm:text-xs text-slate-300">ASHA Payment, JSY, ABHA, Institutional Delivery, e-Kavach Delivery, ANC, MDSR, CDR, NCD, MO Examination, RBSK, QA, Tele Consultation &amp; Restricted HR</p>
 </div>
 <div class="flex flex-wrap gap-2 w-full sm:w-auto">
 <a href="abha.html" class="flex-1 sm:flex-initial text-center px-3 py-2 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg">
@@ -121,7 +121,7 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <section class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-rose-200 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
 <div>
-<h2 class="text-sm sm:text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (MO Examination, e-Kavach Delivery, ANC, Institutional Delivery, MDSR, CDR, NCD, QA, RBSK, Tele Consultation)</h2>
+<h2 class="text-sm sm:text-base font-bold text-rose-950">4. अन्य कार्यक्रम डेटा अपलोड (MO Examination, Tele Consultation, e-Kavach Delivery, ANC, HMIS, MDSR, CDR, NCD, QA, RBSK)</h2>
 <p class="text-[11px] text-slate-500 mt-0.5">Program Review Portal के सभी मॉड्यूल के लिए मासिक/साप्ताहिक Excel (.xlsx) अपलोड करें</p>
 </div>
 <span class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">
@@ -153,7 +153,7 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:ro
 </div>
 </div>
 
-<!-- Tele Consultation Options (CUMULATIVE REPLACE + WORKING DAYS) -->
+<!-- Tele Consultation Options -->
 <div id="teleDateWrap" class="hidden p-3.5 bg-sky-50 border border-sky-200 rounded-lg space-y-3">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
 <div>
@@ -168,13 +168,13 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:ro
 <input type="date" id="teleReportDate" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
 </div>
 <div>
-<label for="teleHolidayCount" class="block text-xs font-bold text-sky-950 mb-1">🏖️ इस अवधि में सरकारी छुट्टियाँ (रविवार के अलावा)</label>
+<label for="teleHolidayCount" class="block text-xs font-bold text-sky-950 mb-1">🏖️ सरकारी छुट्टियाँ (रविवार के अलावा)</label>
 <input type="number" id="teleHolidayCount" min="0" max="15" value="0"
 class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
 </div>
 </div>
 <div class="text-[11px] text-sky-900 bg-white/80 px-3 py-2 rounded border border-sky-200">
-🔄 <strong>Working Days औसत नियम:</strong> सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए सभी <b>रविवार (Sundays)</b> व ऊपर दर्ज <b>सरकारी छुट्टियों</b> को स्वतः घटाकर केवल <b>Working Days</b> के आधार पर सटीक <b>Avg TC / Day</b> निकालेगा।
+🔄 <strong>Working Days औसत नियम:</strong> सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए सभी <b>रविवार (Sundays)</b> व दर्ज <b>सरकारी छुट्टियों</b> को स्वतः घटाकर केवल <b>Working Days</b> से औसत निकालेगा और पुरानी फ़ाइल को Replace कर देगा।
 </div>
 </div>
 
@@ -199,10 +199,58 @@ class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-
 </div>
 </section>
 
-<!-- SECTION 5: RESET FORGOTTEN 6-DIGIT ASHA PIN -->
+<!-- SECTION 4B: HUMAN RESOURCE (HR) UPLOADER & ACCESS CONTROL (RESTRICTED) -->
+<section class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-purple-300 space-y-4">
+  <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] bg-purple-900 text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase">Restricted Module</span>
+        <h2 class="text-sm sm:text-base font-bold text-purple-950">5. Human Resource (HR) मास्टर डेटा अपलोड एवं एक्सेस नियंत्रण</h2>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-0.5">सीधे eHRMS से डाउनलोड की गई <b>Report_DD-MM-YYYY.xlsx</b> (EmployeeDataReport) फ़ाइल अपलोड करें — सभी कॉलम स्वतः पढ़े जाएंगे।</p>
+    </div>
+    <button id="clearHrDataBtn" type="button" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-lg">
+      🗑 HR डेटा साफ़ करें
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1">HR eHRMS Excel फ़ाइल चुनें (.xlsx)</label>
+      <input type="file" id="hrFileInput" accept=".xlsx,.xls,.csv"
+        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-800 hover:file:bg-purple-100" />
+    </div>
+    <button id="uploadHrBtn" type="button" class="w-full py-2.5 bg-purple-800 hover:bg-purple-900 text-white text-xs font-bold rounded-lg shadow">
+      🔒 HR डेटा अपलोड एवं सेव करें ↑
+    </button>
+  </div>
+
+  <div id="hrStatus" class="p-3 bg-purple-50/60 rounded-lg text-xs text-purple-950 border border-purple-200">
+    HR डेटाबेस स्थिति जाँची जा रही है...
+  </div>
+
+  <!-- AUTHORIZATION CONTROL PANEL -->
+  <div class="pt-3 border-t border-slate-100 space-y-2.5">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <h3 class="text-xs font-extrabold text-slate-800">🛡️ HR डैशबोर्ड देखने के लिए अधिकृत अधिकारी (Authorized Viewers Only)</h3>
+      <span class="text-[11px] text-slate-500">केवल आप (Admin) और यहाँ चुने गए अधिकारी ही HR टैब देख सकेंगे</span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <select id="hrAuthOfficerSelect" class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50">
+        <option value="">-- अधिकारी चुनें जिसे HR एक्सेस देना है --</option>
+      </select>
+      <button id="grantHrAccessBtn" type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg">
+        ✅ एक्सेस दें (Authorize)
+      </button>
+    </div>
+    <div id="hrAuthorizedList" class="flex flex-wrap gap-2 pt-1"></div>
+  </div>
+</section>
+
+<!-- SECTION 6: RESET FORGOTTEN 6-DIGIT ASHA PIN -->
 <section class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-amber-200 flex flex-col sm:flex-row flex-wrap justify-between items-stretch sm:items-center gap-3">
 <div>
-<h2 class="text-sm font-bold text-amber-900">5. भूला हुआ 6-अंकों का ASHA PIN रीसेट करें (डिफ़ॉल्ट 123456)</h2>
+<h2 class="text-sm font-bold text-amber-900">6. भूला हुआ 6-अंकों का ASHA PIN रीसेट करें (डिफ़ॉल्ट 123456)</h2>
 <p class="text-xs text-slate-500">आशा कार्यकर्ता द्वारा अपना PIN भूल जाने पर यहाँ से रीसेट करें</p>
 </div>
 <div class="flex items-center gap-2">
@@ -360,7 +408,6 @@ return { iso: `${yyyy}-${mm}-${dd}`, ddmmyyyy: `${dd}-${mm}-${yyyy}` };
 return null;
 }
 
-// 21 तारीख से रिपोर्ट दिनांक के बीच Total Days, Sundays और Working Days निकालें
 function get21To20CycleWithWorkingDays(isoDateStr, holidayCount = 0) {
 const parts = String(isoDateStr || "").split("-").map(Number);
 if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
@@ -400,16 +447,7 @@ cursor.setUTCDate(cursor.getUTCDate() + 1);
 const holidays = Math.max(0, Number(holidayCount) || 0);
 const workingDays = Math.max(1, totalCalendarDays - sundayCount - holidays);
 
-return {
-id: `${startIso}_to_${endIso}`,
-startIso,
-endIso,
-label,
-totalCalendarDays,
-sundayCount,
-holidays,
-workingDays
-};
+return { id: `${startIso}_to_${endIso}`, startIso, endIso, label, totalCalendarDays, sundayCount, holidays, workingDays };
 }
 
 function formatHmisMonthLabel(raw) {
@@ -720,7 +758,191 @@ document.getElementById("newProgramStatus").innerHTML = `
 </div>
 `;
 }
+refreshHrAdminPanel();
 }
+
+// ================= HR UPLOADER (eHRMS EmployeeDataReport) & AUTHORIZATION =================
+async function refreshHrAdminPanel() {
+  const hrSnap = await get(child(rootRef, "hr_analytics"));
+  const statusBox = document.getElementById("hrStatus");
+  if (hrSnap.exists()) {
+    const val = hrSnap.val();
+    const rows = val.rows || [];
+    const active = rows.filter(r => r.status === "Active").length;
+    const resigned = rows.filter(r => r.status === "Resigned").length;
+    const sbPending = rows.filter(r => r.status === "Active" && r.sbStatus !== "Verified").length;
+    statusBox.innerHTML = `✅ <strong>HR मास्टर सक्रिय (${val.reportDate || val.updatedAt}):</strong> कुल रिकॉर्ड: <strong>${rows.length}</strong> (Active: <strong class="text-emerald-700">${active}</strong> | Resigned: <strong class="text-rose-700">${resigned}</strong> | Service Book Unverified: <strong class="text-amber-800">${sbPending}</strong>)`;
+  } else {
+    statusBox.textContent = "⚪ अभी कोई HR डेटा अपलोड नहीं है।";
+  }
+
+  const offSnap = await get(child(rootRef, "officers"));
+  const sel = document.getElementById("hrAuthOfficerSelect");
+  const listWrap = document.getElementById("hrAuthorizedList");
+  if (!offSnap.exists()) return;
+
+  const officers = offSnap.val() || {};
+  sel.innerHTML = `<option value="">-- अधिकारी चुनें जिसे HR एक्सेस देना है --</option>`;
+  const authBadges = [`<span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">👑 Admin (Permanent)</span>`];
+
+  for (const [key, o] of Object.entries(officers)) {
+    const label = `${o.name || key} (${o.block || "District"})`;
+    if (o.hrAccess) {
+      authBadges.push(`
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-[11px] font-bold">
+          ✅ ${label}
+          <button type="button" onclick="revokeHrAccess('${key}')" class="text-rose-600 hover:text-rose-800 font-black ml-1" title="हटाएं">✕</button>
+        </span>
+      `);
+    } else {
+      sel.innerHTML += `<option value="${key}">${label}</option>`;
+    }
+  }
+  listWrap.innerHTML = authBadges.join("");
+}
+
+document.getElementById("grantHrAccessBtn").addEventListener("click", async () => {
+  const key = document.getElementById("hrAuthOfficerSelect").value;
+  if (!key) return alert("कृपया पहले सूची से किसी अधिकारी को चुनें।");
+  await update(child(rootRef, `officers/${key}`), { hrAccess: true });
+  refreshHrAdminPanel();
+  alert("✅ अधिकारी को HR डैशबोर्ड देखने की अनुमति दे दी गई है।");
+});
+
+window.revokeHrAccess = async function(key) {
+  if (!confirm("क्या आप इस अधिकारी से HR डैशबोर्ड देखने की अनुमति वापस लेना चाहते हैं?")) return;
+  await update(child(rootRef, `officers/${key}`), { hrAccess: false });
+  refreshHrAdminPanel();
+};
+
+document.getElementById("clearHrDataBtn").addEventListener("click", async () => {
+  if (!confirm("क्या आप वाकई HR मास्टर डेटा साफ़ करना चाहते हैं?")) return;
+  await remove(child(rootRef, "hr_analytics"));
+  refreshHrAdminPanel();
+});
+
+document.getElementById("uploadHrBtn").addEventListener("click", async () => {
+  const file = document.getElementById("hrFileInput").files[0];
+  if (!file) return alert("कृपया पहले HR Excel फ़ाइल चुनें।");
+
+  const btn = document.getElementById("uploadHrBtn");
+  btn.disabled = true;
+  btn.textContent = "eHRMS HR डेटा प्रोसेस हो रहा है...";
+
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array", raw: true });
+    const sheetName = wb.SheetNames.includes("EmployeeDataReport") ? "EmployeeDataReport" : wb.SheetNames[0];
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+    let reportDate = "";
+    for (let r = 0; r < Math.min(4, aoa.length); r++) {
+      const m = String(aoa[r][0] || "").match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+      if (m) { reportDate = m[1]; break; }
+    }
+
+    let headerIdx = aoa.findIndex(r =>
+      r.some(c => /employee\s*name/i.test(String(c).trim())) &&
+      r.some(c => /ehrms\s*code/i.test(String(c).trim()))
+    );
+    if (headerIdx === -1) headerIdx = 3;
+
+    const headers = aoa[headerIdx].map(h => String(h || "").trim());
+    const colIdx = (rx) => headers.findIndex(h => rx.test(h));
+
+    const idxDist = colIdx(/posting\s*district/i);
+    const idxPlace = colIdx(/place\s*of\s*posting/i);
+    const idxOfficeCode = colIdx(/office\s*code/i);
+    const idxDesig = colIdx(/^designation$/i);
+    const idxName = colIdx(/employee\s*name/i);
+    const idxEhrms = colIdx(/ehrms\s*code/i);
+    const idxType = colIdx(/^type$/i);
+    const idxGender = colIdx(/^gender$/i);
+    const idxDob = colIdx(/^dob$/i);
+    const idxFather = colIdx(/father\s*name/i);
+    const idxHomeDist = colIdx(/home\s*district/i);
+    const idxCadre = colIdx(/^cadre$/i);
+    const idxDoj = colIdx(/date\s*of\s*joining/i);
+    const idxTenure = colIdx(/service\s*tenure/i);
+    const idxDor = colIdx(/date\s*of\s*retirement/i);
+    const idxStatus = colIdx(/^status$/i);
+    const idxQual = colIdx(/^qualification$/i);
+    const idxSpec = colIdx(/^specialization$/i);
+    const idxSb = colIdx(/service\s*book\s*status/i);
+    const idxProg = colIdx(/program-subprogram/i);
+    const idxEmpStatus = colIdx(/^empstatus$/i);
+    const idxSubCat = colIdx(/^subcategory$/i);
+
+    const hrRows = [];
+    for (let i = headerIdx + 1; i < aoa.length; i++) {
+      const r = aoa[i] || [];
+      const empName = String(r[idxName] || "").trim();
+      const desig = String(r[idxDesig] || "").trim();
+      if (!empName && !desig) continue;
+
+      const dobStr = formatFullDateCell(r[idxDob]);
+      const dojStr = formatFullDateCell(r[idxDoj]);
+      const dorStr = formatFullDateCell(r[idxDor]);
+      const dobObj = parseDmyDateObj(r[idxDob]);
+      const dojObj = parseDmyDateObj(r[idxDoj]);
+      const dorObj = parseDmyDateObj(r[idxDor]);
+
+      const age = dobObj ? Number(((Date.now() - dobObj.getTime()) / (365.25 * 86400 * 1000)).toFixed(1)) : 0;
+      const tenure = Number(r[idxTenure]) || 0;
+
+      const anomalies = [];
+      if (dobObj && dojObj && dojObj.getFullYear() - dobObj.getFullYear() < 18) anomalies.push("DOJ < 18 Yrs Age");
+      if (tenure > 35) anomalies.push(`High Tenure (${tenure}y)`);
+      if (dorObj && dorObj.getFullYear() < 2026) anomalies.push(`Past DOR (${dorStr})`);
+      if (age > 65 && String(r[idxStatus]).trim() === "Active") anomalies.push(`Age > 65 (${age}y)`);
+
+      hrRows.push({
+        sn: hrRows.length + 1,
+        district: String(r[idxDist] || "AYODHYA").trim(),
+        place: String(r[idxPlace] || "-").trim(),
+        officeCode: String(r[idxOfficeCode] || "-").trim(),
+        designation: desig || "Other",
+        empName: empName || "Unknown",
+        ehrms: String(r[idxEhrms] || "-").trim(),
+        empType: String(r[idxType] || "CONTRACTUAL").trim(),
+        gender: String(r[idxGender] || "-").trim(),
+        dob: dobStr,
+        age,
+        fatherName: String(r[idxFather] || "-").trim(),
+        homeDistrict: String(r[idxHomeDist] || "-").trim(),
+        cadre: String(r[idxCadre] || "Unassigned").trim() || "Unassigned",
+        doj: dojStr,
+        tenure,
+        dor: dorStr,
+        status: String(r[idxStatus] || "Active").trim(),
+        qualification: String(r[idxQual] || "-").trim(),
+        specialization: String(r[idxSpec] || "-").trim(),
+        sbStatus: String(r[idxSb] || "Not Prepared").trim(),
+        program: String(r[idxProg] || "Unassigned").trim() || "Unassigned",
+        empStatus: String(r[idxEmpStatus] || "-").trim(),
+        subCategory: String(r[idxSubCat] || "Other").trim(),
+        anomaly: anomalies.join(" | ")
+      });
+    }
+
+    if (!hrRows.length) throw new Error("फ़ाइल में EmployeeDataReport रिकॉर्ड नहीं मिले।");
+
+    await set(child(rootRef, "hr_analytics"), {
+      updatedAt: new Date().toLocaleString("hi-IN"),
+      reportDate: reportDate || file.name,
+      fileName: file.name,
+      rows: hrRows
+    });
+
+    refreshHrAdminPanel();
+    alert(`✅ HR मास्टर डेटा अपलोड सफल!\nकुल रिकॉर्ड: ${hrRows.length}\nActive: ${hrRows.filter(x => x.status === "Active").length} | Resigned: ${hrRows.filter(x => x.status === "Resigned").length}`);
+  } catch (err) {
+    alert("❌ HR अपलोड त्रुटि: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔒 HR डेटा अपलोड एवं सेव करें ↑";
+  }
+});
 
 // 1. ASHA Upload
 document.getElementById("uploadCsvBtn").addEventListener("click", async () => {
@@ -986,7 +1208,6 @@ alert(`✅ MO Examination अपलोड सफल! माह: ${Array.from(upl
 return;
 }
 
-// CUMULATIVE REPLACE + WORKING DAYS (EXCLUDING SUNDAYS & HOLIDAYS)
 if (prog === "tele_consultation") {
 const targetFile = files[files.length - 1];
 let teleRole = document.getElementById("teleRoleSelect")?.value || "tele_cho";
@@ -1007,7 +1228,7 @@ parsedDate = parseFlexibleDate(rowDateRaw);
 }
 
 if (!parsedDate || !parsedDate.iso) {
-throw new Error(`फ़ाइल "${targetFile.name}" में दिनांक नहीं मिली! कृपया फ़ाइल के नाम में दिनांक रखें (जैसे CHO_01-12-2026.xlsx) या ऊपर दिनांक चुनें।`);
+throw new Error(`फ़ाइल "${targetFile.name}" में दिनांक नहीं मिली! कृपया फ़ाइल के नाम में दिनांक रखें या ऊपर दिनांक चुनें।`);
 }
 
 if (rawJson.length > 0) {
@@ -1069,14 +1290,12 @@ refreshStatus();
 alert(
 `✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} संचयी डेटा Replace सफल!\n` +
 `📅 अवधि: ${activeCycle.startIso.split("-").reverse().join("-")} से ${displayDate} तक\n` +
-`🗓️ कुल दिन: ${activeCycle.totalCalendarDays} | रविवार: ${activeCycle.sundayCount} | छुट्टियाँ: ${activeCycle.holidays}\n` +
 `✅ प्रभावी Working Days: ${activeCycle.workingDays} दिन\n` +
 `📊 कुल संचयी TC: ${totalUploadedTC.toLocaleString("en-IN")}`
 );
 return;
 }
 
-// Rest of programs remain unchanged
 if (prog === "mh_maternal_death") {
 const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
 const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
