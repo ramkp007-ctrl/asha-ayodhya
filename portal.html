@@ -11,6 +11,7 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
@@ -157,6 +158,13 @@
       <!-- COLLAPSIBLE NAVIGATION TREE -->
       <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 text-xs">
 
+        <!-- 0. DISTRICT OVERVIEW -->
+        <button onclick="selectSubProgram('overview')" id="nav_overview"
+          class="nav-sub-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-teal-950/60 border border-teal-700/50 font-extrabold text-teal-200 hover:bg-teal-900 hover:text-white transition text-left">
+          <span>📊 0. District Overview</span>
+          <span class="text-[10px] bg-teal-500/20 text-teal-200 px-1.5 py-0.5 rounded font-bold">ALL</span>
+        </button>
+
         <!-- 1. MATERNAL HEALTH -->
         <div class="rounded-xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
           <button onclick="toggleAccordion('grp_maternal', 'arr_maternal')"
@@ -288,7 +296,7 @@
           </div>
         </div>
 
-        <!-- 6. HUMAN RESOURCE (ALWAYS VISIBLE IN SIDEBAR, ACCESS VERIFIED ON CLICK) -->
+        <!-- 6. HUMAN RESOURCE (RESTRICTED ACCESS ON CLICK) -->
         <button onclick="selectSubProgram('hr_dashboard')" id="nav_hr_dashboard"
           class="nav-sub-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-purple-950/90 border border-purple-600/70 font-extrabold text-purple-200 hover:bg-purple-900 hover:text-white transition text-left shadow-sm">
           <span class="flex items-center gap-1.5">🔒 6. Human Resource (HR)</span>
@@ -302,8 +310,8 @@
         <a href="admin.html" class="w-full flex items-center justify-center gap-1.5 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold rounded-xl shadow transition">
           ⚙️ Master Admin Upload
         </a>
-        <a href="index.html" class="w-full flex items-center justify-center gap-1.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-teal-300 text-xs font-bold rounded-xl transition">
-          👩‍⚕️ ASHA Worker Portal ↗
+        <a href="qr-menu.html" class="w-full flex items-center justify-center gap-1.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-xl transition">
+          📱 QR Program Menu ↗
         </a>
         <button onclick="logoutPortal()" class="w-full py-1.5 bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-bold rounded-xl transition">
           Logout
@@ -326,18 +334,24 @@
 
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span id="wsCategoryPill" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                  1. Maternal Health
+                <span id="wsCategoryPill" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                  0. District Overview
                 </span>
-                <h2 id="wsTitle" class="text-sm sm:text-xl font-extrabold text-slate-900 leading-snug">JSY Payment — ब्लॉक एवं इकाई-वार समीक्षा</h2>
+                <h2 id="wsTitle" class="text-sm sm:text-xl font-extrabold text-slate-900 leading-snug">NHM अयोध्या — समग्र कार्यक्रम समीक्षा डैशबोर्ड</h2>
               </div>
-              <p id="wsSubTitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">संस्थागत प्रसव सत्यापन, MOIC स्वीकृति एवं भुगतान प्रगति</p>
+              <p id="wsSubTitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">सभी स्वास्थ्य कार्यक्रमों की रीयल-टाइम प्रगति एवं प्रमुख संकेतक</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <button onclick="downloadOnePagerPng()" id="btnOnePagerSlide" class="no-print px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1">
+              📸 One-Pager Slide
+            </button>
+            <button onclick="exportHrCorrectionExcel()" id="btnHrCorrections" class="hidden no-print px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
+              🚨 eHRMS Correction Excel
+            </button>
             <a href="mdsr-dashboard.html" id="wsFullMdsrLink" class="hidden no-print px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
-              📊 Full MDSR Dashboard ↗
+              📊 Full MDSR ↗
             </a>
             <span id="wsUpdatedBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
               अपडेट: —
@@ -349,223 +363,263 @@
         </div>
       </header>
 
-      <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1 w-full">
+      <main id="captureSlideZone" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1 w-full">
 
-        <!-- FILTER & THRESHOLD LEGEND BAR -->
-        <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 no-print">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2">
-            <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900">
-            </select>
-
-            <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900">
-              <option value="ALL">🏥 Place of Death: All</option>
-            </select>
-
-            <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900">
-              <option value="ALL">🩺 Cause of Death: All</option>
-            </select>
-
-            <select id="wsBlockFilter" onchange="renderActiveProgram()" class="w-full lg:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800">
-              <option value="ALL">All 11 Blocks (जनपद अयोध्या)</option>
-            </select>
-
-            <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
-              <input type="text" id="wsSearchInput" oninput="renderActiveProgram()" placeholder="🔍 ब्लॉक, इकाई या नाम खोजें..."
-                class="flex-1 lg:w-52 px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50" />
-
-              <button onclick="exportActiveExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition whitespace-nowrap">
-                ⬇️ Excel
-              </button>
-            </div>
-          </div>
-
-          <div id="wsLegendBar" class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] font-bold pt-2 border-t border-slate-100 lg:pt-0 lg:border-t-0">
-            <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> &gt;85% Best</span>
-            <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 80–85% Moderate</span>
-            <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> &lt;80% Focus</span>
-          </div>
-        </div>
-
-        <!-- 4 DYNAMIC KPI CARDS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-teal-600"></div>
-            <div id="kpi1Label" class="text-[11px] sm:text-xs font-bold text-slate-500">कुल इकाइयां / Blocks</div>
-            <div id="kpi1Val" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
-            <div id="kpi1Sub" class="text-[11px] text-slate-500 mt-0.5">—</div>
-          </div>
-
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
-            <div id="kpi2Label" class="text-[11px] sm:text-xs font-bold text-slate-500">जनपद औसत / कुल प्रगति</div>
-            <div id="kpi2Val" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">0</div>
-            <div id="kpi2Sub" class="text-[11px] text-indigo-600 mt-0.5">—</div>
-          </div>
-
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-            <div id="kpi3Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सर्वश्रेष्ठ (Top)</div>
-            <div id="kpi3Val" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 truncate">—</div>
-            <div id="kpi3Sub" class="text-[11px] text-emerald-600 mt-0.5">—</div>
-          </div>
-
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
-            <div id="kpi4Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सुधार की आवश्यकता (Lowest)</div>
-            <div id="kpi4Val" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate">—</div>
-            <div id="kpi4Sub" class="text-[11px] text-rose-600 mt-0.5">—</div>
-          </div>
-        </div>
-
-        <!-- HR DEEP ANALYTICAL PANEL -->
-        <div id="hrAnalysisGrid" class="hidden grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-purple-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🩺 संवर्ग-वार (Cadre &amp; Attrition)</h3>
-              <span class="text-[10px] text-purple-200">Click to Filter</span>
-            </div>
-            <div id="hrCadreBox" class="p-3 space-y-2 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🏥 सुविधा स्तर (Facility SubCategory)</h3>
-              <span class="text-[10px] text-indigo-200">Sub Center / CHC / PHC / DH</span>
-            </div>
-            <div id="hrFacilityTierBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">📒 Service Book, Program &amp; Data Audit</h3>
-              <span class="text-[10px] text-amber-200">Compliance &amp; Alerts</span>
-            </div>
-            <div id="hrComplianceBox" class="p-3.5 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- ABHA NEW FORMAT ANALYSIS PANEL -->
-        <div id="abhaAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-blue-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">👨‍👩‍👧‍👦 पंजीकृत परिवार (Family Cohorts)</h3>
-              <span class="text-[10px] text-blue-200">VHIR / RI / SM</span>
-            </div>
-            <div id="abhaFamilyBox" class="p-3.5 space-y-2.5 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">📱 Offline vs Online ABHA Split</h3>
-              <span class="text-[10px] text-indigo-200">Creation Mode</span>
-            </div>
-            <div id="abhaModeBox" class="p-3.5 space-y-2.5 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🔗 Seeded ABHA &amp; Pending Gap</h3>
-              <span class="text-[10px] text-amber-200">Coverage Status</span>
-            </div>
-            <div id="abhaSeededBox" class="p-3.5 space-y-2.5 text-xs"></div>
-          </div>
-        </div>
-
-        <!-- MDSR CLINICAL ANALYSIS PANEL -->
-        <div id="mdsrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🩺 मृत्यु का कारण (Cause of Death)</h3>
-              <span class="text-[10px] text-rose-200">Click to Filter</span>
-            </div>
-            <div id="mdsrCauseBox" class="p-3 space-y-2 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🏥 मृत्यु का स्थान (Place of Death)</h3>
-              <span class="text-[10px] text-indigo-200">Facility / Transit / Home</span>
-            </div>
-            <div id="mdsrPlaceBox" class="p-3 space-y-2.5 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">⏱️ मृत्यु का समय (When Death Occurred)</h3>
-              <span class="text-[10px] text-amber-200">Stage Breakdown</span>
-            </div>
-            <div id="mdsrTimingBox" class="p-3 space-y-2.5 text-xs"></div>
-          </div>
-        </div>
-
-        <!-- CDR CLINICAL ANALYSIS PANEL -->
-        <div id="cdrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">👶 आयु वर्ग (Age Group Breakdown)</h3>
-              <span class="text-[10px] text-indigo-200">Click to Filter</span>
-            </div>
-            <div id="cdrAgeBox" class="p-3 space-y-2 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-sky-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🏥 मृत्यु का स्थान (Place of Death)</h3>
-              <span class="text-[10px] text-sky-200">Click to Filter</span>
-            </div>
-            <div id="cdrPlaceBox" class="p-3 space-y-2.5 text-xs"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
-              <h3 class="text-xs font-extrabold">🩺 मृत्यु का कारण (Reason of Death)</h3>
-              <span class="text-[10px] text-rose-200">Click to Filter</span>
-            </div>
-            <div id="cdrReasonBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- NON-OVERLAPPING TOP & POOR COMPARISON BOXES -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-700 text-white flex justify-between items-center">
-              <h3 id="wsTop5Title" class="text-xs font-extrabold tracking-wide">🏆 Top 5 Blocks (सर्वश्रेष्ठ प्रदर्शन)</h3>
-              <span id="wsTop5Badge" class="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">Best Performers</span>
-            </div>
-            <div id="wsTop5List" class="divide-y divide-slate-100 p-2.5"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-gradient-to-r from-rose-800 to-rose-700 text-white flex justify-between items-center">
-              <h3 id="wsPoor5Title" class="text-xs font-extrabold tracking-wide">⚠️ Poor 5 Blocks (न्यूनतम प्रदर्शन)</h3>
-              <span id="wsPoor5Badge" class="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">Needs Focus</span>
-            </div>
-            <div id="wsPoor5List" class="divide-y divide-slate-100 p-2.5"></div>
-          </div>
-        </div>
-
-        <!-- THRESHOLD COLOR-CODED DATA-LABELED CHART -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <!-- 0. DISTRICT OVERVIEW SCORECARD SECTION -->
+        <section id="overviewSection" class="hidden space-y-5">
+          <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white p-5 rounded-2xl shadow-md flex flex-wrap justify-between items-center gap-4">
             <div>
-              <h3 id="wsChartTitle" class="text-sm font-extrabold text-slate-800">📊 तुलनात्मक चार्ट (Top से Bottom)</h3>
-              <p id="wsChartSub" class="text-[11px] text-slate-500">QGIS कलर कोड: हरा (&gt;85%), पीला (80–85%), लाल (&lt;80%)</p>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-teal-400/20 text-teal-200 px-2.5 py-0.5 rounded-full">District Review Meeting Mode</span>
+              <h3 class="text-lg sm:text-xl font-extrabold mt-1">जनपद अयोध्या — समग्र स्वास्थ्य कार्यक्रम स्कोरकार्ड</h3>
+              <p class="text-xs text-slate-300 mt-0.5">किसी भी कार्यक्रम कार्ड पर क्लिक करके उसका विस्तृत ब्लॉक-वार एवं इकाई-वार विश्लेषण खोलें</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-teal-300 font-bold">11 Rural Blocks + Urban + 8 FRUs</div>
+              <div class="text-[11px] text-slate-400">Live Synced with Master Admin</div>
             </div>
           </div>
-          <div class="overflow-x-auto pb-1">
-            <div id="wsChartBox" style="height: 290px; min-width: 100%;">
-              <canvas id="wsBarChart"></canvas>
-            </div>
-          </div>
-        </div>
 
-        <!-- DETAILED DATA TABLE -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-            <h3 id="wsTableTitle" class="text-xs sm:text-sm font-extrabold text-slate-800">📋 विस्तृत ब्लॉक एवं इकाई-वार तालिका</h3>
-            <span id="wsRowCount" class="text-[11px] sm:text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">0 Rows</span>
+          <div id="overviewCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- STANDARD WORKSPACE -->
+        <div id="programWorkspace" class="space-y-4 sm:space-y-5">
+
+          <!-- AUTO EXECUTIVE INSIGHTS BANNER -->
+          <div id="autoInsightsBox" class="bg-gradient-to-r from-indigo-50 via-white to-teal-50 border border-indigo-200/80 rounded-2xl p-3.5 sm:p-4 shadow-xs">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">💡 Executive Action Summary (स्वतः विश्लेषण)</span>
+            </div>
+            <div id="autoInsightsContent" class="text-xs text-slate-700 space-y-1 font-medium"></div>
           </div>
-          <div id="wsTableContainer" class="overflow-x-auto max-h-[480px]"></div>
+
+          <!-- FILTER & THRESHOLD LEGEND BAR -->
+          <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 no-print">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2">
+              <select id="wsDateFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-indigo-200 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900"></select>
+              <select id="wsPlaceFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-sky-200 rounded-xl text-xs font-bold bg-sky-50 text-sky-900"></select>
+              <select id="wsCauseFilter" onchange="renderActiveProgram()" class="hidden w-full lg:w-auto px-3 py-2 border border-rose-200 rounded-xl text-xs font-bold bg-rose-50 text-rose-900"></select>
+              <select id="wsBlockFilter" onchange="renderActiveProgram()" class="w-full lg:w-auto px-3 py-2 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-slate-800">
+                <option value="ALL">All 11 Blocks (जनपद अयोध्या)</option>
+              </select>
+
+              <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+                <input type="text" id="wsSearchInput" oninput="renderActiveProgram()" placeholder="🔍 ब्लॉक, इकाई या नाम खोजें..."
+                  class="flex-1 lg:w-52 px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50" />
+                <button onclick="exportActiveExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition whitespace-nowrap">
+                  ⬇️ Excel
+                </button>
+              </div>
+            </div>
+
+            <div id="wsLegendBar" class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] font-bold pt-2 border-t border-slate-100 lg:pt-0 lg:border-t-0">
+              <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> &gt;85% Best</span>
+              <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 80–85% Moderate</span>
+              <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> &lt;80% Focus</span>
+            </div>
+          </div>
+
+          <!-- 4 DYNAMIC KPI CARDS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+              <div class="absolute top-0 left-0 w-1 h-full bg-teal-600"></div>
+              <div id="kpi1Label" class="text-[11px] sm:text-xs font-bold text-slate-500">कुल इकाइयां / Blocks</div>
+              <div id="kpi1Val" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="kpi1Sub" class="text-[11px] text-slate-500 mt-0.5">—</div>
+            </div>
+
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+              <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
+              <div id="kpi2Label" class="text-[11px] sm:text-xs font-bold text-slate-500">जनपद औसत / कुल प्रगति</div>
+              <div id="kpi2Val" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">0</div>
+              <div id="kpi2Sub" class="text-[11px] text-indigo-600 mt-0.5">—</div>
+            </div>
+
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+              <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+              <div id="kpi3Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सर्वश्रेष्ठ (Top)</div>
+              <div id="kpi3Val" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 truncate">—</div>
+              <div id="kpi3Sub" class="text-[11px] text-emerald-600 mt-0.5">—</div>
+            </div>
+
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+              <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+              <div id="kpi4Label" class="text-[11px] sm:text-xs font-bold text-slate-500">सुधार की आवश्यकता (Lowest)</div>
+              <div id="kpi4Val" class="text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate">—</div>
+              <div id="kpi4Sub" class="text-[11px] text-rose-600 mt-0.5">—</div>
+            </div>
+          </div>
+
+          <!-- HR DEEP ANALYTICAL PANEL -->
+          <div id="hrAnalysisGrid" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm overflow-hidden">
+                <div class="px-4 py-2.5 bg-purple-950 text-white flex justify-between items-center">
+                  <h3 class="text-xs font-extrabold">🩺 संवर्ग-वार (Cadre &amp; Attrition)</h3>
+                  <span class="text-[10px] text-purple-200">Click to Filter</span>
+                </div>
+                <div id="hrCadreBox" class="p-3 space-y-2 text-xs"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+                <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+                  <h3 class="text-xs font-extrabold">🏥 सुविधा स्तर (Facility SubCategory)</h3>
+                  <span class="text-[10px] text-indigo-200">Click to Filter</span>
+                </div>
+                <div id="hrFacilityTierBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+                <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
+                  <h3 class="text-xs font-extrabold">📒 Service Book, Retirement &amp; Audit</h3>
+                  <span class="text-[10px] text-amber-200">Compliance &amp; Alerts</span>
+                </div>
+                <div id="hrComplianceBox" class="p-3.5 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="text-xs font-extrabold text-slate-900 mb-1">🏛️ ब्लॉक एवं प्रमुख इकाई-वार कार्यरत स्टाफ (Block-Mapped Manpower)</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Place of Posting से स्वतः मैप किए गए 11 ब्लॉक्स, Urban व District Hospitals</p>
+                <div style="height: 250px;">
+                  <canvas id="hrBlockChart"></canvas>
+                </div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="text-xs font-extrabold text-slate-900 mb-1">🍩 कार्यक्रम-वार स्टाफ वितरण (Top Programs)</h4>
+                <p class="text-[11px] text-slate-500 mb-3">NHM Sub-Programs में कार्यरत बल</p>
+                <div style="height: 250px;">
+                  <canvas id="hrProgramDonut"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABHA NEW FORMAT ANALYSIS PANEL -->
+          <div id="abhaAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-blue-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">👨‍👩‍👧‍👦 पंजीकृत परिवार (Family Cohorts)</h3>
+                <span class="text-[10px] text-blue-200">VHIR / RI / SM</span>
+              </div>
+              <div id="abhaFamilyBox" class="p-3.5 space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">📱 Offline vs Online ABHA Split</h3>
+                <span class="text-[10px] text-indigo-200">Creation Mode</span>
+              </div>
+              <div id="abhaModeBox" class="p-3.5 space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">🔗 Seeded ABHA &amp; Pending Gap</h3>
+                <span class="text-[10px] text-amber-200">Coverage Status</span>
+              </div>
+              <div id="abhaSeededBox" class="p-3.5 space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- MDSR CLINICAL ANALYSIS PANEL -->
+          <div id="mdsrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">🩺 मृत्यु का कारण (Cause of Death)</h3>
+                <span class="text-[10px] text-rose-200">Click to Filter</span>
+              </div>
+              <div id="mdsrCauseBox" class="p-3 space-y-2 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">🏥 मृत्यु का स्थान (Place of Death)</h3>
+                <span class="text-[10px] text-indigo-200">Facility / Transit / Home</span>
+              </div>
+              <div id="mdsrPlaceBox" class="p-3 space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-amber-900 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">⏱️ मृत्यु का समय (When Death Occurred)</h3>
+                <span class="text-[10px] text-amber-200">Stage Breakdown</span>
+              </div>
+              <div id="mdsrTimingBox" class="p-3 space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- CDR CLINICAL ANALYSIS PANEL -->
+          <div id="cdrAnalysisGrid" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-indigo-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">👶 आयु वर्ग (Age Group Breakdown)</h3>
+                <span class="text-[10px] text-indigo-200">Click to Filter</span>
+              </div>
+              <div id="cdrAgeBox" class="p-3 space-y-2 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-sky-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">🏥 मृत्यु का स्थान (Place of Death)</h3>
+                <span class="text-[10px] text-sky-200">Click to Filter</span>
+              </div>
+              <div id="cdrPlaceBox" class="p-3 space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-rose-950 text-white flex justify-between items-center">
+                <h3 class="text-xs font-extrabold">🩺 मृत्यु का कारण (Reason of Death)</h3>
+                <span class="text-[10px] text-rose-200">Click to Filter</span>
+              </div>
+              <div id="cdrReasonBox" class="p-3 space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- NON-OVERLAPPING TOP & POOR COMPARISON BOXES -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-700 text-white flex justify-between items-center">
+                <h3 id="wsTop5Title" class="text-xs font-extrabold tracking-wide">🏆 Top 5 Blocks (सर्वश्रेष्ठ प्रदर्शन)</h3>
+                <span id="wsTop5Badge" class="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">Best Performers</span>
+              </div>
+              <div id="wsTop5List" class="divide-y divide-slate-100 p-2.5"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-gradient-to-r from-rose-800 to-rose-700 text-white flex justify-between items-center">
+                <h3 id="wsPoor5Title" class="text-xs font-extrabold tracking-wide">⚠️ Poor 5 Blocks (न्यूनतम प्रदर्शन)</h3>
+                <span id="wsPoor5Badge" class="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">Needs Focus</span>
+              </div>
+              <div id="wsPoor5List" class="divide-y divide-slate-100 p-2.5"></div>
+            </div>
+          </div>
+
+          <!-- THRESHOLD COLOR-CODED DATA-LABELED CHART -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+              <div>
+                <h3 id="wsChartTitle" class="text-sm font-extrabold text-slate-800">📊 तुलनात्मक चार्ट (Top से Bottom)</h3>
+                <p id="wsChartSub" class="text-[11px] text-slate-500">QGIS कलर कोड: हरा (&gt;85%), पीला (80–85%), लाल (&lt;80%)</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto pb-1">
+              <div id="wsChartBox" style="height: 290px; min-width: 100%;">
+                <canvas id="wsBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- DETAILED DATA TABLE -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+              <h3 id="wsTableTitle" class="text-xs sm:text-sm font-extrabold text-slate-800">📋 विस्तृत ब्लॉक एवं इकाई-वार तालिका</h3>
+              <span id="wsRowCount" class="text-[11px] sm:text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">0 Rows</span>
+            </div>
+            <div id="wsTableContainer" class="overflow-x-auto max-h-[480px]"></div>
+          </div>
+
         </div>
 
       </main>
@@ -880,6 +934,13 @@
     }
 
     const PROGRAMS = {
+      overview: {
+        category: "0. District Overview",
+        badgeClass: "bg-teal-100 text-teal-800",
+        title: "NHM अयोध्या — समग्र कार्यक्रम समीक्षा स्कोरकार्ड",
+        sub: "सभी स्वास्थ्य कार्यक्रमों की रीयल-टाइम स्थिति (किसी भी कार्ड पर क्लिक करके विस्तृत रिपोर्ट देखें)",
+        mode: "overview"
+      },
       jsy: {
         category: "1. Maternal Health",
         badgeClass: "bg-amber-100 text-amber-800",
@@ -971,8 +1032,8 @@
       hr_dashboard: {
         category: "6. Human Resource (Restricted Access)",
         badgeClass: "bg-purple-100 text-purple-900",
-        title: "Human Resource (HR) — eHRMS Manpower, Attrition, Service Book & Program Analytics",
-        sub: "Cadre-wise कार्यरत बनाम इस्तीफ़ा (Attrition), Facility Tier वितरण, Service Book लंबित स्थिति एवं eHRMS डेटा ऑडिट",
+        title: "Human Resource (HR) — eHRMS Manpower, Block Mapping, Service Book & Audit",
+        sub: "Block-mapped कार्यरत बल, Cadre-wise इस्तीफ़ा (Attrition), Service Book लंबित स्थिति एवं eHRMS डेटा ऑडिट",
         dbNode: "hr_analytics",
         mode: "hr"
       }
@@ -980,9 +1041,12 @@
 
     let portalData = {};
     let flatAshaWorkers = [];
-    let activeProg = "jsy";
+    let scToBlockLookup = new Map();
+    let activeProg = "overview";
     let currentExportRows = [];
     let wsChart = null;
+    let hrBlockChartInstance = null;
+    let hrDonutChartInstance = null;
 
     function getThresholdColor(pct) {
       if (pct > 85) return "#059669";
@@ -1000,19 +1064,39 @@
       const s = String(raw || "").trim();
       if (!s) return "";
       const key = s.toUpperCase().replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-      if (key.includes("AMANI")) return "Amaniganj";
+      if (key.includes("AMANI") || key.includes("KHANDASA")) return "Amaniganj";
       if (key.includes("BIKA")) return "Bikapur";
       if (key.includes("HARING") || key.includes("HARIY") || key.includes("HAIRIN")) return "Haringtonganj";
-      if (key.includes("MASOD")) return "Masodha";
-      if (key.includes("MAWA") || key.includes("MAVA")) return "Mawai";
-      if (key.includes("MAYA")) return "Maya Bazar";
+      if (key.includes("MASOD") || key.includes("MASAUD")) return "Masodha";
+      if (key.includes("MAWA") || key.includes("MAVA") || key.includes("SUNWA")) return "Mawai";
+      if (key.includes("MAYA") || key.includes("GOSAIGANJ")) return "Maya Bazar";
       if (key.includes("MILKI")) return "Milkipur";
       if (key.includes("PURA") || key.includes("POORA")) return "Pura Bazar";
-      if (key.includes("RUDAU")) return "Rudauli";
+      if (key.includes("RUDAU") || key.includes("RUDOU") || key.includes("KHAIRANPUR")) return "Rudauli";
       if (key.includes("SOHAW")) return "Sohawal";
-      if (key.includes("TARUN")) return "Tarun";
-      if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
+      if (key.includes("TARUN") || key.includes("HAIDARGANJ")) return "Tarun";
+      if (key.includes("URBAN") || key.includes("UPHC") || key.includes("UHWC") || key.includes("MUNICIPAL")) return "Urban";
       return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function inferHrBlock(place, subCat) {
+      const p = String(place || "").trim();
+      const up = p.toUpperCase();
+      const scCat = String(subCat || "").toUpperCase();
+
+      if (scCat.includes("DHM") || scCat.includes("DHF") || up.includes("DISTRICT HOSPITAL") || up.includes("DISTRICT WOMEN") || up.includes("DISTRICT COMBINED") || up.includes("SRI RAM HOSPITAL")) return "District Hospitals";
+      if (scCat.includes("MEDICAL COLLEGE") || up.includes("MEDICAL COLLEGE")) return "Medical College";
+      if (scCat.includes("CMO") || scCat.includes("AD OFFICE") || scCat.includes("DPMU") || scCat === "OFFICE" || up.includes("CMO AYODHYA") || up.includes("DHS AYODHYA")) return "District Offices (CMO/DPMU)";
+      if (up.includes("100 BED") || up.includes("KUMARGANJ")) return "Amaniganj";
+
+      const directBlock = normalizeAyodhyaBlock(p);
+      const standardBlocks = ["Amaniganj", "Bikapur", "Haringtonganj", "Masodha", "Mawai", "Maya Bazar", "Milkipur", "Pura Bazar", "Rudauli", "Sohawal", "Tarun", "Urban"];
+      if (standardBlocks.includes(directBlock)) return directBlock;
+
+      const cleanSc = up.replace(/\b(SC|HWC|AAM|PHC|CHC|UPHC|UHWC|SUB\s*CENTER)\b/g, "").replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (cleanSc && scToBlockLookup.has(cleanSc)) return scToBlockLookup.get(cleanSc);
+
+      return "Other / Unmapped SC";
     }
 
     function normalizeAbhaRow(r) {
@@ -1059,7 +1143,7 @@
 
     function getRecordsForProgram(key) {
       const meta = PROGRAMS[key];
-      if (!meta) return [];
+      if (!meta || meta.mode === "overview") return [];
       if (meta.mode === "asha") return flatAshaWorkers;
       const mod = portalData[meta.dbNode];
       if (!mod) return [];
@@ -1097,11 +1181,20 @@
           portalData = snap.val() || {};
         }
 
-        const hrAllowed = isOfficerHrAuthorized();
+        scToBlockLookup.clear();
+        (portalData.abha_portal?.records || []).forEach(r => {
+          const blk = normalizeAyodhyaBlock(r.b || r.block || "");
+          const loc = String(r.l || r.location || "").toUpperCase().replace(/\b(SC|HWC|AAM|PHC|CHC|UPHC|UHWC|SUB\s*CENTER)\b/g, "").replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+          if (blk && loc) scToBlockLookup.set(loc, blk);
+        });
 
         flatAshaWorkers = [];
         for (const entry of Object.values(portalData.workers || {})) {
           toWorkerList(entry).forEach(w => {
+            const blk = normalizeAyodhyaBlock(w.b || "");
+            const sc = String(w.s || "").toUpperCase().replace(/\b(SC|HWC|AAM|SUB\s*CENTER)\b/g, "").replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            if (blk && sc && !scToBlockLookup.has(sc)) scToBlockLookup.set(sc, blk);
+
             flatAshaWorkers.push({
               id: w.id || "", name: w.n || "Unknown", block: (w.b || "Other").trim(),
               sc: (w.s || "-").trim(), village: (w.v || "-").trim(), total: Number(w.t) || 0, p: w.p || {}
@@ -1127,7 +1220,7 @@
         if (moTc > 0) document.getElementById("cnt_tele_mo").textContent = `${moTc.toLocaleString("en-IN")}`;
 
         Object.keys(PROGRAMS).forEach(k => {
-          if (k === "asha") return;
+          if (k === "asha" || k === "overview") return;
           const list = getRecordsForProgram(k);
           const cntEl = document.getElementById(`cnt_${k}`);
           if (cntEl && list.length) {
@@ -1144,17 +1237,70 @@
         });
 
         const urlProg = new URLSearchParams(window.location.search).get("prog");
-        const initialProg = (urlProg && PROGRAMS[urlProg] && (urlProg !== "hr_dashboard" || hrAllowed)) ? urlProg : "jsy";
+        const hrAllowed = isOfficerHrAuthorized();
+        const initialProg = (urlProg && PROGRAMS[urlProg] && (urlProg !== "hr_dashboard" || hrAllowed)) ? urlProg : "overview";
         selectSubProgram(initialProg);
       } catch (e) {
         console.error(e);
       }
     }
 
+    function renderOverviewScorecard() {
+      const grid = document.getElementById("overviewCardsGrid");
+      const jsyRecs = portalData.jsy_portal?.records || [];
+      const jsyDel = jsyRecs.reduce((s, r) => s + (Number(r.del) || 0), 0);
+      const jsyPay = jsyRecs.reduce((s, r) => s + (Number(r.pay) || 0), 0);
+      const jsyPct = jsyDel > 0 ? ((jsyPay / jsyDel) * 100).toFixed(1) : "0.0";
+
+      const abhaRecs = (portalData.abha_portal?.records || []).map(normalizeAbhaRow);
+      const abhaMem = abhaRecs.reduce((s, r) => s + r.members, 0);
+      const abhaTot = abhaRecs.reduce((s, r) => s + r.totalAbha, 0);
+      const abhaPct = abhaMem > 0 ? ((abhaTot / abhaMem) * 100).toFixed(1) : "0.0";
+
+      const moRecs = portalData.mo_performance?.records || [];
+      const moAct = moRecs.filter(r => r.type === "MO Examined" || Number(r.examined || 0) > 0).length;
+      const moExamSum = moRecs.reduce((s, r) => s + (Number(r.examined) || 0), 0);
+
+      const ncdScore = portalData.ncd_screening?.district?.score || "—";
+      const mdsrRecs = portalData.mh_maternal_death?.rows || [];
+      const cdrRecs = portalData.mh_child_death?.rows || [];
+      const qaRecs = portalData.quality_assurance?.rows || [];
+      const qaCert = qaRecs.filter(r => r.status === "Quality Certified").length;
+
+      const hrRecs = portalData.hr_analytics?.rows || [];
+      const hrAct = hrRecs.filter(r => r.status === "Active").length;
+
+      const cards = [
+        { prog: "jsy", title: "1. JSY Payment", val: `${jsyPct}%`, sub: `Paid: ${jsyPay.toLocaleString("en-IN")} / ${jsyDel.toLocaleString("en-IN")} Del`, color: "border-l-amber-500" },
+        { prog: "abha", title: "2. ABHA ID Coverage", val: `${abhaPct}%`, sub: `Generated: ${abhaTot.toLocaleString("en-IN")}`, color: "border-l-sky-500" },
+        { prog: "ncd_mo_exam", title: "5. NCD MO Examination", val: `${moExamSum.toLocaleString("en-IN")}`, sub: `${moAct} / ${moRecs.length} MOs Active`, color: "border-l-indigo-600" },
+        { prog: "ncd", title: "5. NCD Composite Score", val: `${ncdScore}%`, sub: "District Composite Index", color: "border-l-rose-500" },
+        { prog: "mh_maternal_death", title: "1. Maternal Death (MDSR)", val: `${mdsrRecs.length} Cases`, sub: `Audited: ${mdsrRecs.filter(x => x.audit === "Yes").length}`, color: "border-l-rose-700" },
+        { prog: "mh_child_death", title: "1. Child Death (CDR)", val: `${cdrRecs.length} Cases`, sub: "District CDR Registry", color: "border-l-orange-500" },
+        { prog: "qa", title: "4. Quality Assurance (NQAS)", val: `${qaCert} / ${qaRecs.length}`, sub: "Quality Certified Units", color: "border-l-emerald-600" },
+        { prog: "asha", title: "2. ASHA Incentives", val: `${flatAshaWorkers.length.toLocaleString("en-IN")}`, sub: "Active ASHA Workers", color: "border-l-teal-600" }
+      ];
+
+      if (isOfficerHrAuthorized()) {
+        cards.push({ prog: "hr_dashboard", title: "🔒 6. Human Resource (HR)", val: `${hrAct} Active`, sub: `Total eHRMS Records: ${hrRecs.length}`, color: "border-l-purple-700" });
+      }
+
+      grid.innerHTML = cards.map(c => `
+        <div onclick="selectSubProgram('${c.prog}')" class="cursor-pointer bg-white hover:bg-slate-50 p-4 rounded-2xl border border-slate-200 border-l-4 ${c.color} shadow-sm transition transform hover:-translate-y-0.5">
+          <div class="text-xs font-bold text-slate-500">${c.title}</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${c.val}</div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-1 flex justify-between items-center">
+            <span>${c.sub}</span>
+            <span class="text-teal-700 font-bold">Open →</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
     window.selectSubProgram = function(key) {
       if (key === "hr_dashboard" && !isOfficerHrAuthorized()) {
         alert("⛔ आपको Human Resource (HR) डैशबोर्ड देखने की अनुमति नहीं है। कृपया Admin से Authorization लें।");
-        return selectSubProgram("jsy");
+        return selectSubProgram("overview");
       }
 
       activeProg = key;
@@ -1163,32 +1309,27 @@
       const activeBtn = document.getElementById(`nav_${key}`);
       if (activeBtn) activeBtn.classList.add("active");
 
+      const isOverview = key === "overview";
+      document.getElementById("overviewSection").classList.toggle("hidden", !isOverview);
+      document.getElementById("programWorkspace").classList.toggle("hidden", isOverview);
+
       const fullMdsrBtn = document.getElementById("wsFullMdsrLink");
       if (fullMdsrBtn) fullMdsrBtn.classList.toggle("hidden", key !== "mh_maternal_death");
 
+      const hrCorrBtn = document.getElementById("btnHrCorrections");
+      if (hrCorrBtn) hrCorrBtn.classList.toggle("hidden", key !== "hr_dashboard");
+
       const hrGrid = document.getElementById("hrAnalysisGrid");
-      if (hrGrid) {
-        hrGrid.classList.toggle("hidden", key !== "hr_dashboard");
-        hrGrid.classList.toggle("grid", key === "hr_dashboard");
-      }
+      if (hrGrid) hrGrid.classList.toggle("hidden", key !== "hr_dashboard");
 
       const abhaGrid = document.getElementById("abhaAnalysisGrid");
-      if (abhaGrid) {
-        abhaGrid.classList.toggle("hidden", key !== "abha");
-        abhaGrid.classList.toggle("grid", key === "abha");
-      }
+      if (abhaGrid) { abhaGrid.classList.toggle("hidden", key !== "abha"); abhaGrid.classList.toggle("grid", key === "abha"); }
 
       const mdsrGrid = document.getElementById("mdsrAnalysisGrid");
-      if (mdsrGrid) {
-        mdsrGrid.classList.toggle("hidden", key !== "mh_maternal_death");
-        mdsrGrid.classList.toggle("grid", key === "mh_maternal_death");
-      }
+      if (mdsrGrid) { mdsrGrid.classList.toggle("hidden", key !== "mh_maternal_death"); mdsrGrid.classList.toggle("grid", key === "mh_maternal_death"); }
 
       const cdrGrid = document.getElementById("cdrAnalysisGrid");
-      if (cdrGrid) {
-        cdrGrid.classList.toggle("hidden", key !== "mh_child_death");
-        cdrGrid.classList.toggle("grid", key === "mh_child_death");
-      }
+      if (cdrGrid) { cdrGrid.classList.toggle("hidden", key !== "mh_child_death"); cdrGrid.classList.toggle("grid", key === "mh_child_death"); }
 
       if (window.innerWidth < 1024 && !document.getElementById("leftSidebar").classList.contains("-translate-x-full")) {
         toggleSidebar();
@@ -1198,9 +1339,14 @@
       const catEl = document.getElementById("wsCategoryPill");
       catEl.textContent = meta.category;
       catEl.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
-
       document.getElementById("wsTitle").textContent = meta.title;
       document.getElementById("wsSubTitle").textContent = meta.sub;
+
+      if (isOverview) {
+        document.getElementById("wsUpdatedBadge").textContent = "Live Scorecard";
+        renderOverviewScorecard();
+        return;
+      }
 
       const legendBar = document.getElementById("wsLegendBar");
       const chartSub = document.getElementById("wsChartSub");
@@ -1252,8 +1398,7 @@
 
       if (meta.mode === "hr") {
         const cadres = Array.from(new Set(records.map(r => r.cadre).filter(Boolean))).sort();
-        dateSel.innerHTML = `<option value="ALL">🩺 Cadre: All (${cadres.length})</option>` +
-          cadres.map(c => `<option value="${c}">${c}</option>`).join("");
+        dateSel.innerHTML = `<option value="ALL">🩺 Cadre: All (${cadres.length})</option>` + cadres.map(c => `<option value="${c}">${c}</option>`).join("");
         dateSel.classList.remove("hidden");
 
         placeSel.innerHTML = `
@@ -1261,19 +1406,18 @@
           <option value="Active">✅ Active Only</option>
           <option value="Resigned">⚠️ Resigned (Attrition)</option>
           <option value="SB_PENDING">📒 Service Book Not Prepared</option>
+          <option value="RETIRE_SOON">⏳ Retiring in 3 Yrs (2026–29)</option>
           <option value="ANOMALY">🚨 eHRMS Date/Age Anomaly</option>
         `;
         placeSel.classList.remove("hidden");
 
-        const programsList = Array.from(new Set(records.map(r => r.program).filter(Boolean))).sort();
-        causeSel.innerHTML = `<option value="ALL">📋 Program: All (${programsList.length})</option>` +
-          programsList.map(p => `<option value="${p}">${p}</option>`).join("");
+        const subCats = Array.from(new Set(records.map(r => r.subCategory).filter(Boolean))).sort();
+        causeSel.innerHTML = `<option value="ALL">🏥 Facility Tier: All (${subCats.length})</option>` + subCats.map(sc => `<option value="${sc}">${sc}</option>`).join("");
         causeSel.classList.remove("hidden");
 
-        const subCats = Array.from(new Set(records.map(r => r.subCategory).filter(Boolean))).sort();
+        const mappedBlocks = Array.from(new Set(records.map(r => inferHrBlock(r.place, r.subCategory)))).sort();
         sel.disabled = false;
-        sel.innerHTML = `<option value="ALL">🏥 All Facility Tiers (${subCats.length})</option>` +
-          subCats.map(sc => `<option value="${sc}">${sc}</option>`).join("");
+        sel.innerHTML = `<option value="ALL">🏛️ All Mapped Blocks (${mappedBlocks.length})</option>` + mappedBlocks.map(b => `<option value="${b}">${b}</option>`).join("");
       } else if ((meta.mode === "jsy" || meta.mode === "abha") && records.length) {
         const dates = Array.from(new Set(records.map(r => r.date).filter(Boolean)));
         dateSel.innerHTML = dates.map(d => `<option value="${d}">📅 दिनांक: ${d}</option>`).join("");
@@ -1298,8 +1442,7 @@
         causeSel.classList.add("hidden");
       } else if (meta.mode === "asha" && (portalData.months || []).length) {
         const months = (portalData.months || []).slice().sort().reverse();
-        dateSel.innerHTML = `<option value="ALL">📅 सभी माह (All Months)</option>` +
-          months.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
+        dateSel.innerHTML = `<option value="ALL">📅 सभी माह (All Months)</option>` + months.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
         dateSel.classList.remove("hidden");
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
@@ -1350,6 +1493,8 @@
     };
 
     window.renderActiveProgram = function() {
+      if (activeProg === "overview") return renderOverviewScorecard();
+
       const meta = PROGRAMS[activeProg];
       let records = getRecordsForProgram(activeProg);
       const selDate = document.getElementById("wsDateFilter").value;
@@ -1357,15 +1502,17 @@
       const selCause = document.getElementById("wsCauseFilter").value;
       const selBlk = document.getElementById("wsBlockFilter").value;
       const searchQ = document.getElementById("wsSearchInput").value.trim().toLowerCase();
+      const insightsEl = document.getElementById("autoInsightsContent");
 
       if (!records.length) {
         document.getElementById("kpi1Val").textContent = "0";
         document.getElementById("kpi2Val").textContent = "—";
         document.getElementById("kpi3Val").textContent = "—";
         document.getElementById("kpi4Val").textContent = "—";
-        document.getElementById("wsTop5List").innerHTML = `<p class="p-4 text-xs text-slate-400">इस सब-प्रोग्राम की रिपोर्ट <b>admin.html</b> से अपलोड करें।</p>`;
-        document.getElementById("wsPoor5List").innerHTML = `<p class="p-4 text-xs text-slate-400">डेटा अपलोड होते ही विवरण स्वतः दिखने लगेगा।</p>`;
-        document.getElementById("wsTableContainer").innerHTML = `<p class="p-8 text-center text-xs text-slate-500">अभी <b>${meta.title}</b> के लिए डेटा अपलोड नहीं किया गया है।</p>`;
+        insightsEl.innerHTML = `<p>अभी इस मॉड्यूल का डेटा अपलोड नहीं है। कृपया <b>admin.html</b> से Excel अपलोड करें।</p>`;
+        document.getElementById("wsTop5List").innerHTML = `<p class="p-4 text-xs text-slate-400">डेटा प्रतीक्षित...</p>`;
+        document.getElementById("wsPoor5List").innerHTML = `<p class="p-4 text-xs text-slate-400">डेटा प्रतीक्षित...</p>`;
+        document.getElementById("wsTableContainer").innerHTML = `<p class="p-8 text-center text-xs text-slate-500">डेटा उपलब्ध नहीं है।</p>`;
         document.getElementById("wsRowCount").textContent = "0 Rows";
         if (wsChart) wsChart.destroy();
         return;
@@ -1387,12 +1534,18 @@
 
       const filtered = records.filter(r => {
         if (meta.mode === "hr") {
+          const mappedBlk = inferHrBlock(r.place, r.subCategory);
+          r._mappedBlock = mappedBlk;
+          const dorYear = Number(String(r.dor || "").split("-").pop()) || 0;
+          const isRetireSoon = r.status === "Active" && dorYear >= 2026 && dorYear <= 2029;
+
           if (selDate && selDate !== "ALL" && r.cadre !== selDate) return false;
-          if (selBlk && selBlk !== "ALL" && r.subCategory !== selBlk) return false;
-          if (selCause && selCause !== "ALL" && r.program !== selCause) return false;
+          if (selBlk && selBlk !== "ALL" && mappedBlk !== selBlk) return false;
+          if (selCause && selCause !== "ALL" && r.subCategory !== selCause) return false;
           if (selPlace === "Active" && r.status !== "Active") return false;
           if (selPlace === "Resigned" && r.status !== "Resigned") return false;
           if (selPlace === "SB_PENDING" && r.sbStatus === "Verified") return false;
+          if (selPlace === "RETIRE_SOON" && !isRetireSoon) return false;
           if (selPlace === "ANOMALY" && !r.anomaly) return false;
           if (searchQ && !Object.values(r).join(" ").toLowerCase().includes(searchQ)) return false;
           return true;
@@ -1433,9 +1586,7 @@
         });
 
         ranked = Array.from(desigMap.values()).map(g => ({
-          name: g.name,
-          val: g.active,
-          subText: `Active: ${g.active} | Resigned: ${g.resigned}`
+          name: g.name, val: g.active, subText: `Active: ${g.active} | Resigned: ${g.resigned}`
         })).sort((a, b) => b.val - a.val);
 
         const activeRows = filtered.filter(r => r.status === "Active");
@@ -1447,9 +1598,18 @@
         const maleCnt = activeRows.filter(r => r.gender === "Male").length;
         const avgTenure = activeRows.length ? (activeRows.reduce((s, r) => s + (r.tenure || 0), 0) / activeRows.length).toFixed(1) : "0.0";
         const anomalyCnt = filtered.filter(r => r.anomaly).length;
+        const retireSoonCnt = activeRows.filter(r => {
+          const yr = Number(String(r.dor || "").split("-").pop()) || 0;
+          return yr >= 2026 && yr <= 2029;
+        }).length;
 
         kpi1 = { label: "कुल कार्यरत बल (Active Staff)", val: `${activeRows.length} / ${filtered.length}`, sub: `Resigned: ${resignedRows.length} | Avg Tenure: ${avgTenure} Yrs` };
         kpi2 = { label: "Service Book Verified %", val: `${sbPct}% (${sbVerified})`, sub: `Not Prepared: ${sbPending} | eHRMS Alerts: ${anomalyCnt}` };
+
+        insightsEl.innerHTML = `
+          <p>• चयनित फ़िल्टर में कुल <b>${activeRows.length} Active</b> कर्मचारी कार्यरत हैं और <b>${resignedRows.length} इस्तीफ़े (Attrition)</b> दर्ज हैं।</p>
+          <p>• <b>${sbPending} कर्मचारियों (${(100 - Number(sbPct)).toFixed(1)}%)</b> की eHRMS Service Book अभी <b>Not Prepared</b> है, <b>${retireSoonCnt} स्टाफ</b> 2026–29 में सेवानिवृत्त होंगे, और <b>${anomalyCnt} रिकॉर्ड्स</b> में डेटा सुधार आवश्यक है।</p>
+        `;
 
         const cadreAgg = {};
         filtered.forEach(r => {
@@ -1465,9 +1625,7 @@
                 <span class="text-slate-900">${c}</span>
                 <span class="text-purple-800">${st.act} Active (${p}%) • <span class="text-rose-600">Res: ${st.res}</span></span>
               </div>
-              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-purple-700 h-full rounded-full" style="width:${p}%"></div>
-              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-purple-700 h-full rounded-full" style="width:${p}%"></div></div>
             </div>`;
           }).join("");
 
@@ -1480,14 +1638,12 @@
           .sort((a, b) => b[1].act - a[1].act)
           .map(([sc, st]) => {
             const p = activeRows.length ? Math.round((st.act / activeRows.length) * 100) : 0;
-            return `<div onclick="document.getElementById('wsBlockFilter').value='${sc.replace(/'/g, "\'")}'; renderActiveProgram();" class="cursor-pointer p-2 rounded-xl border border-slate-100 hover:bg-indigo-50/70">
+            return `<div onclick="document.getElementById('wsCauseFilter').value='${sc.replace(/'/g, "\'")}'; renderActiveProgram();" class="cursor-pointer p-2 rounded-xl border border-slate-100 hover:bg-indigo-50/70">
               <div class="flex justify-between font-bold mb-1">
                 <span class="text-slate-900">${sc}</span>
                 <span class="text-indigo-800">${st.act} Active • <span class="text-rose-600">Res: ${st.res}</span></span>
               </div>
-              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-indigo-600 h-full rounded-full" style="width:${p}%"></div>
-              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full rounded-full" style="width:${p}%"></div></div>
             </div>`;
           }).join("");
 
@@ -1500,19 +1656,60 @@
             <span class="font-bold text-teal-950">👩‍⚕️ Female vs 👨‍⚕️ Male (Active)</span>
             <span class="font-extrabold text-teal-800">${femCnt} F (${activeRows.length ? ((femCnt / activeRows.length) * 100).toFixed(0) : 0}%) / ${maleCnt} M</span>
           </div>
+          <div onclick="document.getElementById('wsPlaceFilter').value='RETIRE_SOON'; renderActiveProgram();" class="cursor-pointer flex justify-between p-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100">
+            <span class="font-bold text-indigo-950">⏳ Retiring in 2026–2029</span>
+            <span class="font-extrabold text-indigo-700">${retireSoonCnt} Staff →</span>
+          </div>
           <div onclick="document.getElementById('wsPlaceFilter').value='ANOMALY'; renderActiveProgram();" class="cursor-pointer flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100">
             <span class="font-bold text-rose-950">🚨 eHRMS Date / Age Anomalies</span>
             <span class="font-extrabold text-rose-700">${anomalyCnt} Records →</span>
           </div>
         `;
 
+        const blkMap = {};
+        activeRows.forEach(r => { blkMap[r._mappedBlock] = (blkMap[r._mappedBlock] || 0) + 1; });
+        const blkSorted = Object.entries(blkMap).sort((a, b) => b[1] - a[1]);
+
+        if (hrBlockChartInstance) hrBlockChartInstance.destroy();
+        hrBlockChartInstance = new Chart(document.getElementById("hrBlockChart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: blkSorted.map(x => x[0]),
+            datasets: [{ data: blkSorted.map(x => x[1]), backgroundColor: "#4f46e5", borderRadius: 5, maxBarThickness: 32 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", color: "#0f172a", font: { size: 10, weight: "bold" } } },
+            scales: { x: { grid: { display: false }, ticks: { font: { size: 9, weight: "bold" } } }, y: { beginAtZero: true, suggestedMax: Math.max(...blkSorted.map(x => x[1]), 10) * 1.18 } }
+          },
+          plugins: [ChartDataLabels]
+        });
+
+        const progMap = {};
+        activeRows.forEach(r => { const p = (r.program || "Unassigned").split("-")[0].trim(); progMap[p] = (progMap[p] || 0) + 1; });
+        const progTop = Object.entries(progMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+        if (hrDonutChartInstance) hrDonutChartInstance.destroy();
+        hrDonutChartInstance = new Chart(document.getElementById("hrProgramDonut").getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels: progTop.map(x => x[0]),
+            datasets: [{ data: progTop.map(x => x[1]), backgroundColor: ["#0d9488", "#6366f1", "#f59e0b", "#ec4899", "#8b5cf6", "#64748b"] }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "bold" } } }, datalabels: { color: "#fff", font: { size: 10, weight: "bold" } } }
+          },
+          plugins: [ChartDataLabels]
+        });
+
         tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[980px]">
+          <table class="w-full text-xs text-left border-collapse min-w-[1040px]">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
-                <th class="p-3">#</th><th class="p-3">Place of Posting</th><th class="p-3">Facility Tier</th>
+                <th class="p-3">#</th><th class="p-3">Mapped Block</th><th class="p-3">Place of Posting</th><th class="p-3">Tier</th>
                 <th class="p-3">Cadre</th><th class="p-3">Designation</th><th class="p-3">Employee Name</th>
-                <th class="p-3">eHRMS Code</th><th class="p-3">Gender / Age</th><th class="p-3">DOJ (Tenure)</th>
+                <th class="p-3">eHRMS</th><th class="p-3">Gender / Age</th><th class="p-3">DOJ (Tenure)</th>
                 <th class="p-3">Program</th><th class="p-3">Service Book</th><th class="p-3 text-center">Status</th>
               </tr>
             </thead>
@@ -1522,7 +1719,8 @@
                 const sbBadge = r.sbStatus === "Verified" ? "text-emerald-700 font-bold" : "text-amber-700 font-semibold";
                 return `<tr class="hover:bg-slate-50 ${r.status !== 'Active' ? 'bg-rose-50/30' : ''}">
                   <td class="p-3 text-slate-400">${i + 1}</td>
-                  <td class="p-3 font-bold text-slate-800">${r.place}</td>
+                  <td class="p-3 font-bold text-indigo-800">${r._mappedBlock}</td>
+                  <td class="p-3 font-semibold text-slate-800">${r.place}</td>
                   <td class="p-3 text-slate-600">${r.subCategory}</td>
                   <td class="p-3 font-semibold text-purple-900">${r.cadre}</td>
                   <td class="p-3 font-bold text-slate-900">${r.designation}</td>
@@ -1557,25 +1755,16 @@
           };
         });
 
-        currentExportRows = normMo.map((r, i) => ({
-          "S.N.": i + 1, "Month": r.month, "Status (Type)": r.type, "Block / Area": r.block,
-          "Health Facility Name": r.facility, "MO Name": r.moName, "User Name": r.userName,
-          "Contact Number": r.contact, "Total Members Examined": r.examined,
-          "Total Members Under Treatment": r.underTreatment, "Total Members Referred": r.referred,
-          "Last Logged In": r.lastLoggedIn
-        }));
-
+        currentExportRows = normMo;
         if (selBlk === "ALL") {
           const grp = new Map();
           normMo.forEach(r => {
             const b = r.block;
             if (!grp.has(b)) grp.set(b, { name: b, mos: 0, activeMos: 0, exam: 0, tx: 0, ref: 0 });
             const g = grp.get(b);
-            g.mos += 1;
-            if (r.type === "MO Examined" || r.examined > 0) g.activeMos += 1;
+            g.mos += 1; if (r.type === "MO Examined" || r.examined > 0) g.activeMos += 1;
             g.exam += r.examined; g.tx += r.underTreatment; g.ref += r.referred;
           });
-
           ranked = Array.from(grp.values()).map(g => {
             const txPct = g.exam > 0 ? ((g.tx / g.exam) * 100).toFixed(1) : "0.0";
             return { name: g.name, val: g.exam, subText: `MO Active: ${g.activeMos}/${g.mos} | Under Treatment: ${g.tx.toLocaleString("en-IN")} (${txPct}%)` };
@@ -1599,31 +1788,29 @@
         kpi1 = { label: `कुल MO (${selDate === "ALL" ? "All Months" : selDate})`, val: `${totMOs} MOs (${activeMOs} Examined)`, sub: `Active: ${activePct}% | Not Examined: ${zeroMOs}` };
         kpi2 = { label: "कुल Members Examined", val: `${sumExam.toLocaleString("en-IN")}`, sub: `Under Treatment: ${sumTx.toLocaleString("en-IN")} (${txPct}%) | Referred: ${sumRef}` };
 
+        insightsEl.innerHTML = `
+          <p>• कुल <b>${totMOs} MOs</b> में से <b>${activeMOs} (${activePct}%)</b> ने NCD परीक्षण किया है, जबकि <b>${zeroMOs} MOs</b> का स्कोर शून्य है।</p>
+          <p>• कुल <b>${sumExam.toLocaleString("en-IN")}</b> परीक्षित सदस्यों में से <b>${sumTx.toLocaleString("en-IN")} (${txPct}%)</b> का उपचार (Under Treatment) प्रारंभ किया जा चुका है।</p>
+        `;
+
         const sortedRows = [...normMo].sort((a, b) => b.examined - a.examined || b.underTreatment - a.underTreatment);
         tableHtml = `
           <table class="w-full text-xs text-left border-collapse min-w-[820px]">
             <thead class="bg-slate-900 text-white sticky top-0">
-              <tr>
-                <th class="p-3">S.N.</th><th class="p-3">Month</th><th class="p-3">Block / Area</th><th class="p-3">Health Facility Name</th>
-                <th class="p-3">MO Name</th><th class="p-3">User Name &amp; Mobile</th><th class="p-3 text-right">Examined</th>
-                <th class="p-3 text-right">Under Treatment</th><th class="p-3 text-right">Referred</th><th class="p-3">Last Login</th><th class="p-3 text-center">Status</th>
-              </tr>
+              <tr><th class="p-3">S.N.</th><th class="p-3">Month</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3">MO Name</th><th class="p-3">User / Contact</th><th class="p-3 text-right">Examined</th><th class="p-3 text-right">Under Treatment</th><th class="p-3 text-right">Referred</th><th class="p-3">Last Login</th><th class="p-3 text-center">Status</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${sortedRows.map((r, i) => {
                 const isActive = r.type === "MO Examined" || r.examined > 0;
                 const badge = isActive ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">MO Examined</span>` : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">MO Not Examined</span>`;
                 return `<tr class="hover:bg-slate-50 ${!isActive ? 'bg-rose-50/25' : ''}">
-                  <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
-                  <td class="p-3 font-bold text-indigo-700 whitespace-nowrap">${r.month}</td>
-                  <td class="p-3 font-bold text-slate-700 whitespace-nowrap">${r.block}</td>
-                  <td class="p-3 font-semibold text-slate-800">${r.facility}</td>
+                  <td class="p-3 text-slate-400 font-semibold">${i + 1}</td><td class="p-3 font-bold text-indigo-700">${r.month}</td>
+                  <td class="p-3 font-bold text-slate-700">${r.block}</td><td class="p-3">${r.facility}</td>
                   <td class="p-3 font-extrabold text-slate-900">${r.moName}</td>
-                  <td class="p-3"><div class="text-slate-700 font-medium">${r.userName}</div><div class="text-[10px] text-slate-500">${r.contact}</div></td>
+                  <td class="p-3"><div>${r.userName}</div><div class="text-[10px] text-slate-500">${r.contact}</div></td>
                   <td class="p-3 text-right font-extrabold ${r.examined > 0 ? 'text-indigo-700' : 'text-rose-600'}">${r.examined.toLocaleString("en-IN")}</td>
                   <td class="p-3 text-right font-bold text-teal-700">${r.underTreatment.toLocaleString("en-IN")}</td>
-                  <td class="p-3 text-right font-semibold text-amber-700">${r.referred.toLocaleString("en-IN")}</td>
-                  <td class="p-3 text-slate-500 whitespace-nowrap">${r.lastLoggedIn}</td>
+                  <td class="p-3 text-right text-amber-700">${r.referred}</td><td class="p-3 text-slate-500">${r.lastLoggedIn}</td>
                   <td class="p-3 text-center">${badge}</td>
                 </tr>`;
               }).join("")}
@@ -1632,130 +1819,21 @@
 
       } else if (meta.mode === "abha") {
         const normList = filtered.map(normalizeAbhaRow);
-        currentExportRows = normList.map(r => ({
-          "Block": r.block, "Location": r.location, "VHIR Family": r.vhir, "RI Family": r.ri,
-          "Safe Motherhood Family": r.safeMother, "Total Members": r.members,
-          "Offline ABHA Numbers": r.offline, "Online ABHA Numbers": r.online,
-          "Total ABHA Generated": r.totalAbha,
-          "ABHA Coverage %": r.members > 0 ? Number(((r.totalAbha / r.members) * 100).toFixed(2)) : 0,
-          "Total Seeded ABHA Number": r.seeded
-        }));
-
+        currentExportRows = normList;
         const grp = new Map();
         normList.forEach(r => {
           const key = selBlk === "ALL" ? (r.block || "Other") : (r.location || "Other");
-          if (!grp.has(key)) grp.set(key, { name: key, members: 0, totalAbha: 0, offline: 0, online: 0, seeded: 0, locs: 0 });
-          const g = grp.get(key);
-          g.members += r.members; g.totalAbha += r.totalAbha; g.offline += r.offline; g.online += r.online; g.seeded += r.seeded; g.locs += 1;
+          if (!grp.has(key)) grp.set(key, { name: key, members: 0, totalAbha: 0 });
+          const g = grp.get(key); g.members += r.members; g.totalAbha += r.totalAbha;
         });
-
-        ranked = Array.from(grp.values()).filter(g => g.members > 0).map(g => ({
-          name: g.name, val: Number(((g.totalAbha / g.members) * 100).toFixed(1)), subText: `ABHA: ${g.totalAbha.toLocaleString("en-IN")} / ${g.members.toLocaleString("en-IN")}`
-        })).sort((a, b) => b.val - a.val);
-
-        const totVhir = normList.reduce((s, r) => s + r.vhir, 0);
-        const totRi = normList.reduce((s, r) => s + r.ri, 0);
-        const totSm = normList.reduce((s, r) => s + r.safeMother, 0);
+        ranked = Array.from(grp.values()).filter(g => g.members > 0).map(g => ({ name: g.name, val: Number(((g.totalAbha / g.members) * 100).toFixed(1)), subText: `ABHA: ${g.totalAbha.toLocaleString("en-IN")} / ${g.members.toLocaleString("en-IN")}` })).sort((a, b) => b.val - a.val);
         const totMembers = normList.reduce((s, r) => s + r.members, 0);
-        const totOffline = normList.reduce((s, r) => s + r.offline, 0);
-        const totOnline = normList.reduce((s, r) => s + r.online, 0);
         const totAbha = normList.reduce((s, r) => s + r.totalAbha, 0);
-        const totSeeded = normList.reduce((s, r) => s + r.seeded, 0);
-        const gap = Math.max(0, totMembers - totAbha);
-
         const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
-        const offShare = totAbha > 0 ? ((totOffline / totAbha) * 100).toFixed(1) : "0.0";
-        const onShare = totAbha > 0 ? ((totOnline / totAbha) * 100).toFixed(1) : "0.0";
-        const seedPct = totMembers > 0 ? ((totSeeded / totMembers) * 100).toFixed(2) : "0.00";
-        const gapPct = totMembers > 0 ? ((gap / totMembers) * 100).toFixed(2) : "0.00";
-
-        kpi1 = { label: "कुल सदस्य (Total Members)", val: totMembers.toLocaleString("en-IN"), sub: `${normList.length} लोकेशन / HWC` };
-        kpi2 = { label: "ABHA उपलब्धि % (Offline + Online)", val: `${pct}%`, sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}` };
-
-        document.getElementById("abhaFamilyBox").innerHTML = `
-          <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-100"><span class="font-bold text-slate-700">VHIR Family</span><span class="font-extrabold text-slate-900">${totVhir.toLocaleString("en-IN")}</span></div>
-          <div class="flex justify-between p-2 rounded-xl bg-blue-50/60 border border-blue-100"><span class="font-bold text-blue-900">RI Family</span><span class="font-extrabold text-blue-700">${totRi.toLocaleString("en-IN")}</span></div>
-          <div class="flex justify-between p-2 rounded-xl bg-purple-50/60 border border-purple-100"><span class="font-bold text-purple-900">Safe Motherhood Family</span><span class="font-extrabold text-purple-700">${totSm.toLocaleString("en-IN")}</span></div>
-        `;
-        document.getElementById("abhaModeBox").innerHTML = `
-          <div class="p-2 rounded-xl bg-indigo-50/60 border border-indigo-100"><div class="flex justify-between mb-1"><span class="font-bold text-indigo-950">Offline ABHA</span><span class="font-extrabold text-indigo-700">${totOffline.toLocaleString("en-IN")} (${offShare}%)</span></div><div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-indigo-600 h-full rounded-full" style="width:${offShare}%"></div></div></div>
-          <div class="p-2 rounded-xl bg-teal-50/60 border border-teal-100"><div class="flex justify-between mb-1"><span class="font-bold text-teal-950">Online ABHA</span><span class="font-extrabold text-teal-700">${totOnline.toLocaleString("en-IN")} (${onShare}%)</span></div><div class="w-full bg-teal-100 h-2 rounded-full"><div class="bg-teal-600 h-full rounded-full" style="width:${onShare}%"></div></div></div>
-        `;
-        document.getElementById("abhaSeededBox").innerHTML = `
-          <div class="flex justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200"><div><div class="font-bold text-amber-950">Seeded ABHA</div><div class="text-[10px] text-amber-700">${seedPct}% of Members</div></div><span class="text-sm font-extrabold text-amber-800">${totSeeded.toLocaleString("en-IN")}</span></div>
-          <div class="flex justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200"><div><div class="font-bold text-rose-950">Pending Gap</div><div class="text-[10px] text-rose-700">${gapPct}% Remaining</div></div><span class="text-sm font-extrabold text-rose-700">${gap.toLocaleString("en-IN")}</span></div>
-        `;
-
-        const rowsToShow = selBlk === "ALL" ? Array.from(normList.reduce((m, r) => {
-          const b = r.block || "Other";
-          if (!m.has(b)) m.set(b, { block: b, location: `${b} (All)`, vhir: 0, ri: 0, safeMother: 0, members: 0, offline: 0, online: 0, totalAbha: 0, seeded: 0 });
-          const g = m.get(b);
-          g.vhir += r.vhir; g.ri += r.ri; g.safeMother += r.safeMother; g.members += r.members; g.offline += r.offline; g.online += r.online; g.totalAbha += r.totalAbha; g.seeded += r.seeded;
-          return m;
-        }, new Map()).values()) : normList;
-
-        tableHtml = `
-          <table class="w-full text-xs text-left border-collapse min-w-[820px]">
-            <thead class="bg-slate-900 text-white sticky top-0">
-              <tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Location</th><th class="p-3 text-right">VHIR</th><th class="p-3 text-right">RI</th><th class="p-3 text-right">SM</th><th class="p-3 text-right">Members</th><th class="p-3 text-right">Offline</th><th class="p-3 text-right">Online</th><th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">ABHA %</th><th class="p-3 text-right">Seeded</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${rowsToShow.map((r, i) => {
-                const p = r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : "0.00";
-                const clr = Number(p) > 85 ? "text-emerald-700" : (Number(p) >= 70 ? "text-teal-700" : "text-rose-700");
-                return `<tr class="hover:bg-slate-50"><td class="p-3 text-slate-400">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3 font-semibold">${r.location}</td><td class="p-3 text-right">${r.vhir.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.ri.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.safeMother.toLocaleString("en-IN")}</td><td class="p-3 text-right font-semibold">${r.members.toLocaleString("en-IN")}</td><td class="p-3 text-right text-indigo-700">${r.offline.toLocaleString("en-IN")}</td><td class="p-3 text-right text-teal-700">${r.online.toLocaleString("en-IN")}</td><td class="p-3 text-right font-bold">${r.totalAbha.toLocaleString("en-IN")}</td><td class="p-3 text-right font-extrabold ${clr}">${p}%</td><td class="p-3 text-right text-amber-700">${r.seeded.toLocaleString("en-IN")}</td></tr>`;
-              }).join("")}
-            </tbody>
-          </table>`;
-
-      } else if (meta.mode === "mdsr") {
-        valueMode = "deaths";
-        kpi3LabelText = "सर्वाधिक मृत्यु रिपोर्ट (Highest)";
-        kpi4LabelText = "न्यूनतम मृत्यु रिपोर्ट (Lowest)";
-        const grp = new Map();
-        filtered.forEach(r => {
-          const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, yes: 0, no: 0, transit: 0 });
-          const g = grp.get(b);
-          g.total += 1; if (r.audit === "Yes") g.yes += 1; else g.no += 1; if (r.place === "Transit") g.transit += 1;
-        });
-        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total, subText: `Audited: ${g.yes} | Pending: ${g.no}` })).sort((a, b) => b.val - a.val);
-        kpi1 = { label: "कुल मातृ मृत्यु (Total Deaths)", val: `${filtered.length}`, sub: `Audited: ${filtered.filter(r => r.audit === "Yes").length}` };
-        kpi2 = { label: "ऑडिट प्रतिशत", val: `${filtered.length ? ((filtered.filter(r => r.audit === "Yes").length / filtered.length) * 100).toFixed(1) : 0}%`, sub: "MDSR Review" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[780px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Deceased</th><th class="p-3">Age</th><th class="p-3">Date</th><th class="p-3">Place</th><th class="p-3">Cause</th><th class="p-3">Audit</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.name}</td><td class="p-3">${r.age}</td><td class="p-3">${r.deathDate}</td><td class="p-3">${r.place}</td><td class="p-3 text-rose-800 font-bold">${r.cause}</td><td class="p-3">${r.audit}</td></tr>`).join("")}</tbody></table>`;
-
-      } else if (meta.mode === "cdr") {
-        valueMode = "deaths";
-        kpi3LabelText = "सर्वाधिक शिशु मृत्यु (Highest)";
-        kpi4LabelText = "न्यूनतम शिशु मृत्यु (Lowest)";
-        const grp = new Map();
-        filtered.forEach(r => {
-          const b = normalizeAyodhyaBlock(r.block) || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0 });
-          grp.get(b).total += 1;
-        });
-        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total, subText: `Total CDR: ${g.total}` })).sort((a, b) => b.val - a.val);
-        kpi1 = { label: "कुल शिशु मृत्यु (CDR Deaths)", val: `${filtered.length}`, sub: "Ayodhya District" };
-        kpi2 = { label: "ब्लॉक कवरेज", val: `${ranked.length} Blocks`, sub: "CDR Reporting" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[780px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Child</th><th class="p-3">Age Group</th><th class="p-3">Place</th><th class="p-3">Reason</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${normalizeAyodhyaBlock(r.block)}</td><td class="p-3">${r.childName}</td><td class="p-3">${normalizeCdrAgeGroup(r)}</td><td class="p-3">${normalizeCdrPlace(r)}</td><td class="p-3 text-rose-800 font-bold">${normalizeCdrReason(r)}</td></tr>`).join("")}</tbody></table>`;
-
-      } else if (meta.mode === "asha") {
-        valueMode = "currency";
-        const ashaComputed = filtered.map(w => {
-          let amt = (!selDate || selDate === "ALL") ? w.total : Object.values(w.p || {}).reduce((s, h) => s + (Number(h[selDate]) || 0), 0);
-          return { ...w, periodAmt: amt };
-        });
-        const grp = new Map();
-        ashaComputed.forEach(w => {
-          const key = selBlk === "ALL" ? w.block : (w.sc || w.name);
-          if (!grp.has(key)) grp.set(key, { name: key, sumAmt: 0, count: 0 });
-          const g = grp.get(key); g.sumAmt += w.periodAmt; g.count += 1;
-        });
-        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.count > 0 ? Math.round(g.sumAmt / g.count) : 0, subText: `कुल: ₹${Math.round(g.sumAmt).toLocaleString("en-IN")}` })).sort((a, b) => b.val - a.val);
-        const totalPaidRs = ashaComputed.reduce((s, w) => s + w.periodAmt, 0);
-        kpi1 = { label: "कुल आशा कार्यकर्ता", val: ashaComputed.length.toLocaleString("en-IN"), sub: "Active Registry" };
-        kpi2 = { label: "कुल भुगतान राशि", val: `₹${Math.round(totalPaidRs).toLocaleString("en-IN")}`, sub: "ASHA Incentives" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[680px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Block</th><th class="p-3">SC</th><th class="p-3 text-right">Amount</th></tr></thead><tbody class="divide-y divide-slate-100">${ashaComputed.slice(0, 400).map((w, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3">${w.id}</td><td class="p-3 font-bold">${w.name}</td><td class="p-3">${w.block}</td><td class="p-3">${w.sc}</td><td class="p-3 text-right font-bold text-teal-700">₹${Math.round(w.periodAmt).toLocaleString("en-IN")}</td></tr>`).join("")}</tbody></table>`;
+        kpi1 = { label: "कुल सदस्य (Total Members)", val: totMembers.toLocaleString("en-IN"), sub: `${normList.length} लोकेशन` };
+        kpi2 = { label: "ABHA उपलब्धि %", val: `${pct}%`, sub: `निर्मित ABHA: ${totAbha.toLocaleString("en-IN")}` };
+        insightsEl.innerHTML = `<p>• कुल <b>${totMembers.toLocaleString("en-IN")}</b> सदस्यों के सापेक्ष <b>${totAbha.toLocaleString("en-IN")} (${pct}%)</b> ABHA ID निर्मित हैं; शेष अंतराल <b>${Math.max(0, totMembers - totAbha).toLocaleString("en-IN")}</b> है।</p>`;
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[820px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Location</th><th class="p-3 text-right">Members</th><th class="p-3 text-right">Offline</th><th class="p-3 text-right">Online</th><th class="p-3 text-right">Total ABHA</th><th class="p-3 text-right">%</th></tr></thead><tbody class="divide-y divide-slate-100">${normList.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.location}</td><td class="p-3 text-right">${r.members.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.offline.toLocaleString("en-IN")}</td><td class="p-3 text-right">${r.online.toLocaleString("en-IN")}</td><td class="p-3 text-right font-bold">${r.totalAbha.toLocaleString("en-IN")}</td><td class="p-3 text-right font-extrabold">${r.members > 0 ? ((r.totalAbha / r.members) * 100).toFixed(2) : 0}%</td></tr>`).join("")}</tbody></table>`;
 
       } else if (meta.mode === "jsy") {
         const grp = new Map();
@@ -1767,45 +1845,68 @@
         ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.del > 0 ? Number(((g.pay / g.del) * 100).toFixed(1)) : 0, subText: `प्रसव: ${g.del} | भुगतान: ${g.pay}` })).sort((a, b) => b.val - a.val);
         const totDel = filtered.reduce((s, r) => s + (Number(r.del) || 0), 0);
         const totPay = filtered.reduce((s, r) => s + (Number(r.pay) || 0), 0);
+        const pct = totDel > 0 ? ((totPay / totDel) * 100).toFixed(1) : "0.0";
         kpi1 = { label: "कुल प्रसव (Deliveries)", val: totDel.toLocaleString("en-IN"), sub: "Institutional" };
-        kpi2 = { label: "JSY भुगतान प्रतिशत", val: `${totDel > 0 ? ((totPay / totDel) * 100).toFixed(1) : 0}%`, sub: `भुगतान: ${totPay.toLocaleString("en-IN")}` };
+        kpi2 = { label: "JSY भुगतान प्रतिशत", val: `${pct}%`, sub: `भुगतान: ${totPay.toLocaleString("en-IN")}` };
+        insightsEl.innerHTML = `<p>• कुल <b>${totDel.toLocaleString("en-IN")}</b> संस्थागत प्रसव के सापेक्ष <b>${totPay.toLocaleString("en-IN")} (${pct}%)</b> लाभार्थियों को JSY भुगतान पूर्ण हो चुका है।</p>`;
         tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[680px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3 text-right">Del</th><th class="p-3 text-right">Pay</th><th class="p-3 text-right">%</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.facility}</td><td class="p-3 text-right">${r.del}</td><td class="p-3 text-right">${r.pay}</td><td class="p-3 text-right font-bold">${r.del > 0 ? ((r.pay / r.del) * 100).toFixed(1) : 0}%</td></tr>`).join("")}</tbody></table>`;
 
-      } else if (meta.mode === "ncd") {
-        ranked = filtered.map(u => ({ name: u.unit, val: Number(u.score) || 0, subText: `HTN: ${u.htnPct}% | DM: ${u.dmPct}%` })).sort((a, b) => b.val - a.val);
-        const distScore = portalData.ncd_screening?.district?.score ?? (ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0");
-        kpi1 = { label: "कुल इकाइयां / Blocks", val: filtered.length, sub: "NCD Screening" };
-        kpi2 = { label: "Composite Score", val: `${distScore}%`, sub: "जनपद समग्र स्कोर" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[720px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">Rank</th><th class="p-3">Unit</th><th class="p-3 text-right">HTN %</th><th class="p-3 text-right">DM %</th><th class="p-3 text-right">Score</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(u => `<tr><td class="p-3">${u.rank}</td><td class="p-3 font-bold">${u.unit}</td><td class="p-3 text-right">${u.htnPct}%</td><td class="p-3 text-right">${u.dmPct}%</td><td class="p-3 text-right font-extrabold text-rose-700">${u.score}%</td></tr>`).join("")}</tbody></table>`;
-
-      } else if (meta.mode === "qa") {
+      } else if (meta.mode === "mdsr" || meta.mode === "cdr") {
+        valueMode = "deaths";
         const grp = new Map();
         filtered.forEach(r => {
-          const b = r.block || "Other";
-          if (!grp.has(b)) grp.set(b, { name: b, total: 0, cert: 0 });
-          const g = grp.get(b); g.total += 1; if (r.status === "Quality Certified") g.cert += 1;
+          const b = normalizeAyodhyaBlock(r.block) || "Other";
+          if (!grp.has(b)) grp.set(b, { name: b, total: 0 });
+          grp.get(b).total += 1;
         });
-        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total > 0 ? Number(((g.cert / g.total) * 100).toFixed(1)) : 0, subText: `Certified: ${g.cert}/${g.total}` })).sort((a, b) => b.val - a.val);
-        const certAll = filtered.filter(r => r.status === "Quality Certified").length;
-        kpi1 = { label: "कुल मूल्यांकित इकाइयां", val: filtered.length, sub: "NQAS" };
-        kpi2 = { label: "Quality Certified", val: `${certAll} (${filtered.length ? ((certAll / filtered.length) * 100).toFixed(1) : 0}%)`, sub: "Certified" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[650px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.facility}</td><td class="p-3 font-bold">${r.status}</td></tr>`).join("")}</tbody></table>`;
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.total, subText: `Total: ${g.total}` })).sort((a, b) => b.val - a.val);
+        kpi1 = { label: "कुल मृत्यु रिपोर्ट", val: `${filtered.length}`, sub: "District Total" };
+        kpi2 = { label: "प्रभावित ब्लॉक", val: `${ranked.length} Blocks`, sub: "Review Active" };
+        insightsEl.innerHTML = `<p>• कुल <b>${filtered.length}</b> मामले दर्ज हैं; सर्वाधिक मामले <b>${ranked[0]?.name || "-"}</b> में रिपोर्ट हुए हैं।</p>`;
+        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[680px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Name</th><th class="p-3">Place</th><th class="p-3">Cause / Reason</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${normalizeAyodhyaBlock(r.block)}</td><td class="p-3">${r.name || r.childName || "-"}</td><td class="p-3">${r.place || "-"}</td><td class="p-3 font-bold text-rose-800">${r.cause || r.reason || "-"}</td></tr>`).join("")}</tbody></table>`;
 
+      } else if (meta.mode === "asha" || meta.mode === "ncd" || meta.mode === "qa") {
+        if (meta.mode === "asha") {
+          valueMode = "currency";
+          const grp = new Map();
+          filtered.forEach(w => {
+            const k = selBlk === "ALL" ? w.block : w.sc;
+            if (!grp.has(k)) grp.set(k, { name: k, sum: 0, cnt: 0 });
+            grp.get(k).sum += w.total; grp.get(k).cnt += 1;
+          });
+          ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: Math.round(g.sum / g.cnt), subText: `Total: ₹${Math.round(g.sum).toLocaleString("en-IN")}` })).sort((a, b) => b.val - a.val);
+          const totRs = filtered.reduce((s, w) => s + w.total, 0);
+          kpi1 = { label: "कुल आशा", val: filtered.length.toLocaleString("en-IN"), sub: "Active" };
+          kpi2 = { label: "कुल भुगतान", val: `₹${Math.round(totRs).toLocaleString("en-IN")}`, sub: "Incentives" };
+          insightsEl.innerHTML = `<p>• कुल <b>${filtered.length.toLocaleString("en-IN")}</b> आशा कार्यकर्ताओं को <b>₹${Math.round(totRs).toLocaleString("en-IN")}</b> प्रोत्साहन राशि वितरित।</p>`;
+          tableHtml = `<table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Block</th><th class="p-3 text-right">Amount</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.slice(0, 300).map((w, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3">${w.id}</td><td class="p-3 font-bold">${w.name}</td><td class="p-3">${w.block}</td><td class="p-3 text-right font-bold text-teal-700">₹${Math.round(w.total).toLocaleString("en-IN")}</td></tr>`).join("")}</tbody></table>`;
+        } else if (meta.mode === "ncd") {
+          ranked = filtered.map(u => ({ name: u.unit, val: Number(u.score) || 0, subText: `HTN: ${u.htnPct}% | DM: ${u.dmPct}%` })).sort((a, b) => b.val - a.val);
+          kpi1 = { label: "कुल इकाइयां", val: filtered.length, sub: "NCD" };
+          kpi2 = { label: "Composite Score", val: `${portalData.ncd_screening?.district?.score || 0}%`, sub: "District Score" };
+          insightsEl.innerHTML = `<p>• जनपद का समग्र NCD Composite Score <b>${portalData.ncd_screening?.district?.score || 0}%</b> है।</p>`;
+          tableHtml = `<table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">Rank</th><th class="p-3">Unit</th><th class="p-3 text-right">HTN %</th><th class="p-3 text-right">DM %</th><th class="p-3 text-right">Score</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(u => `<tr><td class="p-3">${u.rank}</td><td class="p-3 font-bold">${u.unit}</td><td class="p-3 text-right">${u.htnPct}%</td><td class="p-3 text-right">${u.dmPct}%</td><td class="p-3 text-right font-extrabold text-rose-700">${u.score}%</td></tr>`).join("")}</tbody></table>`;
+        } else {
+          const grp = new Map();
+          filtered.forEach(r => { const b = r.block || "Other"; if (!grp.has(b)) grp.set(b, { name: b, t: 0, c: 0 }); grp.get(b).t += 1; if (r.status === "Quality Certified") grp.get(b).c += 1; });
+          ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: g.t > 0 ? Number(((g.c / g.t) * 100).toFixed(1)) : 0, subText: `Certified: ${g.c}/${g.t}` })).sort((a, b) => b.val - a.val);
+          const certAll = filtered.filter(r => r.status === "Quality Certified").length;
+          kpi1 = { label: "कुल मूल्यांकित इकाइयां", val: filtered.length, sub: "NQAS" };
+          kpi2 = { label: "Quality Certified", val: `${certAll} (${filtered.length ? ((certAll / filtered.length) * 100).toFixed(1) : 0}%)`, sub: "Certified" };
+          insightsEl.innerHTML = `<p>• कुल <b>${filtered.length}</b> इकाइयों में से <b>${certAll}</b> पूर्णतः Quality Certified हैं।</p>`;
+          tableHtml = `<table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th><th class="p-3">Block</th><th class="p-3">Facility</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td><td class="p-3 font-bold">${r.block}</td><td class="p-3">${r.facility}</td><td class="p-3 font-bold">${r.status}</td></tr>`).join("")}</tbody></table>`;
+        }
       } else {
         const keys = Object.keys(filtered[0]);
         const blkK = keys.find(k => /block/i.test(k)) || keys[0];
-        const numK = keys.find(k => /%|pct|percent|ach|rate|score|total|count|death/i.test(k)) || keys[keys.length - 1];
+        const numK = keys.find(k => /%|pct|percent|ach|rate|score|total|count/i.test(k)) || keys[keys.length - 1];
         const grp = new Map();
-        filtered.forEach(r => {
-          const name = String(r[blkK] || "Other").trim();
-          const v = parseFloat(String(r[numK] ?? 0).replace(/[^0-9.-]/g, "")) || 0;
-          if (!grp.has(name)) grp.set(name, { name, sum: 0, count: 0 });
-          const g = grp.get(name); g.sum += v; g.count += 1;
-        });
-        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: Number((g.sum / g.count).toFixed(1)), subText: `इकाइयां: ${g.count}` })).sort((a, b) => b.val - a.val);
-        kpi1 = { label: "कुल पंक्तियां", val: filtered.length, sub: `${ranked.length} Units` };
+        filtered.forEach(r => { const n = String(r[blkK] || "Other").trim(); const v = parseFloat(String(r[numK] ?? 0).replace(/[^0-9.-]/g, "")) || 0; if (!grp.has(n)) grp.set(n, { name: n, s: 0, c: 0 }); grp.get(n).s += v; grp.get(n).c += 1; });
+        ranked = Array.from(grp.values()).map(g => ({ name: g.name, val: Number((g.s / g.c).toFixed(1)), subText: `Units: ${g.c}` })).sort((a, b) => b.val - a.val);
+        kpi1 = { label: "कुल रिकॉर्ड", val: filtered.length, sub: `${ranked.length} Units` };
         kpi2 = { label: `औसत (${numK})`, val: ranked.length ? (ranked.reduce((s, x) => s + x.val, 0) / ranked.length).toFixed(1) : "0.0", sub: "Average" };
-        tableHtml = `<table class="w-full text-xs text-left border-collapse min-w-[600px]"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th>${keys.map(k => `<th class="p-3">${k}</th>`).join("")}</tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td>${keys.map(k => `<td class="p-3">${r[k] ?? "-"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        insightsEl.innerHTML = `<p>• कुल <b>${filtered.length}</b> रिकॉर्ड्स का विश्लेषण प्रदर्शित है।</p>`;
+        tableHtml = `<table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-900 text-white sticky top-0"><tr><th class="p-3">#</th>${keys.map(k => `<th class="p-3">${k}</th>`).join("")}</tr></thead><tbody class="divide-y divide-slate-100">${filtered.map((r, i) => `<tr><td class="p-3">${i + 1}</td>${keys.map(k => `<td class="p-3">${r[k] ?? "-"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       }
 
       const fmtVal = (v) => {
@@ -1833,8 +1934,7 @@
       document.getElementById("kpi4Val").textContent = last ? last.name : "—";
       document.getElementById("kpi4Sub").textContent = last ? `${fmtVal(last.val)} (${last.subText})` : "—";
 
-      const isAllBlocks = selBlk === "ALL";
-      const entityLabel = meta.mode === "hr" ? "Designations" : (isAllBlocks ? "Blocks" : "Units");
+      const entityLabel = meta.mode === "hr" ? "Designations" : (selBlk === "ALL" ? "Blocks" : "Units");
       const halfCount = Math.min(5, Math.floor(ranked.length / 2));
       const topList = ranked.length === 1 ? ranked : ranked.slice(0, halfCount);
       const poorList = ranked.length <= 1 ? [] : ranked.slice(ranked.length - halfCount).reverse();
@@ -1888,8 +1988,7 @@
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
             datalabels: {
@@ -1915,6 +2014,39 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, activeProg.toUpperCase());
       XLSX.writeFile(wb, `NHM_Ayodhya_${activeProg.toUpperCase()}.xlsx`);
+    };
+
+    window.exportHrCorrectionExcel = function() {
+      const hrRows = portalData.hr_analytics?.rows || [];
+      const anomalyRows = hrRows.filter(r => r.anomaly).map((r, i) => ({
+        "S.N.": i + 1, "eHRMS Code": r.ehrms, "Employee Name": r.empName,
+        "Designation": r.designation, "Place of Posting": r.place, "DOB": r.dob,
+        "Date of Joining": r.doj, "Service Tenure (Yrs)": r.tenure, "Date of Retirement": r.dor,
+        "Status": r.status, "Detected eHRMS Error": r.anomaly
+      }));
+      if (!anomalyRows.length) return alert("कोई eHRMS डेटा विसंगति नहीं मिली।");
+      const ws = XLSX.utils.json_to_sheet(anomalyRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "eHRMS_Correction_List");
+      XLSX.writeFile(wb, `NHM_Ayodhya_eHRMS_Correction_List.xlsx`);
+    };
+
+    window.downloadOnePagerPng = async function() {
+      const target = document.getElementById("captureSlideZone");
+      if (!target || typeof html2canvas === "undefined") return alert("स्लाइड जनरेटर उपलब्ध नहीं है।");
+      const btn = document.getElementById("btnOnePagerSlide");
+      btn.disabled = true;
+      btn.textContent = "⏳ स्लाइड बन रही है...";
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#f1f5f9", useCORS: true });
+        const link = document.createElement("a");
+        link.download = `NHM_Ayodhya_${activeProg.toUpperCase()}_OnePager.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📸 One-Pager Slide";
+      }
     };
 
     if (savedOfficer) unlockPortal(savedOfficer);
