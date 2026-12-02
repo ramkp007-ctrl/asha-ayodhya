@@ -267,7 +267,7 @@
           </div>
         </div>
 
-        <!-- 5. NCD -->
+        <!-- 5. NCD (SINGLE UNIFIED MO EXAMINATION MODULE) -->
         <div class="rounded-xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
           <button onclick="toggleAccordion('grp_ncd', 'arr_ncd')"
             class="w-full flex items-center justify-between px-3 py-2.5 font-extrabold text-rose-300 hover:bg-slate-800/60 transition">
@@ -284,11 +284,6 @@
               class="nav-sub-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-200 hover:bg-slate-800 hover:text-white transition text-left">
               <span>• MO Examination</span>
               <span id="cnt_ncd_mo_exam" class="text-[10px] bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded font-bold">—</span>
-            </button>
-            <button onclick="selectSubProgram('ncd_facility_progress')" id="nav_ncd_facility_progress"
-              class="nav-sub-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition text-left">
-              <span>• Facilitywise Progress</span>
-              <span id="cnt_ncd_facility_progress" class="text-[10px] text-slate-400">—</span>
             </button>
           </div>
         </div>
@@ -1013,18 +1008,10 @@
       ncd_mo_exam: {
         category: "5. NCD",
         badgeClass: "bg-amber-100 text-amber-800",
-        title: "NCD MO Examination — स्वास्थ्य इकाई एवं ब्लॉकवार परीक्षण समीक्षा",
-        sub: "Examined Members, Referred to This Facility, Examination % एवं Referred to Higher Facility",
+        title: "NCD MO Examination — चिकित्सा अधिकारी (MO) एवं ब्लॉकवार परीक्षण समीक्षा",
+        sub: "MO Examined vs Not Examined, Total Members Examined, Under Treatment एवं Referred की विस्तृत समीक्षा",
         dbNode: "mo_performance",
         mode: "mo_exam"
-      },
-      ncd_facility_progress: {
-        category: "5. NCD",
-        badgeClass: "bg-rose-100 text-rose-800",
-        title: "NCD Facilitywise Progress — इकाई-वार प्रगति",
-        sub: "उपकेन्द्र / HWC / PHC वार 30+ स्क्रीनिंग एवं लॉगिन प्रगति",
-        dbNode: "ncd_facility_progress",
-        mode: "generic"
       }
     };
 
@@ -1119,18 +1106,15 @@
       return s;
     }
 
-    const DEFAULT_MO_FACILITIES = [{"sn": 1, "block": "Ayodhya (District)", "facility": "DISTRICT MALE HOSPITAL", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 0, "referredToThis": 96, "referredToHigher": 329, "examPct": 0.0}, {"sn": 2, "block": "Ayodhya (District)", "facility": "DISTRICT FEMALE HOSPITAL", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 0, "referredToThis": 45, "referredToHigher": 756, "examPct": 0.0}, {"sn": 3, "block": "Ayodhya (District)", "facility": "SRI RAM HOSPITAL AYODHYA", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 0, "referredToThis": 4, "referredToHigher": 8, "examPct": 0.0}, {"sn": 4, "block": "Ayodhya (District)", "facility": "Rajarshi Dashrath Autonomous State Medical College Associated Hospital Darshan Nagar Ayodhya", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 32, "referredToThis": 3, "referredToHigher": 17, "examPct": 1066.67}, {"sn": 5, "block": "Ayodhya (District)", "facility": "100 Bedded Combined Hospital Kumarganj", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 0, "referredToThis": 1, "referredToHigher": 0, "examPct": 0.0}, {"sn": 6, "block": "Ayodhya (District)", "facility": "50 Beded Hospital Devgaon", "locationPath": "Uttar Pradesh > Ayodhya", "examinedMembers": 0, "referredToThis": 2, "referredToHigher": 0, "examPct": 0.0}, {"sn": 7, "block": "Urban", "facility": "UPHC ABBUSARAI", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC ABBUSARAI", "examinedMembers": 1, "referredToThis": 914, "referredToHigher": 0, "examPct": 0.11}, {"sn": 8, "block": "Urban", "facility": "UPHC CHAKRATERATH", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC CHAKRATERATH", "examinedMembers": 6, "referredToThis": 482, "referredToHigher": 0, "examPct": 1.24}, {"sn": 9, "block": "Urban", "facility": "UPHC DEOKALI", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC DEOKALI", "examinedMembers": 25, "referredToThis": 428, "referredToHigher": 1, "examPct": 5.84}, {"sn": 10, "block": "Urban", "facility": "UPHC JANAURA", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC JANAURA", "examinedMembers": 0, "referredToThis": 542, "referredToHigher": 0, "examPct": 0.0}, {"sn": 11, "block": "Urban", "facility": "UPHC KASHMURI MOHLLA", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC KASHMURI MOHLLA", "examinedMembers": 0, "referredToThis": 458, "referredToHigher": 37, "examPct": 0.0}, {"sn": 12, "block": "Urban", "facility": "UPHC Naka kaushalpuri", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC Naka kaushalpuri", "examinedMembers": 2, "referredToThis": 54, "referredToHigher": 0, "examPct": 3.7}, {"sn": 13, "block": "Urban", "facility": "UPHC RETIYA", "locationPath": "Uttar Pradesh > Ayodhya > Ayodhya Urban > Ayodhya Municipal Corporations > UPHC RETIYA", "examinedMembers": 0, "referredToThis": 1306, "referredToHigher": 3, "examPct": 0.0}, {"sn": 14, "block": "Bikapur", "facility": "CHC Bikapur", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Bikapur > Bikapur CHCA", "examinedMembers": 164, "referredToThis": 7159, "referredToHigher": 22, "examPct": 2.29}, {"sn": 15, "block": "Bikapur", "facility": "PHC CHAURE", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Bikapur > Bikapur CHCA > CHAURE", "examinedMembers": 0, "referredToThis": 2175, "referredToHigher": 4, "examPct": 0.0}, {"sn": 16, "block": "Bikapur", "facility": "PHC KOCHHA", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Bikapur > Bikapur CHCA > KOCHHA", "examinedMembers": 0, "referredToThis": 1134, "referredToHigher": 0, "examPct": 0.0}, {"sn": 17, "block": "Tarun", "facility": "CHC Haidarganj", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > CHC Haiderganj", "examinedMembers": 87, "referredToThis": 26, "referredToHigher": 247, "examPct": 334.62}, {"sn": 18, "block": "Tarun", "facility": "CHC Tarun", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > Tarun CHCA", "examinedMembers": 33, "referredToThis": 1626, "referredToHigher": 19, "examPct": 2.03}, {"sn": 19, "block": "Tarun", "facility": "PHC HAIDARGANJ", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > Tarun CHCA > PHC HAIDARGANJ", "examinedMembers": 0, "referredToThis": 1209, "referredToHigher": 113, "examPct": 0.0}, {"sn": 20, "block": "Tarun", "facility": "PHC PACHIYANA", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > Tarun CHCA > PHC PACHIYANA", "examinedMembers": 0, "referredToThis": 2503, "referredToHigher": 95, "examPct": 0.0}, {"sn": 21, "block": "Tarun", "facility": "PHC PANBHARIA", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > Tarun CHCA > PHC PANBHARIA", "examinedMembers": 0, "referredToThis": 764, "referredToHigher": 39, "examPct": 0.0}, {"sn": 22, "block": "Tarun", "facility": "PHC Vijanpur Shajahara", "locationPath": "Uttar Pradesh > Ayodhya > Bikapur > Tarun > Tarun CHCA > PHC VIJYANPUR SAJHARA", "examinedMembers": 0, "referredToThis": 595, "referredToHigher": 3, "examPct": 0.0}, {"sn": 23, "block": "Maya Bazar", "facility": "CHC Gosaiganj", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Maya Bazar > Gosaiganj CHCA", "examinedMembers": 283, "referredToThis": 358, "referredToHigher": 4, "examPct": 79.05}, {"sn": 24, "block": "Maya Bazar", "facility": "CHC Maya Bazar", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Maya Bazar > Maya Bazar CHCA", "examinedMembers": 41, "referredToThis": 4486, "referredToHigher": 9, "examPct": 0.91}, {"sn": 25, "block": "Maya Bazar", "facility": "PHC ARWAT", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Maya Bazar > Maya Bazar CHCA > PHC ARWAT", "examinedMembers": 8, "referredToThis": 484, "referredToHigher": 29, "examPct": 1.65}, {"sn": 26, "block": "Maya Bazar", "facility": "PHC MAHBUBGANJ", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Maya Bazar > Maya Bazar CHCA > PHC MAHBUBGANJ", "examinedMembers": 0, "referredToThis": 933, "referredToHigher": 0, "examPct": 0.0}, {"sn": 27, "block": "Pura Bazar", "facility": "CHC Poora Bazar", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Pura Bazar > Poora Bazar CHCA", "examinedMembers": 241, "referredToThis": 4619, "referredToHigher": 20, "examPct": 5.22}, {"sn": 28, "block": "Pura Bazar", "facility": "PHC DARSHAN NAGAR", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Pura Bazar > Poora Bazar CHCA > PHC DARSHAN NAGAR", "examinedMembers": 0, "referredToThis": 1074, "referredToHigher": 7, "examPct": 0.0}, {"sn": 29, "block": "Pura Bazar", "facility": "PHC MADNA", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Pura Bazar > Poora Bazar CHCA > PHC MADNA", "examinedMembers": 0, "referredToThis": 565, "referredToHigher": 19, "examPct": 0.0}, {"sn": 30, "block": "Pura Bazar", "facility": "PHC SHANTIPUR", "locationPath": "Uttar Pradesh > Ayodhya > Faizabad > Pura Bazar > Poora Bazar CHCA > PHC SHANTIPUR", "examinedMembers": 0, "referredToThis": 924, "referredToHigher": 5, "examPct": 0.0}, {"sn": 31, "block": "Amaniganj", "facility": "CHC KHANDASA", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > AMANIGANJ > KHANDASA CHCA", "examinedMembers": 295, "referredToThis": 5581, "referredToHigher": 4, "examPct": 5.29}, {"sn": 32, "block": "Amaniganj", "facility": "PHC AMANIGANJ", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > AMANIGANJ > KHANDASA CHCA > PHC AMANIGANJ", "examinedMembers": 0, "referredToThis": 286, "referredToHigher": 10, "examPct": 0.0}, {"sn": 33, "block": "Amaniganj", "facility": "PHC GADDOPUR", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > AMANIGANJ > KHANDASA CHCA > PHC GADDOPUR", "examinedMembers": 0, "referredToThis": 76, "referredToHigher": 0, "examPct": 0.0}, {"sn": 34, "block": "Amaniganj", "facility": "PHC KUMARGANJ", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > AMANIGANJ > KHANDASA CHCA > PHC KUMARGANJ", "examinedMembers": 16, "referredToThis": 1944, "referredToHigher": 7, "examPct": 0.82}, {"sn": 35, "block": "Haringtonganj", "facility": "CHC Haringtonganj", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > Hariyangatanganj > Harington ganj CHCA", "examinedMembers": 65, "referredToThis": 2483, "referredToHigher": 3, "examPct": 2.62}, {"sn": 36, "block": "Haringtonganj", "facility": "PHC-Khadbhadiya", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > Hariyangatanganj > Harington ganj CHCA > PHC-Khadbhadiya", "examinedMembers": 0, "referredToThis": 324, "referredToHigher": 6, "examPct": 0.0}, {"sn": 37, "block": "Haringtonganj", "facility": "PHC-Shahganj", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > Hariyangatanganj > Harington ganj CHCA > PHC-Shahganj", "examinedMembers": 0, "referredToThis": 775, "referredToHigher": 6, "examPct": 0.0}, {"sn": 38, "block": "Milkipur", "facility": "CHC Milkipur", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > Milkipur > Milkipur CHCA", "examinedMembers": 75, "referredToThis": 4830, "referredToHigher": 5, "examPct": 1.55}, {"sn": 39, "block": "Milkipur", "facility": "Sarai Dhanethi", "locationPath": "Uttar Pradesh > Ayodhya > Milkipur > Milkipur > Milkipur CHCA > PHC SARAI DHANETHI", "examinedMembers": 0, "referredToThis": 1659, "referredToHigher": 0, "examPct": 0.0}, {"sn": 40, "block": "Mawai", "facility": "CHC Sunwa", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA", "examinedMembers": 2, "referredToThis": 310, "referredToHigher": 0, "examPct": 0.65}, {"sn": 41, "block": "Mawai", "facility": "CHC Mawai", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA", "examinedMembers": 227, "referredToThis": 4265, "referredToHigher": 4, "examPct": 5.32}, {"sn": 42, "block": "Mawai", "facility": "PHC PATRANGA", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA > PHC PATRANGA", "examinedMembers": 0, "referredToThis": 297, "referredToHigher": 1, "examPct": 0.0}, {"sn": 43, "block": "Mawai", "facility": "PHC PURE KAAMGAAR", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA > PHC PURE KAAMGAAR", "examinedMembers": 2, "referredToThis": 711, "referredToHigher": 0, "examPct": 0.28}, {"sn": 44, "block": "Mawai", "facility": "PHC SAIDPUR", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA > PHC SAIDPUR", "examinedMembers": 0, "referredToThis": 226, "referredToHigher": 0, "examPct": 0.0}, {"sn": 45, "block": "Mawai", "facility": "PHC UMAPUR", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Mawai > Mawai CHCA > PHC UMAPUR", "examinedMembers": 0, "referredToThis": 1117, "referredToHigher": 0, "examPct": 0.0}, {"sn": 46, "block": "Rudauli", "facility": "CHC Rudhouli", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Rudauli > Rudhouli CHCA", "examinedMembers": 145, "referredToThis": 8099, "referredToHigher": 13, "examPct": 1.79}, {"sn": 47, "block": "Rudauli", "facility": "PHC AIHAR", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Rudauli > Rudhouli CHCA > PHC AIHAR", "examinedMembers": 0, "referredToThis": 832, "referredToHigher": 14, "examPct": 0.0}, {"sn": 48, "block": "Rudauli", "facility": "Narauli", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Rudauli > Rudhouli CHCA > PHC NARAULI", "examinedMembers": 0, "referredToThis": 3052, "referredToHigher": 11, "examPct": 0.0}, {"sn": 49, "block": "Rudauli", "facility": "PHC SHUJA GANJ", "locationPath": "Uttar Pradesh > Ayodhya > Rudauli > Rudauli > Rudhouli CHCA > PHC SHUJA GANJ", "examinedMembers": 0, "referredToThis": 1979, "referredToHigher": 15, "examPct": 0.0}, {"sn": 50, "block": "Masodha", "facility": "CHC Masaudha", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Masodha > Masaudha CHCA", "examinedMembers": 203, "referredToThis": 5053, "referredToHigher": 2, "examPct": 4.02}, {"sn": 51, "block": "Masodha", "facility": "PHC BHARATKUND", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Masodha > Masaudha CHCA > PHC BHARATKUND", "examinedMembers": 0, "referredToThis": 107, "referredToHigher": 2, "examPct": 0.0}, {"sn": 52, "block": "Masodha", "facility": "PHC KOT SARAI", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Masodha > Masaudha CHCA > PHC KOT SARAI", "examinedMembers": 0, "referredToThis": 638, "referredToHigher": 1, "examPct": 0.0}, {"sn": 53, "block": "Masodha", "facility": "PHC MAU SHIVALA", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Masodha > Masaudha CHCA > PHC MAU SHIVALA", "examinedMembers": 0, "referredToThis": 1271, "referredToHigher": 2, "examPct": 0.0}, {"sn": 54, "block": "Masodha", "facility": "PHC RANI BAZAR", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Masodha > Masaudha CHCA > PHC RANI BAZAR", "examinedMembers": 0, "referredToThis": 146, "referredToHigher": 0, "examPct": 0.0}, {"sn": 55, "block": "Sohawal", "facility": "CHC Sohawal", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Sohawal > Sohawal CHCA", "examinedMembers": 187, "referredToThis": 4723, "referredToHigher": 1, "examPct": 3.96}, {"sn": 56, "block": "Sohawal", "facility": "PHC BADAGAON", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Sohawal > Sohawal CHCA > PHC BADAGAON", "examinedMembers": 0, "referredToThis": 1631, "referredToHigher": 0, "examPct": 0.0}, {"sn": 57, "block": "Sohawal", "facility": "PHC MUBARAKGANJ", "locationPath": "Uttar Pradesh > Ayodhya > Sohawal > Sohawal > Sohawal CHCA > PHC MUBARAKGANJ", "examinedMembers": 18, "referredToThis": 1633, "referredToHigher": 0, "examPct": 1.1}];
-
     function getRecordsForProgram(key) {
       const meta = PROGRAMS[key];
       if (!meta) return [];
       if (meta.mode === "asha") return flatAshaWorkers;
       const mod = portalData[meta.dbNode];
-      if (!mod) return meta.mode === "mo_exam" ? DEFAULT_MO_FACILITIES : [];
+      if (!mod) return [];
       if (meta.mode === "jsy" || meta.mode === "abha") return mod.records || [];
       if (meta.mode === "mo_exam") {
-        const recs = mod.records || mod.rows || [];
-        return (recs.length && "facility" in recs[0]) ? recs : DEFAULT_MO_FACILITIES;
+        return mod.records || mod.rows || [];
       }
       if (meta.mode === "ncd") return mod.units || [];
       return mod.rows || mod.records || [];
@@ -1289,7 +1273,7 @@
           <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 50–199 Examined</span>
           <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> &lt;50 Examined</span>
         `;
-        chartSub.textContent = "ब्लॉक / स्वास्थ्य इकाई-वार Examined Members तुलना (Top से Bottom)";
+        chartSub.textContent = "ब्लॉक / चिकित्सा अधिकारी-वार Total Members Examined तुलना (Top से Bottom)";
       } else if (meta.mode === "mdsr" || meta.mode === "cdr") {
         const deathLabel = meta.mode === "cdr" ? "शिशु मृत्यु" : "मातृ मृत्यु";
         legendBar.innerHTML = `
@@ -1312,7 +1296,7 @@
         const months = (portalData.months || []).join(", ");
         document.getElementById("wsUpdatedBadge").textContent = months ? `माह: ${months}` : "ASHA Portal Live";
       } else if (meta.mode === "mo_exam") {
-        document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${mod.fromDate || "01/11/2026"} – ${mod.toDate || "30/11/2026"}`;
+        document.getElementById("wsUpdatedBadge").textContent = `माह: ${mod.monthLabel || "Nov-26"} (${mod.updatedAt || "Live"})`;
       } else {
         document.getElementById("wsUpdatedBadge").textContent = `अपडेट: ${mod.updatedAt || "N/A"}`;
       }
@@ -1330,10 +1314,12 @@
         dateSel.classList.remove("hidden");
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
-      } else if (meta.mode === "mo_exam" && mod.history && typeof mod.history === "object") {
-        const hKeys = Object.keys(mod.history).sort().reverse();
-        dateSel.innerHTML = `<option value="LATEST">📅 नवीनतम माह (${mod.monthKey || "Latest"})</option>` +
-          hKeys.map(m => `<option value="${m}">📅 माह: ${m}</option>`).join("");
+      } else if (meta.mode === "mo_exam") {
+        dateSel.innerHTML = `
+          <option value="ALL">👨‍⚕️ Status: All MOs (${records.length})</option>
+          <option value="MO Examined">✅ MO Examined (Active)</option>
+          <option value="MO Not Examined">⚠️ MO Not Examined (Zero)</option>
+        `;
         dateSel.classList.remove("hidden");
         placeSel.classList.add("hidden");
         causeSel.classList.add("hidden");
@@ -1380,7 +1366,7 @@
 
       const blocks = Array.from(new Set(records.map(r => {
         if (meta.mode === "abha") return normalizeAyodhyaBlock(r.b || r.block || "");
-        if (meta.mode === "mo_exam") return String(r.block || r.location || "").trim();
+        if (meta.mode === "mo_exam") return String(r.block || "District / Other").trim();
         const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
         const rawB = String(r[blockField] || "").trim();
         return meta.mode === "cdr" ? normalizeAyodhyaBlock(rawB) : rawB;
@@ -1388,7 +1374,7 @@
 
       const sel = document.getElementById("wsBlockFilter");
       sel.disabled = false;
-      sel.innerHTML = `<option value="ALL">All ${blocks.length || 12} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
+      sel.innerHTML = `<option value="ALL">All ${blocks.length || 13} ${(meta.mode === "ncd" || meta.mode === "mo_exam") ? "Units / Blocks" : "Blocks (जनपद अयोध्या)"}</option>` +
         blocks.map(b => `<option value="${b}">${b}</option>`).join("");
 
       if (savedOfficer && savedOfficer.role !== "DISTRICT" && savedOfficer.block) {
@@ -1409,16 +1395,6 @@
       const selBlk = document.getElementById("wsBlockFilter").value;
       const searchQ = document.getElementById("wsSearchInput").value.trim().toLowerCase();
 
-      if (meta.mode === "mo_exam" && selDate && selDate !== "LATEST") {
-        const histNode = portalData.mo_performance?.history?.[selDate];
-        if (histNode && Array.isArray(histNode.records)) {
-          records = histNode.records;
-          if (histNode.fromDate && histNode.toDate) {
-            document.getElementById("wsUpdatedBadge").textContent = `अवधि: ${histNode.fromDate} – ${histNode.toDate}`;
-          }
-        }
-      }
-
       if (!records.length) {
         document.getElementById("kpi1Val").textContent = "0";
         document.getElementById("kpi2Val").textContent = "—";
@@ -1434,6 +1410,10 @@
 
       if ((meta.mode === "jsy" || meta.mode === "abha") && selDate) {
         records = records.filter(r => r.date === selDate);
+      } else if (meta.mode === "mo_exam") {
+        if (selDate && selDate !== "ALL") {
+          records = records.filter(r => String(r.type || "").trim() === selDate);
+        }
       } else if (meta.mode === "mdsr") {
         if (selDate && selDate !== "ALL") {
           records = records.filter(r => String(r.audit || "").toLowerCase() === selDate.toLowerCase());
@@ -1458,7 +1438,7 @@
         if (meta.mode === "abha") {
           b = normalizeAyodhyaBlock(r.b || r.block || "");
         } else if (meta.mode === "mo_exam") {
-          b = String(r.block || r.location || "").trim();
+          b = String(r.block || "District / Other").trim();
         } else {
           const blockField = meta.mode === "ncd" ? "unit" : ("block" in r ? "block" : (Object.keys(r).find(k => /block/i.test(k)) || Object.keys(r)[0]));
           const rawB = String(r[blockField] || "").trim();
@@ -1480,106 +1460,131 @@
 
       if (meta.mode === "mo_exam") {
         valueMode = "count_exam";
-        currentExportRows = filtered.map(r => ({
-          "S.N.": r.sn,
-          "Block / Unit": r.block,
+        const normMo = filtered.map((r, idx) => {
+          const examined = Number(r.examined ?? r.examinedMembers ?? 0) || 0;
+          const underTreatment = Number(r.underTreatment ?? 0) || 0;
+          const referred = Number(r.referred ?? r.referredToHigher ?? 0) || 0;
+          const statusType = String(r.type || (examined > 0 ? "MO Examined" : "MO Not Examined")).trim();
+          return {
+            sn: r.sn || (idx + 1),
+            month: r.month || "Nov-26",
+            type: statusType,
+            block: String(r.block || "District / Other").trim(),
+            facility: String(r.facility || "-").trim(),
+            moName: String(r.moName || "-").trim(),
+            userName: String(r.userName || "-").trim(),
+            contact: String(r.contact || "-").trim(),
+            examined,
+            underTreatment,
+            referred,
+            lastLoggedIn: String(r.lastLoggedIn || "-").trim()
+          };
+        });
+
+        currentExportRows = normMo.map((r, i) => ({
+          "S.N.": i + 1,
+          "Month": r.month,
+          "Status (Type)": r.type,
+          "Block / Area": r.block,
           "Health Facility Name": r.facility,
-          "Health Facility Location": r.locationPath || "",
-          "Examined Members": Number(r.examinedMembers || 0),
-          "Referred to this facility": Number(r.referredToThis || 0),
-          "Examination %": Number(r.examPct || 0),
-          "Referred to higher facility": Number(r.referredToHigher || 0)
+          "MO Name": r.moName,
+          "User Name": r.userName,
+          "Contact Number": r.contact,
+          "Total Members Examined": r.examined,
+          "Total Members Under Treatment": r.underTreatment,
+          "Total Members Referred": r.referred,
+          "Last Logged In": r.lastLoggedIn
         }));
 
         if (selBlk === "ALL") {
           const grp = new Map();
-          filtered.forEach(r => {
-            const b = String(r.block || "Other").trim();
-            if (!grp.has(b)) grp.set(b, { name: b, facs: 0, activeFacs: 0, exam: 0, refThis: 0, refHigh: 0 });
+          normMo.forEach(r => {
+            const b = r.block;
+            if (!grp.has(b)) grp.set(b, { name: b, mos: 0, activeMos: 0, exam: 0, tx: 0, ref: 0 });
             const g = grp.get(b);
-            g.facs += 1;
-            const ex = Number(r.examinedMembers || 0);
-            if (ex > 0) g.activeFacs += 1;
-            g.exam += ex;
-            g.refThis += Number(r.referredToThis || 0);
-            g.refHigh += Number(r.referredToHigher || 0);
+            g.mos += 1;
+            if (r.type === "MO Examined" || r.examined > 0) g.activeMos += 1;
+            g.exam += r.examined;
+            g.tx += r.underTreatment;
+            g.ref += r.referred;
           });
 
           ranked = Array.from(grp.values()).map(g => {
-            const pct = g.refThis > 0 ? ((g.exam / g.refThis) * 100).toFixed(2) : "0.00";
+            const txPct = g.exam > 0 ? ((g.tx / g.exam) * 100).toFixed(1) : "0.0";
             return {
               name: g.name,
               val: g.exam,
-              subText: `Ref: ${g.refThis.toLocaleString("en-IN")} (${pct}%) | Active Fac: ${g.activeFacs}/${g.facs}`
+              subText: `MO Active: ${g.activeMos}/${g.mos} | Under Tx: ${g.tx.toLocaleString("en-IN")} (${txPct}%)`
             };
-          }).sort((a, b) => b.val - a.val);
+          }).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name));
         } else {
-          ranked = filtered.map(r => {
-            const ex = Number(r.examinedMembers || 0);
-            const rt = Number(r.referredToThis || 0);
-            const pct = rt > 0 ? ((ex / rt) * 100).toFixed(2) : "0.00";
+          ranked = normMo.map(r => {
+            const txPct = r.examined > 0 ? ((r.underTreatment / r.examined) * 100).toFixed(1) : "0.0";
             return {
-              name: r.facility,
-              val: ex,
-              subText: `Ref This: ${rt.toLocaleString("en-IN")} (${pct}%) | Higher Ref: ${Number(r.referredToHigher || 0)}`
+              name: `${r.moName} (${r.facility})`,
+              val: r.examined,
+              subText: `Under Tx: ${r.underTreatment.toLocaleString("en-IN")} (${txPct}%) | Last Login: ${r.lastLoggedIn}`
             };
           }).sort((a, b) => b.val - a.val);
         }
 
-        const totFacs = filtered.length;
-        const activeFacs = filtered.filter(r => Number(r.examinedMembers || 0) > 0).length;
-        const zeroFacs = totFacs - activeFacs;
-        const sumExam = filtered.reduce((s, r) => s + Number(r.examinedMembers || 0), 0);
-        const sumRefThis = filtered.reduce((s, r) => s + Number(r.referredToThis || 0), 0);
-        const sumRefHigh = filtered.reduce((s, r) => s + Number(r.referredToHigher || 0), 0);
-        const overallPct = sumRefThis > 0 ? ((sumExam / sumRefThis) * 100).toFixed(2) : "0.00";
+        const totMOs = normMo.length;
+        const activeMOs = normMo.filter(r => r.type === "MO Examined" || r.examined > 0).length;
+        const zeroMOs = totMOs - activeMOs;
+        const activePct = totMOs > 0 ? ((activeMOs / totMOs) * 100).toFixed(1) : "0.0";
+        const sumExam = normMo.reduce((s, r) => s + r.examined, 0);
+        const sumTx = normMo.reduce((s, r) => s + r.underTreatment, 0);
+        const sumRef = normMo.reduce((s, r) => s + r.referred, 0);
+        const txPct = sumExam > 0 ? ((sumTx / sumExam) * 100).toFixed(1) : "0.0";
 
         kpi1 = {
-          label: "कुल स्वास्थ्य इकाइयां (Facilities)",
-          val: `${totFacs} इकाइयां (${activeFacs} Active)`,
-          sub: `Zero Examination: ${zeroFacs} इकाइयां`
+          label: "कुल चिकित्सा अधिकारी (Total MOs)",
+          val: `${totMOs} MOs (${activeMOs} Examined)`,
+          sub: `Active: ${activePct}% | Not Examined: ${zeroMOs}`
         };
         kpi2 = {
-          label: "कुल Examined Members",
-          val: `${sumExam.toLocaleString("en-IN")} (${overallPct}%)`,
-          sub: `Ref This: ${sumRefThis.toLocaleString("en-IN")} | Higher Ref: ${sumRefHigh.toLocaleString("en-IN")}`
+          label: "कुल Members Examined",
+          val: `${sumExam.toLocaleString("en-IN")}`,
+          sub: `Under Treatment: ${sumTx.toLocaleString("en-IN")} (${txPct}%) | Referred: ${sumRef}`
         };
 
-        const sortedRows = [...filtered].sort((a, b) => Number(b.examinedMembers || 0) - Number(a.examinedMembers || 0) || Number(b.referredToThis || 0) - Number(a.referredToThis || 0));
+        const sortedRows = [...normMo].sort((a, b) => b.examined - a.examined || b.underTreatment - a.underTreatment);
 
         tableHtml = `
           <table class="w-full text-xs text-left border-collapse">
             <thead class="bg-slate-900 text-white sticky top-0">
               <tr>
                 <th class="p-3">S.N.</th>
-                <th class="p-3">Block / Unit</th>
+                <th class="p-3">Block / Area</th>
                 <th class="p-3">Health Facility Name</th>
-                <th class="p-3 text-right">Examined Members</th>
-                <th class="p-3 text-right">Referred to This Facility</th>
-                <th class="p-3 text-right">Examination %</th>
-                <th class="p-3 text-right">Referred to Higher Facility</th>
-                <th class="p-3 text-center">स्थिति</th>
+                <th class="p-3">MO Name</th>
+                <th class="p-3">User Name &amp; Mobile</th>
+                <th class="p-3 text-right">Members Examined</th>
+                <th class="p-3 text-right">Under Treatment</th>
+                <th class="p-3 text-right">Referred</th>
+                <th class="p-3">Last Logged In</th>
+                <th class="p-3 text-center">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${sortedRows.map((r, i) => {
-                const ex = Number(r.examinedMembers || 0);
-                const rt = Number(r.referredToThis || 0);
-                const rh = Number(r.referredToHigher || 0);
-                const pct = rt > 0 ? ((ex / rt) * 100).toFixed(2) : "0.00";
-                const badge = ex >= 100
-                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">High Active</span>`
-                  : (ex > 0
-                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Active</span>`
-                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Zero Exam</span>`);
-                return `<tr class="hover:bg-slate-50 ${ex === 0 ? 'bg-rose-50/20' : ''}">
-                  <td class="p-3 text-slate-400">${i + 1}</td>
+                const isActive = r.type === "MO Examined" || r.examined > 0;
+                const badge = isActive
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">MO Examined</span>`
+                  : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">MO Not Examined</span>`;
+                return `<tr class="hover:bg-slate-50 ${!isActive ? 'bg-rose-50/25' : ''}">
+                  <td class="p-3 text-slate-400 font-semibold">${i + 1}</td>
                   <td class="p-3 font-bold text-slate-700">${r.block}</td>
-                  <td class="p-3 font-extrabold text-slate-900">${r.facility}</td>
-                  <td class="p-3 text-right font-extrabold ${ex > 0 ? 'text-teal-700' : 'text-rose-600'}">${ex.toLocaleString("en-IN")}</td>
-                  <td class="p-3 text-right font-semibold">${rt.toLocaleString("en-IN")}</td>
-                  <td class="p-3 text-right font-bold text-indigo-700">${pct}%</td>
-                  <td class="p-3 text-right font-semibold text-amber-700">${rh.toLocaleString("en-IN")}</td>
+                  <td class="p-3 font-semibold text-slate-800">${r.facility}</td>
+                  <td class="p-3 font-extrabold text-slate-900">${r.moName}</td>
+                  <td class="p-3">
+                    <div class="text-slate-700 font-medium">${r.userName}</div>
+                    <div class="text-[10px] text-slate-500">${r.contact}</div>
+                  </td>
+                  <td class="p-3 text-right font-extrabold ${r.examined > 0 ? 'text-indigo-700' : 'text-rose-600'}">${r.examined.toLocaleString("en-IN")}</td>
+                  <td class="p-3 text-right font-bold text-teal-700">${r.underTreatment.toLocaleString("en-IN")}</td>
+                  <td class="p-3 text-right font-semibold text-amber-700">${r.referred.toLocaleString("en-IN")}</td>
+                  <td class="p-3 text-slate-500 whitespace-nowrap">${r.lastLoggedIn}</td>
                   <td class="p-3 text-center">${badge}</td>
                 </tr>`;
               }).join("")}
@@ -2436,7 +2441,7 @@
       document.getElementById("kpi4Sub").textContent = last ? `${fmtVal(last.val)} (${last.subText})` : "—";
 
       const isAllBlocks = selBlk === "ALL";
-      const entityLabel = isAllBlocks ? "Blocks" : (meta.mode === "asha" ? `Sub-Centers (${selBlk})` : (meta.mode === "abha" ? `Locations (${selBlk})` : `Facilities (${selBlk})`));
+      const entityLabel = isAllBlocks ? "Blocks" : (meta.mode === "asha" ? `Sub-Centers (${selBlk})` : (meta.mode === "abha" ? `Locations (${selBlk})` : (meta.mode === "mo_exam" ? `MOs (${selBlk})` : `Facilities (${selBlk})`)));
 
       const halfCount = Math.min(5, Math.floor(ranked.length / 2));
       const topList = ranked.length === 1 ? ranked : ranked.slice(0, halfCount);
