@@ -89,7 +89,7 @@ JSY डेटाबेस जाँचा जा रहा है...
 </div>
 </section>
 
-<!-- ABHA Progress Uploader (NEW 9-COLUMN FORMAT) -->
+<!-- ABHA Progress Uploader -->
 <section class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-emerald-200 space-y-4">
 <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
 <div>
@@ -134,6 +134,7 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <label class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम चुनें (Select Program)</label>
 <select id="newProgramSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50 focus:border-rose-700 focus:outline-none">
 <option value="mo_performance">👨‍⚕️ MO Examination (Final for App.xlsx — Multi-Month MO-wise)</option>
+<option value="tele_consultation">📞 Tele Consultation (Cumulative Cycle 21 से 20 — Working Days Avg)</option>
 <option value="mh_delivery_ekavach">🚚 Delivery Updation (e-Kavach — eKAVACH Delivery_DD-MM-YYYY.xlsx)</option>
 <option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
 <option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
@@ -142,20 +143,19 @@ ABHA डेटाबेस जाँचा जा रहा है...
 <option value="ncd_screening">❤️ NCD Screening (Composite Scoring &amp; ANM/CHO/MO Status)</option>
 <option value="quality_assurance">✅ Quality Assurance (NQAS / Kayakalp / LaQshya)</option>
 <option value="rbsk">🧒 RBSK (Mobile Health Team &amp; Child Screening)</option>
-<option value="tele_consultation">📞 Tele Consultation (eSanjeevani HWC / MO OPD)</option>
 </select>
 </div>
 
 <div>
-<label class="block text-xs font-bold text-slate-700 mb-1">Excel / CSV फ़ाइल चुनें (एक या एकाधिक)</label>
+<label class="block text-xs font-bold text-slate-700 mb-1">Excel / CSV फ़ाइल चुनें</label>
 <input type="file" id="newProgramFile" accept=".xlsx,.xls,.csv" multiple
 class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100" />
 </div>
 </div>
 
-<!-- Tele Consultation Options -->
+<!-- Tele Consultation Options (CUMULATIVE REPLACE + WORKING DAYS) -->
 <div id="teleDateWrap" class="hidden p-3.5 bg-sky-50 border border-sky-200 rounded-lg space-y-3">
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
 <div>
 <label for="teleRoleSelect" class="block text-xs font-bold text-sky-950 mb-1">🩺 डेटा श्रेणी चुनें (CHO / MO)</label>
 <select id="teleRoleSelect" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800">
@@ -164,17 +164,22 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:ro
 </select>
 </div>
 <div>
-<label for="teleReportDate" class="block text-xs font-bold text-sky-950 mb-1">📅 फ़ाइल की रिपोर्ट दिनांक (एक फ़ाइल के लिए, या नाम से स्वतः)</label>
+<label for="teleReportDate" class="block text-xs font-bold text-sky-950 mb-1">📅 संचयी रिपोर्ट दिनांक</label>
 <input type="date" id="teleReportDate" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
 </div>
+<div>
+<label for="teleHolidayCount" class="block text-xs font-bold text-sky-950 mb-1">🏖️ इस अवधि में सरकारी छुट्टियाँ (रविवार के अलावा)</label>
+<input type="number" id="teleHolidayCount" min="0" max="15" value="0"
+class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
 </div>
-<div class="text-[11px] text-sky-900 bg-white/80 px-3 py-1.5 rounded border border-sky-200">
-🔄 <strong>मासिक चक्र नियम (21 से 20 तारीख):</strong> एक चक्र (21 तारीख से अगले माह की 20 तारीख) की सभी पुरानी फ़ाइलें सुरक्षित रहेंगी और नई फ़ाइल जुड़ती जाएगी। अगली 21 तारीख का डेटा अपलोड होते ही पिछला चक्र स्वतः हट जाएगा।
+</div>
+<div class="text-[11px] text-sky-900 bg-white/80 px-3 py-2 rounded border border-sky-200">
+🔄 <strong>Working Days औसत नियम:</strong> सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए सभी <b>रविवार (Sundays)</b> व ऊपर दर्ज <b>सरकारी छुट्टियों</b> को स्वतः घटाकर केवल <b>Working Days</b> के आधार पर सटीक <b>Avg TC / Day</b> निकालेगा।
 </div>
 </div>
 
 <div id="newProgramHint" class="p-2.5 bg-rose-50/50 border border-rose-200/80 rounded-lg text-[11px] text-slate-700">
-💡 <strong>MO Examination (Multi-Month):</strong> <b>Final for App.xlsx</b> (या <b>MO_Dec-26.xlsx</b>) चुनें। यह शीट के <b>Month</b> कॉलम या फ़ाइल के नाम से माह (जैसे <b>Nov-26, Dec-26</b>) स्वतः पढ़कर सेव करेगा — पुराने माह सुरक्षित रहेंगे और पोर्टल पर <b>Month Dropdown</b> में दिखेंगे।
+💡 <strong>MO Examination (Multi-Month):</strong> <b>Final for App.xlsx</b> (या <b>MO_Dec-26.xlsx</b>) चुनें। यह शीट के <b>Month</b> कॉलम या फ़ाइल के नाम से माह (जैसे <b>Nov-26, Dec-26</b>) स्वतः पढ़कर सेव करेगा।
 </div>
 
 <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
@@ -254,7 +259,6 @@ if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || k
 return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
-// Extract clean Month label (e.g., "Nov-26", "Dec-26") from cell value OR file name
 function extractMoMonthLabel(rawVal, fileName) {
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 if (typeof rawVal === "number" && rawVal > 30000) {
@@ -356,7 +360,8 @@ return { iso: `${yyyy}-${mm}-${dd}`, ddmmyyyy: `${dd}-${mm}-${yyyy}` };
 return null;
 }
 
-function get21To20Cycle(isoDateStr) {
+// 21 तारीख से रिपोर्ट दिनांक के बीच Total Days, Sundays और Working Days निकालें
+function get21To20CycleWithWorkingDays(isoDateStr, holidayCount = 0) {
 const parts = String(isoDateStr || "").split("-").map(Number);
 if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
 const [year, month, day] = parts;
@@ -368,16 +373,10 @@ let endMonth = month;
 
 if (day >= 21) {
 endMonth = month + 1;
-if (endMonth > 12) {
-endMonth = 1;
-endYear = year + 1;
-}
+if (endMonth > 12) { endMonth = 1; endYear = year + 1; }
 } else {
 startMonth = month - 1;
-if (startMonth < 1) {
-startMonth = 12;
-startYear = year - 1;
-}
+if (startMonth < 1) { startMonth = 12; startYear = year - 1; }
 }
 
 const sMM = String(startMonth).padStart(2, "0");
@@ -386,7 +385,31 @@ const startIso = `${startYear}-${sMM}-21`;
 const endIso = `${endYear}-${eMM}-20`;
 const label = `21-${sMM}-${startYear} से 20-${eMM}-${endYear}`;
 
-return { id: `${startIso}_to_${endIso}`, startIso, endIso, label };
+const dStart = new Date(Date.UTC(startYear, startMonth - 1, 21));
+const dReport = new Date(Date.UTC(year, month - 1, day));
+
+let totalCalendarDays = 0;
+let sundayCount = 0;
+const cursor = new Date(dStart.getTime());
+while (cursor <= dReport) {
+totalCalendarDays++;
+if (cursor.getUTCDay() === 0) sundayCount++;
+cursor.setUTCDate(cursor.getUTCDate() + 1);
+}
+
+const holidays = Math.max(0, Number(holidayCount) || 0);
+const workingDays = Math.max(1, totalCalendarDays - sundayCount - holidays);
+
+return {
+id: `${startIso}_to_${endIso}`,
+startIso,
+endIso,
+label,
+totalCalendarDays,
+sundayCount,
+holidays,
+workingDays
+};
 }
 
 function formatHmisMonthLabel(raw) {
@@ -626,7 +649,7 @@ const totAbha = abhaData.records.reduce((s, r) => s + ((Number(r.off) || 0) + (N
 const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
 document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA (${isNewFmt ? "नया फॉर्मेट" : "पुराना फॉर्मेट"}) सक्रिय दिनांक:</strong> ${uniqueAbhaDates}<br>📍 कुल इकाइयां: <strong>${abhaData.records.length}</strong> | कुल सदस्य: <strong>${totMembers.toLocaleString("en-IN")}</strong> | निर्मित ABHA: <strong>${totAbha.toLocaleString("en-IN")} (${pct}%)</strong>`;
 } else {
-document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है (abha.html में 01-12-2026 डिफ़ॉल्ट सक्रिय)।";
+document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है।";
 }
 
 const moPerfRows = d.mo_performance?.records || [];
@@ -671,10 +694,12 @@ const rbskTxt = d.rbsk?.rows
 ? `✅ <strong>RBSK:</strong> ${d.rbsk.rows.length} रिकॉर्ड (${d.rbsk.fileName})`
 : "⚪ <strong>RBSK:</strong> डेटा प्रतीक्षित";
 
-const choDates = Array.isArray(d.tele_cho?.availableDates) ? d.tele_cho.availableDates.filter(Boolean) : [];
-const moDates = Array.isArray(d.tele_mo?.availableDates) ? d.tele_mo.availableDates.filter(Boolean) : [];
-const choTxt = choDates.length ? `CHO: ${choDates.length} दिन (${d.tele_cho.cycleLabel || (d.tele_cho.latestDate || choDates[choDates.length - 1])})` : "";
-const moTxt = moDates.length ? `MO: ${moDates.length} दिन (${d.tele_mo.cycleLabel || (d.tele_mo.latestDate || moDates[moDates.length - 1])})` : "";
+const choTxt = d.tele_cho?.rows?.length
+? `CHO: ${d.tele_cho.rows.length} इकाइयां (${d.tele_cho.latestDate}, ${d.tele_cho.workingDays || d.tele_cho.cumulativeDays || 1} Working Days)`
+: "";
+const moTxt = d.tele_mo?.rows?.length
+? `MO: ${d.tele_mo.rows.length} MOs (${d.tele_mo.latestDate}, ${d.tele_mo.workingDays || d.tele_mo.cumulativeDays || 1} Working Days)`
+: "";
 const teleSummary = [choTxt, moTxt].filter(Boolean).join(" | ");
 const teleTxt = teleSummary
 ? `✅ <strong>Tele Consultation:</strong> ${teleSummary}`
@@ -683,6 +708,7 @@ const teleTxt = teleSummary
 document.getElementById("newProgramStatus").innerHTML = `
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
 <div>${moPerfTxt}</div>
+<div>${teleTxt}</div>
 <div>${delEkavachTxt}</div>
 <div>${ancTxt}</div>
 <div>${instTxt}</div>
@@ -691,7 +717,6 @@ document.getElementById("newProgramStatus").innerHTML = `
 <div>${ncdTxt}</div>
 <div>${qaTxt}</div>
 <div>${rbskTxt}</div>
-<div>${teleTxt}</div>
 </div>
 `;
 }
@@ -733,7 +758,6 @@ const file = document.getElementById("jsyFileInput").files[0];
 if (!file) return alert("पहले JSY Excel/CSV फ़ाइल चुनें।");
 
 const fileDateLabel = file.name.replace(/\.[^.]+$/, "").trim();
-
 const buf = await file.arrayBuffer();
 const wb = XLSX.read(buf, { type: "array" });
 const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
@@ -754,13 +778,7 @@ pay: Number(r.payments_made || 0)
 
 const snap = await get(jsyRef);
 const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r.date !== fileDateLabel) : [];
-const mergedRecords = [...oldRecords, ...newRecords];
-
-await set(jsyRef, {
-updatedAt: new Date().toLocaleString("hi-IN"),
-latestDate: fileDateLabel,
-records: mergedRecords
-});
+await set(jsyRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: fileDateLabel, records: [...oldRecords, ...newRecords] });
 refreshStatus();
 alert(`फ़ाइल "${file.name}" (दिनांक: ${fileDateLabel}) के ${newRecords.length} केंद्रों का डेटा सेव हो गया!`);
 });
@@ -782,7 +800,7 @@ const buf = await file.arrayBuffer();
 const wb = XLSX.read(buf, { type: "array" });
 const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
 
-let sumVhir = 0, sumRi = 0, sumSm = 0, sumMembers = 0, sumOff = 0, sumOn = 0, sumSeeded = 0;
+let sumMembers = 0, sumOff = 0, sumOn = 0;
 
 const newRecords = raw.map(r => {
 const norm = {};
@@ -803,41 +821,20 @@ const off = Number(String(norm["OFFLINE ABHA NUMBERS"] || norm["OFFLINE ABHA"] |
 const on = Number(String(norm["ONLINE ABHA NUMBERS"] || norm["ONLINE ABHA"] || 0).replace(/,/g, "")) || 0;
 const sd = Number(String(norm["TOTAL SEEDED ABHA NUMBER"] || norm["SEEDED ABHA"] || 0).replace(/,/g, "")) || 0;
 
-sumVhir += vf; sumRi += rf; sumSm += sf; sumMembers += m; sumOff += off; sumOn += on; sumSeeded += sd;
-
+sumMembers += m; sumOff += off; sumOn += on;
 return { date: fileDateLabel, fileName: file.name, b, l: location, vf, rf, sf, m, off, on, sd };
 }).filter(Boolean);
 
-if (!newRecords.length) {
-throw new Error("फ़ाइल में नए फॉर्मेट के कॉलम (Block, Location, Total Members, Offline ABHA Numbers, Online ABHA Numbers) नहीं मिले।");
-}
+if (!newRecords.length) throw new Error("फ़ाइल में नए फॉर्मेट के कॉलम नहीं मिले।");
 
 const snap = await get(abhaRef);
-const oldRecords = snap.exists()
-? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel)
-: [];
-const mergedRecords = [...oldRecords, ...newRecords];
-
-await set(abhaRef, {
-schemaVersion: "ABHA_NEW_FORMAT_V2",
-updatedAt: new Date().toLocaleString("hi-IN"),
-latestDate: fileDateLabel,
-records: mergedRecords
-});
+const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel) : [];
+await set(abhaRef, { schemaVersion: "ABHA_NEW_FORMAT_V2", updatedAt: new Date().toLocaleString("hi-IN"), latestDate: fileDateLabel, records: [...oldRecords, ...newRecords] });
 
 const totalCreated = sumOff + sumOn;
 const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) : "0.00";
-
 refreshStatus();
-alert(
-`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
-`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
-`📍 कुल लोकेशन: ${newRecords.length}\n` +
-`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
-`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
-`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
-`🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
-);
+alert(`✅ नया ABHA फॉर्मेट अपलोड सफल!\nदिनांक: ${fileDateLabel} | निर्मित ABHA: ${totalCreated.toLocaleString("en-IN")} (${covPct}%)`);
 } catch (err) {
 alert("❌ ABHA अपलोड त्रुटि: " + err.message);
 } finally {
@@ -848,27 +845,24 @@ btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Da
 
 // 4. SECTION 4 UPLOADER
 const PROGRAM_HINTS = {
-mo_performance: "💡 <strong>MO Examination (Multi-Month):</strong> <b>Final for App.xlsx</b> (या <b>MO_Dec-26.xlsx</b>) चुनें। यह शीट के <b>Month</b> कॉलम या फ़ाइल के नाम से माह (जैसे <b>Nov-26, Dec-26</b>) स्वतः पढ़कर सेव करेगा — पुराने माह सुरक्षित रहेंगे और पोर्टल पर <b>Month Dropdown</b> में दिखेंगे।",
-mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।",
-mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
+mo_performance: "💡 <strong>MO Examination (Multi-Month):</strong> <b>Final for App.xlsx</b> (या <b>MO_Dec-26.xlsx</b>) चुनें। यह शीट के <b>Month</b> कॉलम या फ़ाइल के नाम से माह (जैसे <b>Nov-26, Dec-26</b>) स्वतः पढ़कर सेव करेगा।",
+tele_consultation: "💡 <strong>Tele Consultation (Working Days Avg):</strong> संचयी फ़ाइल (जैसे <b>CHO_01-12-2026.xlsx</b>) चुनें। सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए सभी <b>रविवार (Sundays)</b> व दर्ज <b>छुट्टियों</b> को स्वतः घटाकर केवल <b>Working Days</b> से औसत निकालेगा और पुरानी फ़ाइल को Replace कर देगा।",
+mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें।",
+mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें।",
 mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
-mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें। यह सीधे <b>Program Review Portal → 1. Maternal Health → Maternal Death</b> और <b>MDSR Dashboard</b> दोनों में लाइव हो जाएगी।",
-mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे पोर्टल से डाउनलोड की गई <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>DOB व DOD से Age Group</b>, <b>Place of Death</b>, <b>Form 4A/2A Cause of Death</b> और <b>सभी 11 Blocks + Urban</b> को मैप करके सेव कर देगी।",
+mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें।",
+mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें।",
 ncd_screening: "💡 <strong>NCD Screening:</strong> सीधे <b>'Composite'</b> शीट वाली Excel फ़ाइल चुनें।",
 quality_assurance: "💡 <strong>Quality Assurance:</strong> NQAS Excel फ़ाइल चुनें।",
-rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।",
-tele_consultation: "💡 <strong>Tele Consultation (21 से 20 मासिक चक्र):</strong> CHO के लिए <b>CHO_DD-MM-YYYY.xlsx</b> और MO के लिए <b>MOTC_DD-MM-YYYY.xlsx</b> अपलोड करें। एक ही चक्र (21 से 20 तारीख) की सभी पुरानी फ़ाइलें सुरक्षित रहेंगी और नई फ़ाइल जुड़ती जाएगी।"
+rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।"
 };
 
 document.getElementById("newProgramSelect").addEventListener("change", (e) => {
 const val = e.target.value;
 document.getElementById("newProgramHint").innerHTML = PROGRAM_HINTS[val] || "";
-const dateWrap = document.getElementById("teleDateWrap");
-const mdsrLinkBtn = document.getElementById("openMdsrBtn");
-const clearMoBtn = document.getElementById("clearOldMoBtn");
-dateWrap.classList.toggle("hidden", val !== "tele_consultation");
-mdsrLinkBtn.classList.toggle("hidden", val !== "mh_maternal_death");
-clearMoBtn.classList.toggle("hidden", val !== "mo_performance");
+document.getElementById("teleDateWrap").classList.toggle("hidden", val !== "tele_consultation");
+document.getElementById("openMdsrBtn").classList.toggle("hidden", val !== "mh_maternal_death");
+document.getElementById("clearOldMoBtn").classList.toggle("hidden", val !== "mo_performance");
 });
 
 document.getElementById("clearOldMoBtn").addEventListener("click", async () => {
@@ -876,7 +870,7 @@ if (!confirm("क्या आप वाकई सभी पुराने MO E
 await remove(child(rootRef, "mo_performance"));
 await remove(child(rootRef, "mo_examination"));
 refreshStatus();
-alert("✅ पुराना MO डेटा पूरी तरह हटा दिया गया है। अब नई फ़ाइल अपलोड करें।");
+alert("✅ पुराना MO डेटा पूरी तरह हटा दिया गया है।");
 });
 
 document.getElementById("newProgramFile").addEventListener("change", (e) => {
@@ -953,18 +947,10 @@ const lastLoggedIn = formatFullDateCell(norm["LAST LOGGED IN"]);
 
 return {
 sn: toNum(norm["S.N."]) || (idx + 1),
-type,
-month,
-block,
-facility,
+type, month, block, facility,
 subLocation: rawLoc5 || facility,
 moName: moName || "Unknown",
-userName,
-contact,
-examined,
-referred,
-underTreatment,
-lastLoggedIn
+userName, contact, examined, referred, underTreatment, lastLoggedIn
 };
 }).filter(Boolean);
 
@@ -975,7 +961,6 @@ if (!incomingRecords.length) {
 throw new Error("फ़ाइल में वैध MO Name / Health Facility Name / Total Members Examined कॉलम नहीं मिला।");
 }
 
-// Merge with existing months (replace only the month(s) being uploaded now)
 const moRootRef = child(rootRef, "mo_performance");
 const prevSnap = await get(moRootRef);
 const prevRecords = prevSnap.exists() && Array.isArray(prevSnap.val().records)
@@ -986,12 +971,6 @@ const mergedRecords = [...prevRecords, ...incomingRecords];
 const allMonths = Array.from(new Set(mergedRecords.map(r => r.month).filter(Boolean)));
 const latestMonth = Array.from(uploadedMonthsSet).pop() || allMonths[allMonths.length - 1] || "Nov-26";
 
-const activeMOs = incomingRecords.filter(x => x.type === "MO Examined" || x.examined > 0).length;
-const inactiveMOs = incomingRecords.length - activeMOs;
-const sumExamined = incomingRecords.reduce((s, x) => s + x.examined, 0);
-const sumReferred = incomingRecords.reduce((s, x) => s + x.referred, 0);
-const sumTreatment = incomingRecords.reduce((s, x) => s + x.underTreatment, 0);
-
 await remove(child(rootRef, "mo_examination"));
 await set(moRootRef, {
 schemaVersion: "MO_EXAMINATION_MULTI_MONTH_V4",
@@ -999,348 +978,28 @@ updatedAt: new Date().toLocaleString("hi-IN"),
 fileName: files[files.length - 1].name,
 monthLabel: latestMonth,
 months: allMonths,
-summary: {
-totalMOs: incomingRecords.length,
-activeMOs,
-inactiveMOs,
-examinedMembers: sumExamined,
-referredMembers: sumReferred,
-underTreatment: sumTreatment
-},
 records: mergedRecords
 });
 
 refreshStatus();
-alert(
-`✅ MO Examination अपलोड सफल!\n` +
-`📅 अपलोड माह: ${Array.from(uploadedMonthsSet).join(", ")} (कुल उपलब्ध माह: ${allMonths.join(", ")})\n` +
-`👨‍⚕️ इस माह के MO: ${incomingRecords.length} (Examined: ${activeMOs} | Not Examined: ${inactiveMOs})\n` +
-`🩺 Members Examined: ${sumExamined.toLocaleString("en-IN")} | Under Treatment: ${sumTreatment.toLocaleString("en-IN")}\n\n` +
-`अब Program Review Portal → 5. NCD → MO Examination पर Month Dropdown से माह चुनें।`
-);
+alert(`✅ MO Examination अपलोड सफल! माह: ${Array.from(uploadedMonthsSet).join(", ")}`);
 return;
 }
 
-if (prog === "mh_maternal_death") {
-const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-
-const buf = await file.arrayBuffer();
-const wb = XLSX.read(buf, { type: "array", cellDates: true });
-const sheetName = wb.SheetNames.includes("MDSR Report") ? "MDSR Report" : wb.SheetNames[0];
-const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-
-let headerIdx = rows.findIndex(r =>
-r.some(cell => String(cell).trim().toLowerCase() === "block") &&
-r.some(cell => String(cell).trim().toLowerCase().includes("deceased"))
-);
-if (headerIdx === -1) headerIdx = 3;
-
-const mdsrRows = [];
-for (let i = headerIdx + 1; i < rows.length; i++) {
-const r = rows[i];
-const blockRaw = String(r[1] || "").trim();
-const nameRaw = String(r[2] || "").trim();
-if (!blockRaw && !nameRaw) continue;
-if (blockRaw.toUpperCase() === "TOTAL") continue;
-
-let blockClean = normalizeAyodhyaBlock(blockRaw);
-let causeClean = String(r[8] || "").trim() || "Not Specified";
-if (causeClean.toLowerCase() === "cordiac arrest") causeClean = "Cardiac Arrest";
-if (causeClean.toLowerCase() === "obstract labour") causeClean = "Obstructed Labour";
-
-const auditRaw = String(r[15] || "").trim().toLowerCase();
-const auditClean = (auditRaw === "yes" || auditRaw === "y") ? "Yes" : "No";
-
-mdsrRows.push({
-sno: Number(r[0]) || (mdsrRows.length + 1),
-block: blockClean,
-name: nameRaw || "Unknown",
-age: Number(r[3]) || 0,
-husband: String(r[4] || "-").trim(),
-deathDate: formatFullDateCell(r[5]),
-place: String(r[6] || "Not Specified").trim(),
-facility: String(r[7] || "Not Specified").trim(),
-cause: causeClean,
-reviewer: String(r[9] || "-").trim(),
-submittedBy: String(r[10] || "-").trim(),
-reportDate: formatFullDateCell(r[11]),
-timing: String(r[12] || "Not Specified").trim(),
-designation: String(r[13] || "-").trim(),
-reportingPerson: String(r[14] || "-").trim(),
-audit: auditClean
-});
-}
-
-if (!mdsrRows.length) throw new Error("फ़ाइल में वैध MDSR रिकॉर्ड नहीं मिला।");
-
-const auditYesCount = mdsrRows.filter(x => x.audit === "Yes").length;
-await set(child(rootRef, "mh_maternal_death"), {
-updatedAt: dateLabel,
-fileName: file.name,
-totalCases: mdsrRows.length,
-rows: mdsrRows
-});
-
-refreshStatus();
-alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nकुल मामले: ${mdsrRows.length} | Audited: ${auditYesCount}`);
-return;
-}
-
-if (prog === "mh_child_death") {
-const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-
-const buf = await file.arrayBuffer();
-const wb = XLSX.read(buf, { type: "array", cellDates: true });
-const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
-const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-
-let headerIdx = rows.findIndex(r =>
-r.some(cell => /^block$/i.test(String(cell).trim())) &&
-r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim()))
-);
-if (headerIdx === -1) headerIdx = 1;
-
-const topHdr = rows[headerIdx] || [];
-const subHdr = rows[headerIdx + 1] || [];
-const hasSubHeader = subHdr.some(c => /cause\s*of\s*death|direct\s*cod|final\s*diagnosis|form\s*1/i.test(String(c).trim()));
-const dataStartIdx = hasSubHeader ? headerIdx + 2 : headerIdx + 1;
-
-const findCol = (rxTop, rxSub = null, fallbackIdx = -1) => {
-for (let c = 0; c < Math.max(topHdr.length, subHdr.length); c++) {
-const t = String(topHdr[c] || "").trim();
-const s = String(subHdr[c] || "").trim();
-if (rxSub) {
-if (rxSub.test(s) && (!rxTop || rxTop.test(t) || t === "")) return c;
-} else if (rxTop && rxTop.test(t)) return c;
-}
-return fallbackIdx;
-};
-
-const idxBlock = findCol(/^block$/i, null, 3);
-const idxVillage = findCol(/^village$/i, null, 4);
-const idxChild = findCol(/child\s*name/i, null, 9);
-const idxGender = findCol(/^gender$/i, null, 10);
-const idxMother = findCol(/mother\s*name/i, null, 11);
-const idxFather = findCol(/father\s*name/i, null, 12);
-const idxDob = findCol(/date.*birth/i, null, 13);
-const idxDod = findCol(/date.*death/i, null, 14);
-const idxPlace = findCol(/place\s*of\s*death/i, null, 16);
-const idxSubBy = findCol(/submitted\s*by/i, null, 17);
-
-const idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26);
-const idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
-const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25);
-const idx4aIndirect = findCol(null, /^indirect\s*cod$/i, 22);
-const idx2aCause = findCol(/form\s*2a/i, /cause\s*of\s*death/i, 19);
-
-const cdrRows = [];
-for (let i = dataStartIdx; i < rows.length; i++) {
-const r = rows[i] || [];
-const rawBlock = String(r[idxBlock] || "").trim();
-if (!rawBlock || /^total$/i.test(rawBlock)) continue;
-
-const blockClean = normalizeAyodhyaBlock(rawBlock);
-const dobFmt = formatFullDateCell(r[idxDob]);
-const dodFmt = formatFullDateCell(r[idxDod]);
-const { ageDays, ageDisplay, ageGroup } = computeCdrAgeDetails(r[idxDob], r[idxDod]);
-const { placeCategory, facilityDetail } = cleanCdrPlaceDetails(r[idxPlace]);
-
-const reason =
-cleanCdrReasonValue(r[idx4aFinal]) ||
-cleanCdrReasonValue(r[idx4aDirect]) ||
-cleanCdrReasonValue(r[idx4aProvDeath]) ||
-cleanCdrReasonValue(r[idx4aIndirect]) ||
-cleanCdrReasonValue(r[idx2aCause]) ||
-"Not Specified";
-
-cdrRows.push({
-sno: cdrRows.length + 1,
-block: blockClean,
-village: String(r[idxVillage] || "-").trim() || "-",
-childName: String(r[idxChild] || "Baby").trim() || "Baby",
-gender: String(r[idxGender] || "-").trim() || "-",
-motherName: String(r[idxMother] || "-").trim() || "-",
-fatherName: String(r[idxFather] || "-").trim() || "-",
-dob: dobFmt,
-deathDate: dodFmt,
-ageDays, ageDisplay, ageGroup,
-place: placeCategory,
-facility: facilityDetail,
-reason,
-submittedBy: String(r[idxSubBy] || "-").trim() || "-"
-});
-}
-
-if (!cdrRows.length) throw new Error("फ़ाइल में वैध CDR रिकॉर्ड नहीं मिला।");
-
-await set(child(rootRef, "mh_child_death"), {
-updatedAt: dateLabel,
-fileName: file.name,
-totalCases: cdrRows.length,
-rows: cdrRows
-});
-
-refreshStatus();
-alert(`✅ Child Death (CDR) अपलोड सफल! कुल मामले: ${cdrRows.length}`);
-return;
-}
-
-if (prog === "mh_delivery_ekavach") {
-const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
-
-const buf = await file.arrayBuffer();
-const wb = XLSX.read(buf, { type: "array", raw: true });
-const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
-
-const parsed = rawJson.map(r => {
-const clean = {};
-for (const [k, v] of Object.entries(r)) {
-clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-}
-return {
-date: dateLabel,
-block: String(clean["BLOCK NAME"] || clean["BLOCK"] || "").trim(),
-facility: String(clean["FACILITY"] || clean["LOCATION"] || clean["SC"] || "").trim(),
-pubDel: Number(clean["DELIVERIES AT PUBLIC FACILITY"] || 0) || 0,
-pvtDel: Number(clean["DELIVERIES AT PRIVATE FACILITY"] || 0) || 0,
-instDel: Number(clean["INSTITUTIONAL DELIVERIES"] || 0) || 0,
-homeDel: Number(clean["HOME DELIVERIES"] || 0) || 0,
-oosDel: Number(clean["DELIVERIES AT OUT OF STATE FACILITY"] || 0) || 0,
-totalDel: Number(clean["TOTAL NO. OF DELIVERIES"] || clean["TOTAL DELIVERIES"] || 0) || 0
-};
-}).filter(x => x.block && x.facility && x.block.toUpperCase() !== "TOTAL");
-
-if (!parsed.length) throw new Error("फ़ाइल में वैध Block Name और Facility कॉलम नहीं मिला।");
-
-const delRef = child(rootRef, "mh_delivery_ekavach");
-const prevSnap = await get(delRef);
-const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-const merged = [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed];
-
-await set(delRef, {
-updatedAt: new Date().toLocaleString("hi-IN"),
-latestDate: dateLabel,
-fileName: file.name,
-rows: merged
-});
-
-refreshStatus();
-alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल! दिनांक: ${dateLabel}`);
-return;
-}
-
-if (prog === "mh_anc_ekavach") {
-const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
-
-const buf = await file.arrayBuffer();
-const wb = XLSX.read(buf, { type: "array", raw: true });
-const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
-
-const parsed = rawJson.map(r => {
-const clean = {};
-for (const [k, v] of Object.entries(r)) {
-clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-}
-return {
-date: dateLabel,
-block: String(clean["BLOCK"] || "").trim(),
-location: String(clean["LOCATION"] || clean["SC"] || clean["SUB CENTER"] || "").trim(),
-ancReg: Number(clean["ANC REGISTRATION"] || 0) || 0,
-firstTri: Number(clean["ANC REGISTRATION IN 1ST TRIMESTER"] || 0) || 0,
-ancServ: Number(clean["PW RECEIVED ANC SERVICES"] || 0) || 0,
-fourAnc: Number(clean["PW RECEIVED 4 OR MORE ANC"] || 0) || 0,
-hb11: Number(clean["PW HAVING HB<11"] || 0) || 0,
-hb7: Number(clean["PW HAVING HB<7"] || 0) || 0,
-hrp: Number(clean["HRP IDENTIFICATION"] || 0) || 0
-};
-}).filter(x => x.block && x.location && x.block.toUpperCase() !== "TOTAL");
-
-if (!parsed.length) throw new Error("फ़ाइल में वैध Block और Location कॉलम नहीं मिला।");
-
-const ancRef = child(rootRef, "mh_anc_ekavach");
-const prevSnap = await get(ancRef);
-const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-const merged = [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed];
-
-await set(ancRef, {
-updatedAt: new Date().toLocaleString("hi-IN"),
-latestDate: dateLabel,
-fileName: file.name,
-rows: merged
-});
-
-refreshStatus();
-alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल! दिनांक: ${dateLabel}`);
-return;
-}
-
-if (prog === "mh_inst_delivery") {
-let incomingRecords = [];
-for (const f of files) {
-const buf = await f.arrayBuffer();
-const wb = XLSX.read(buf, { type: "array", raw: true });
-const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-const fallbackMonth = f.name.replace(/\.[^.]+$/, "").trim();
-
-const parsed = rawJson.map(r => {
-const clean = {};
-for (const [k, v] of Object.entries(r)) {
-clean[String(k).replace(/\s+/g, " ").trim()] = v;
-}
-const month = formatHmisMonthLabel(clean["Month"] || clean["MONTH"]) || fallbackMonth;
-const block = String(clean["Block Name"] || clean["Block"] || clean["BLOCK"] || "").trim();
-const facilityType = String(clean["Facility Type"] || clean["Type"] || "").trim();
-const facilityName = String(clean["Facility Name"] || clean["Facility"] || "").trim();
-const ownership = String(clean["Ownership"] || clean["OWNERSHIP"] || "").trim();
-
-const instDel = pickNumericCol(clean, ["2.2. :: Number of Institutional Deliveries conducted (Including C-Sections)", "2.2. :: Number of Institutional Deliveries conducted"], /^2\.2\.|institutional\s*deliver/i);
-const cSection = pickNumericCol(clean, ["3.1. :: Total number of C -Section deliveries performed", "3.1. :: Total number of C-Section deliveries performed"], /^3\.1\.|total.*c\s*-?\s*section/i);
-const nightCs = pickNumericCol(clean, ["3.1.1. :: Out of total C-sections, number performed at night (8 PM- 8 AM)", "3.1.1. :: Out of total C-sections, number performed at night (8 PM-8 AM)"], /^3\.1\.1\.|night.*8\s*pm/i);
-
-return { month, block, facilityType, facilityName, ownership, instDel, cSection, nightCs };
-}).filter(x => x.block && x.facilityName && x.block.toUpperCase() !== "TOTAL");
-
-incomingRecords = incomingRecords.concat(parsed);
-}
-
-if (!incomingRecords.length) throw new Error("फ़ाइल में वैध Block Name और Facility Name नहीं मिला।");
-
-const instRef = child(rootRef, "mh_inst_delivery");
-const prevSnap = await get(instRef);
-const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-const uploadingMonths = new Set(incomingRecords.map(r => r.month));
-const merged = [...prevRows.filter(r => r && !uploadingMonths.has(r.month)), ...incomingRecords];
-
-await set(instRef, {
-updatedAt: new Date().toLocaleString("hi-IN"),
-fileName: files[files.length - 1].name,
-rows: merged
-});
-
-refreshStatus();
-alert(`✅ Institutional Delivery (HMIS) अपलोड सफल! माह: ${Array.from(uploadingMonths).join(", ")}`);
-return;
-}
-
+// CUMULATIVE REPLACE + WORKING DAYS (EXCLUDING SUNDAYS & HOLIDAYS)
 if (prog === "tele_consultation") {
+const targetFile = files[files.length - 1];
 let teleRole = document.getElementById("teleRoleSelect")?.value || "tele_cho";
 const manualSelectedIso = document.getElementById("teleReportDate")?.value;
-let allIncomingRows = [];
-let totalUploadedTC = 0;
-const uploadedDatesSet = new Set();
+const holidayCount = Number(document.getElementById("teleHolidayCount")?.value || 0) || 0;
 
-for (const f of files) {
-const fBuf = await f.arrayBuffer();
+const fBuf = await targetFile.arrayBuffer();
 const fWb = XLSX.read(fBuf, { type: "array", raw: false });
 const firstSheet = fWb.Sheets[fWb.SheetNames[0]];
 const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 
-const parsedFromFile = parseFlexibleDate(f.name);
-let parsedDate = parsedFromFile || (files.length === 1 && manualSelectedIso ? parseFlexibleDate(manualSelectedIso) : null);
+const parsedFromFile = parseFlexibleDate(targetFile.name);
+let parsedDate = manualSelectedIso ? parseFlexibleDate(manualSelectedIso) : parsedFromFile;
 
 if (!parsedDate && rawJson.length > 0) {
 const rowDateRaw = rawJson[0]["Date"] || rawJson[0]["DATE"] || rawJson[0]["Report Date"] || "";
@@ -1348,7 +1007,7 @@ parsedDate = parseFlexibleDate(rowDateRaw);
 }
 
 if (!parsedDate || !parsedDate.iso) {
-throw new Error(`फ़ाइल "${f.name}" में दिनांक नहीं मिली!`);
+throw new Error(`फ़ाइल "${targetFile.name}" में दिनांक नहीं मिली! कृपया फ़ाइल के नाम में दिनांक रखें (जैसे CHO_01-12-2026.xlsx) या ऊपर दिनांक चुनें।`);
 }
 
 if (rawJson.length > 0) {
@@ -1362,9 +1021,10 @@ if (roleSel) roleSel.value = "tele_mo";
 
 const isoDate = parsedDate.iso;
 const displayDate = parsedDate.ddmmyyyy;
-uploadedDatesSet.add(isoDate);
+const activeCycle = get21To20CycleWithWorkingDays(isoDate, holidayCount);
 
-const parsedRows = rawJson.map(row => {
+let totalUploadedTC = 0;
+const cumulativeRows = rawJson.map(row => {
 const upperMap = {};
 for (const [k, v] of Object.entries(row)) {
 const trimmedKey = sanitizeFirebaseKey(k || "COL") || "COL";
@@ -1380,58 +1040,245 @@ totalUploadedTC += tc;
 return { isoDate, date: displayDate, block, facility, user, tc };
 }).filter(r => r.block && r.block.toUpperCase() !== "TOTAL");
 
-allIncomingRows = allIncomingRows.concat(parsedRows);
+if (cumulativeRows.length === 0) {
+throw new Error("फ़ाइल में वैध Block / Tele Consultation डेटा नहीं मिला।");
 }
 
-if (allIncomingRows.length === 0) throw new Error("फ़ाइल में वैध डेटा नहीं मिला।");
-
-const sortedIncomingIso = Array.from(uploadedDatesSet).sort();
-const latestIncomingIso = sortedIncomingIso[sortedIncomingIso.length - 1];
-const activeCycle = get21To20Cycle(latestIncomingIso);
-
-const validIncomingRows = allIncomingRows.filter(r => r.isoDate >= activeCycle.startIso && r.isoDate <= activeCycle.endIso);
-const validIncomingIsoSet = new Set(validIncomingRows.map(r => r.isoDate));
-
 const roleRef = child(rootRef, teleRole);
-const roleSnap = await get(roleRef);
-const prevRoleData = roleSnap.exists() ? roleSnap.val() : {};
-
-const existingRows = (Array.isArray(prevRoleData.rows) ? prevRoleData.rows : [])
-.map(r => {
-if (!r) return null;
-const p = parseFlexibleDate(r.isoDate || r.date || r.Date);
-if (!p) return null;
-return {
-isoDate: p.iso,
-date: p.ddmmyyyy,
-block: String(r.block || r.Block || "").trim(),
-facility: String(r.facility || r["Facility Name"] || "").trim(),
-user: String(r.user || r.userName || r["MO Name"] || r["User Name"] || "").trim(),
-tc: Number(r.tc ?? r["Tele Consultation"] ?? 0) || 0
-};
-})
-.filter(r => r && r.block && r.isoDate >= activeCycle.startIso && r.isoDate <= activeCycle.endIso && !validIncomingIsoSet.has(r.isoDate));
-
-const mergedRows = [...existingRows, ...validIncomingRows];
-const validDatesSet = new Set(mergedRows.map(r => r.isoDate).filter(Boolean));
-const sortedIsoDates = Array.from(validDatesSet).sort();
-const finalLatestIso = sortedIsoDates[sortedIsoDates.length - 1] || latestIncomingIso;
-const finalLatestDisplay = parseFlexibleDate(finalLatestIso)?.ddmmyyyy || "";
 
 await set(roleRef, {
-updatedAt: finalLatestDisplay,
-latestDate: finalLatestDisplay,
-latestIsoDate: finalLatestIso,
+mode: "CUMULATIVE_CYCLE_WORKING_DAYS",
+fileName: targetFile.name,
+updatedAt: displayDate,
+latestDate: displayDate,
+latestIsoDate: isoDate,
 cycleId: activeCycle.id,
 cycleStartIso: activeCycle.startIso,
 cycleEndIso: activeCycle.endIso,
 cycleLabel: activeCycle.label,
-availableDates: sortedIsoDates,
-rows: mergedRows
+totalCalendarDays: activeCycle.totalCalendarDays,
+sundayCount: activeCycle.sundayCount,
+holidayCount: activeCycle.holidays,
+workingDays: activeCycle.workingDays,
+cumulativeDays: activeCycle.workingDays,
+availableDates: [isoDate],
+rows: cumulativeRows
 });
 
 refreshStatus();
-alert(`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल! (${activeCycle.label})`);
+alert(
+`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} संचयी डेटा Replace सफल!\n` +
+`📅 अवधि: ${activeCycle.startIso.split("-").reverse().join("-")} से ${displayDate} तक\n` +
+`🗓️ कुल दिन: ${activeCycle.totalCalendarDays} | रविवार: ${activeCycle.sundayCount} | छुट्टियाँ: ${activeCycle.holidays}\n` +
+`✅ प्रभावी Working Days: ${activeCycle.workingDays} दिन\n` +
+`📊 कुल संचयी TC: ${totalUploadedTC.toLocaleString("en-IN")}`
+);
+return;
+}
+
+// Rest of programs remain unchanged
+if (prog === "mh_maternal_death") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", cellDates: true });
+const sheetName = wb.SheetNames.includes("MDSR Report") ? "MDSR Report" : wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+let headerIdx = rows.findIndex(r => r.some(cell => String(cell).trim().toLowerCase() === "block") && r.some(cell => String(cell).trim().toLowerCase().includes("deceased")));
+if (headerIdx === -1) headerIdx = 3;
+
+const mdsrRows = [];
+for (let i = headerIdx + 1; i < rows.length; i++) {
+const r = rows[i];
+const blockRaw = String(r[1] || "").trim();
+const nameRaw = String(r[2] || "").trim();
+if (!blockRaw && !nameRaw) continue;
+if (blockRaw.toUpperCase() === "TOTAL") continue;
+
+let blockClean = normalizeAyodhyaBlock(blockRaw);
+let causeClean = String(r[8] || "").trim() || "Not Specified";
+if (causeClean.toLowerCase() === "cordiac arrest") causeClean = "Cardiac Arrest";
+if (causeClean.toLowerCase() === "obstract labour") causeClean = "Obstructed Labour";
+const auditRaw = String(r[15] || "").trim().toLowerCase();
+const auditClean = (auditRaw === "yes" || auditRaw === "y") ? "Yes" : "No";
+
+mdsrRows.push({
+sno: Number(r[0]) || (mdsrRows.length + 1), block: blockClean, name: nameRaw || "Unknown",
+age: Number(r[3]) || 0, husband: String(r[4] || "-").trim(), deathDate: formatFullDateCell(r[5]),
+place: String(r[6] || "Not Specified").trim(), facility: String(r[7] || "Not Specified").trim(),
+cause: causeClean, reviewer: String(r[9] || "-").trim(), submittedBy: String(r[10] || "-").trim(),
+reportDate: formatFullDateCell(r[11]), timing: String(r[12] || "Not Specified").trim(),
+designation: String(r[13] || "-").trim(), reportingPerson: String(r[14] || "-").trim(), audit: auditClean
+});
+}
+if (!mdsrRows.length) throw new Error("फ़ाइल में वैध MDSR रिकॉर्ड नहीं मिला।");
+await set(child(rootRef, "mh_maternal_death"), { updatedAt: dateLabel, fileName: file.name, totalCases: mdsrRows.length, rows: mdsrRows });
+refreshStatus();
+alert(`✅ Maternal Death (MDSR) अपलोड सफल! कुल मामले: ${mdsrRows.length}`);
+return;
+}
+
+if (prog === "mh_child_death") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", cellDates: true });
+const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
+const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+let headerIdx = rows.findIndex(r => r.some(cell => /^block$/i.test(String(cell).trim())) && r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim())));
+if (headerIdx === -1) headerIdx = 1;
+
+const topHdr = rows[headerIdx] || [];
+const subHdr = rows[headerIdx + 1] || [];
+const hasSubHeader = subHdr.some(c => /cause\s*of\s*death|direct\s*cod|final\s*diagnosis|form\s*1/i.test(String(c).trim()));
+const dataStartIdx = hasSubHeader ? headerIdx + 2 : headerIdx + 1;
+
+const findCol = (rxTop, rxSub = null, fallbackIdx = -1) => {
+for (let c = 0; c < Math.max(topHdr.length, subHdr.length); c++) {
+const t = String(topHdr[c] || "").trim();
+const s = String(subHdr[c] || "").trim();
+if (rxSub) { if (rxSub.test(s) && (!rxTop || rxTop.test(t) || t === "")) return c; }
+else if (rxTop && rxTop.test(t)) return c;
+}
+return fallbackIdx;
+};
+
+const idxBlock = findCol(/^block$/i, null, 3);
+const idxVillage = findCol(/^village$/i, null, 4);
+const idxChild = findCol(/child\s*name/i, null, 9);
+const idxGender = findCol(/^gender$/i, null, 10);
+const idxMother = findCol(/mother\s*name/i, null, 11);
+const idxFather = findCol(/father\s*name/i, null, 12);
+const idxDob = findCol(/date.*birth/i, null, 13);
+const idxDod = findCol(/date.*death/i, null, 14);
+const idxPlace = findCol(/place\s*of\s*death/i, null, 16);
+const idxSubBy = findCol(/submitted\s*by/i, null, 17);
+const idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26);
+const idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
+const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25);
+const idx4aIndirect = findCol(null, /^indirect\s*cod$/i, 22);
+const idx2aCause = findCol(/form\s*2a/i, /cause\s*of\s*death/i, 19);
+
+const cdrRows = [];
+for (let i = dataStartIdx; i < rows.length; i++) {
+const r = rows[i] || [];
+const rawBlock = String(r[idxBlock] || "").trim();
+if (!rawBlock || /^total$/i.test(rawBlock)) continue;
+const blockClean = normalizeAyodhyaBlock(rawBlock);
+const dobFmt = formatFullDateCell(r[idxDob]);
+const dodFmt = formatFullDateCell(r[idxDod]);
+const { ageDays, ageDisplay, ageGroup } = computeCdrAgeDetails(r[idxDob], r[idxDod]);
+const { placeCategory, facilityDetail } = cleanCdrPlaceDetails(r[idxPlace]);
+const reason = cleanCdrReasonValue(r[idx4aFinal]) || cleanCdrReasonValue(r[idx4aDirect]) || cleanCdrReasonValue(r[idx4aProvDeath]) || cleanCdrReasonValue(r[idx4aIndirect]) || cleanCdrReasonValue(r[idx2aCause]) || "Not Specified";
+
+cdrRows.push({
+sno: cdrRows.length + 1, block: blockClean, village: String(r[idxVillage] || "-").trim() || "-",
+childName: String(r[idxChild] || "Baby").trim() || "Baby", gender: String(r[idxGender] || "-").trim() || "-",
+motherName: String(r[idxMother] || "-").trim() || "-", fatherName: String(r[idxFather] || "-").trim() || "-",
+dob: dobFmt, deathDate: dodFmt, ageDays, ageDisplay, ageGroup,
+place: placeCategory, facility: facilityDetail, reason, submittedBy: String(r[idxSubBy] || "-").trim() || "-"
+});
+}
+if (!cdrRows.length) throw new Error("फ़ाइल में वैध CDR रिकॉर्ड नहीं मिला।");
+await set(child(rootRef, "mh_child_death"), { updatedAt: dateLabel, fileName: file.name, totalCases: cdrRows.length, rows: cdrRows });
+refreshStatus();
+alert(`✅ Child Death (CDR) अपलोड सफल! कुल मामले: ${cdrRows.length}`);
+return;
+}
+
+if (prog === "mh_delivery_ekavach") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+return {
+date: dateLabel, block: String(clean["BLOCK NAME"] || clean["BLOCK"] || "").trim(),
+facility: String(clean["FACILITY"] || clean["LOCATION"] || clean["SC"] || "").trim(),
+pubDel: Number(clean["DELIVERIES AT PUBLIC FACILITY"] || 0) || 0,
+pvtDel: Number(clean["DELIVERIES AT PRIVATE FACILITY"] || 0) || 0,
+instDel: Number(clean["INSTITUTIONAL DELIVERIES"] || 0) || 0,
+homeDel: Number(clean["HOME DELIVERIES"] || 0) || 0,
+oosDel: Number(clean["DELIVERIES AT OUT OF STATE FACILITY"] || 0) || 0,
+totalDel: Number(clean["TOTAL NO. OF DELIVERIES"] || clean["TOTAL DELIVERIES"] || 0) || 0
+};
+}).filter(x => x.block && x.facility && x.block.toUpperCase() !== "TOTAL");
+if (!parsed.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
+const delRef = child(rootRef, "mh_delivery_ekavach");
+const prevSnap = await get(delRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+await set(delRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: dateLabel, fileName: file.name, rows: [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed] });
+refreshStatus();
+alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!`);
+return;
+}
+
+if (prog === "mh_anc_ekavach") {
+const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
+const buf = await file.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+return {
+date: dateLabel, block: String(clean["BLOCK"] || "").trim(),
+location: String(clean["LOCATION"] || clean["SC"] || clean["SUB CENTER"] || "").trim(),
+ancReg: Number(clean["ANC REGISTRATION"] || 0) || 0,
+firstTri: Number(clean["ANC REGISTRATION IN 1ST TRIMESTER"] || 0) || 0,
+ancServ: Number(clean["PW RECEIVED ANC SERVICES"] || 0) || 0,
+fourAnc: Number(clean["PW RECEIVED 4 OR MORE ANC"] || 0) || 0,
+hb11: Number(clean["PW HAVING HB<11"] || 0) || 0,
+hb7: Number(clean["PW HAVING HB<7"] || 0) || 0,
+hrp: Number(clean["HRP IDENTIFICATION"] || 0) || 0
+};
+}).filter(x => x.block && x.location && x.block.toUpperCase() !== "TOTAL");
+if (!parsed.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
+const ancRef = child(rootRef, "mh_anc_ekavach");
+const prevSnap = await get(ancRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+await set(ancRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: dateLabel, fileName: file.name, rows: [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed] });
+refreshStatus();
+alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!`);
+return;
+}
+
+if (prog === "mh_inst_delivery") {
+let incomingRecords = [];
+for (const f of files) {
+const buf = await f.arrayBuffer();
+const wb = XLSX.read(buf, { type: "array", raw: true });
+const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+const fallbackMonth = f.name.replace(/\.[^.]+$/, "").trim();
+const parsed = rawJson.map(r => {
+const clean = {};
+for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim()] = v;
+const month = formatHmisMonthLabel(clean["Month"] || clean["MONTH"]) || fallbackMonth;
+const block = String(clean["Block Name"] || clean["Block"] || clean["BLOCK"] || "").trim();
+const facilityType = String(clean["Facility Type"] || clean["Type"] || "").trim();
+const facilityName = String(clean["Facility Name"] || clean["Facility"] || "").trim();
+const ownership = String(clean["Ownership"] || clean["OWNERSHIP"] || "").trim();
+const instDel = pickNumericCol(clean, ["2.2. :: Number of Institutional Deliveries conducted (Including C-Sections)", "2.2. :: Number of Institutional Deliveries conducted"], /^2\.2\.|institutional\s*deliver/i);
+const cSection = pickNumericCol(clean, ["3.1. :: Total number of C -Section deliveries performed", "3.1. :: Total number of C-Section deliveries performed"], /^3\.1\.|total.*c\s*-?\s*section/i);
+const nightCs = pickNumericCol(clean, ["3.1.1. :: Out of total C-sections, number performed at night (8 PM- 8 AM)", "3.1.1. :: Out of total C-sections, number performed at night (8 PM-8 AM)"], /^3\.1\.1\.|night.*8\s*pm/i);
+return { month, block, facilityType, facilityName, ownership, instDel, cSection, nightCs };
+}).filter(x => x.block && x.facilityName && x.block.toUpperCase() !== "TOTAL");
+incomingRecords = incomingRecords.concat(parsed);
+}
+if (!incomingRecords.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
+const instRef = child(rootRef, "mh_inst_delivery");
+const prevSnap = await get(instRef);
+const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
+const uploadingMonths = new Set(incomingRecords.map(r => r.month));
+await set(instRef, { updatedAt: new Date().toLocaleString("hi-IN"), fileName: files[files.length - 1].name, rows: [...prevRows.filter(r => r && !uploadingMonths.has(r.month)), ...incomingRecords] });
+refreshStatus();
+alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!`);
 return;
 }
 
@@ -1441,86 +1288,50 @@ const wb = XLSX.read(buffer, { type: "array", raw: false });
 if (prog === "ncd_screening") {
 const sheetName = wb.SheetNames.includes("Composite") ? "Composite" : wb.SheetNames[0];
 const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
-
-let unitColIdx = 2;
-let headerRowIdx = 2;
+let unitColIdx = 2, headerRowIdx = 2;
 for (let rIdx = 0; rIdx < Math.min(8, rows.length); rIdx++) {
 const row = rows[rIdx] || [];
 const foundIdx = row.findIndex(cell => String(cell || "").trim().toUpperCase() === "UNIT");
 if (foundIdx !== -1) { unitColIdx = foundIdx; headerRowIdx = rIdx; break; }
 }
-
 const off = unitColIdx - 2;
 const titleCell = (rows[headerRowIdx - 1] || []).find(c => c && String(c).trim().length > 5);
 const reportTitle = titleCell ? String(titleCell).trim() : "Ayodhya - NCD Composite Scoring Report";
-
 let district = null;
 const units = [];
-
 for (let i = headerRowIdx + 2; i < rows.length; i++) {
 const r = rows[i] || [];
 const unitName = r[2 + off] ? String(r[2 + off]).trim() : "";
 if (!unitName || !isNaN(Number(unitName))) continue;
-
 const record = {
-rank: Number(r[1 + off]) || 0,
-unit: unitName,
-pop30: Math.round(Number(r[3 + off]) || 0),
-targetFY: Math.round(Number(r[5 + off]) || 0),
-htn: Math.round(Number(r[6 + off]) || 0),
-htnPct: Number(((Number(r[7 + off]) || 0) * 100).toFixed(2)),
-dm: Math.round(Number(r[9 + off]) || 0),
-dmPct: Number(((Number(r[10 + off]) || 0) * 100).toFixed(2)),
-suspected: Math.round(Number(r[12 + off]) || 0),
-suspectedPct: Number(((Number(r[13 + off]) || 0) * 100).toFixed(2)),
-treatment: Math.round(Number(r[15 + off]) || 0),
-treatmentPct: Number(((Number(r[16 + off]) || 0) * 100).toFixed(2)),
-followUp: Math.round(Number(r[18 + off]) || 0),
-control: Math.round(Number(r[21 + off]) || 0),
-anmTotal: Math.round(Number(r[24 + off]) || 0),
-anmDone: Math.round(Number(r[25 + off]) || 0),
-anmPct: Number(((Number(r[26 + off]) || 0) * 100).toFixed(2)),
-choTotal: Math.round(Number(r[28 + off]) || 0),
-choDone: Math.round(Number(r[29 + off]) || 0),
-choPct: Number(((Number(r[30 + off]) || 0) * 100).toFixed(2)),
-moTotal: Math.round(Number(r[32 + off]) || 0),
-moDone: Math.round(Number(r[33 + off]) || 0),
-moPct: Number(((Number(r[34 + off]) || 0) * 100).toFixed(2)),
+rank: Number(r[1 + off]) || 0, unit: unitName, pop30: Math.round(Number(r[3 + off]) || 0),
+targetFY: Math.round(Number(r[5 + off]) || 0), htn: Math.round(Number(r[6 + off]) || 0),
+htnPct: Number(((Number(r[7 + off]) || 0) * 100).toFixed(2)), dm: Math.round(Number(r[9 + off]) || 0),
+dmPct: Number(((Number(r[10 + off]) || 0) * 100).toFixed(2)), suspected: Math.round(Number(r[12 + off]) || 0),
+suspectedPct: Number(((Number(r[13 + off]) || 0) * 100).toFixed(2)), treatment: Math.round(Number(r[15 + off]) || 0),
+treatmentPct: Number(((Number(r[16 + off]) || 0) * 100).toFixed(2)), followUp: Math.round(Number(r[18 + off]) || 0),
+control: Math.round(Number(r[21 + off]) || 0), anmTotal: Math.round(Number(r[24 + off]) || 0),
+anmDone: Math.round(Number(r[25 + off]) || 0), anmPct: Number(((Number(r[26 + off]) || 0) * 100).toFixed(2)),
+choTotal: Math.round(Number(r[28 + off]) || 0), choDone: Math.round(Number(r[29 + off]) || 0),
+choPct: Number(((Number(r[30 + off]) || 0) * 100).toFixed(2)), moTotal: Math.round(Number(r[32 + off]) || 0),
+moDone: Math.round(Number(r[33 + off]) || 0), moPct: Number(((Number(r[34 + off]) || 0) * 100).toFixed(2)),
 score: Number(((Number(r[36 + off]) || 0) * 100).toFixed(2))
 };
-
-if (unitName.toLowerCase() === "ayodhya") district = record;
-else units.push(record);
+if (unitName.toLowerCase() === "ayodhya") district = record; else units.push(record);
 }
-
 units.sort((a, b) => b.score - a.score);
 units.forEach((u, idx) => u.rank = idx + 1);
-
-await set(child(rootRef, "ncd_screening"), {
-reportTitle,
-updatedAt: new Date().toLocaleString("hi-IN"),
-fileName: file.name,
-district,
-units
-});
-
+await set(child(rootRef, "ncd_screening"), { reportTitle, updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, district, units });
 refreshStatus();
-alert(`✅ NCD Screening अपलोड सफल! कुल इकाइयां: ${units.length}`);
-
+alert(`✅ NCD Screening अपलोड सफल!`);
 } else if (prog === "quality_assurance") {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
 const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-
 const normBlock = (b) => {
 const s = String(b || "").trim().toUpperCase();
-const map = {
-"MAVAI": "MAWAI", "PURA BAZAR": "POORA BAZAR", "HARIYANGATANGANJ": "HARINGTANGANJ",
-"HAIRINGTANGANJ": "HARINGTANGANJ", "CHC POORA BAZAR": "POORA BAZAR",
-"CHC BIKAPUR": "BIKAPUR", "SRIRAM HOSPITAL": "DH / DISTRICT HOSPITAL", "DWH": "DH / DISTRICT HOSPITAL"
-};
+const map = { "MAVAI": "MAWAI", "PURA BAZAR": "POORA BAZAR", "HARIYANGATANGANJ": "HARINGTANGANJ", "HAIRINGTANGANJ": "HARINGTANGANJ", "CHC POORA BAZAR": "POORA BAZAR", "CHC BIKAPUR": "BIKAPUR", "SRIRAM HOSPITAL": "DH / DISTRICT HOSPITAL", "DWH": "DH / DISTRICT HOSPITAL" };
 return map[s] || s;
 };
-
 const normStatus = (st) => {
 const s = String(st || "").trim().toUpperCase();
 if (s.includes("CONDITIONAL")) return "Conditional";
@@ -1528,23 +1339,18 @@ if (s.includes("CERTIFIED")) return "Quality Certified";
 if (s.includes("DEFFERED") || s.includes("DEFERRED")) return "Deferred";
 return s;
 };
-
 const normType = (t) => {
 const s = String(t || "").trim().toUpperCase();
 if (s.includes("DH")) return "DH Level";
 if (s.includes("CHC")) return "CHC";
 return "AAM-SC";
 };
-
 const cleanRows = rawRows.map((r, idx) => {
 const norm = {};
-for (const [k, v] of Object.entries(r)) {
-norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-}
+for (const [k, v] of Object.entries(r)) norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
 const rawDt = norm["DATE OF ASSESSMENT"] || norm["DATE"] || "";
 return {
-sn: Number(norm["SN"]) || idx + 1,
-block: normBlock(norm["BLOCK"]),
+sn: Number(norm["SN"]) || idx + 1, block: normBlock(norm["BLOCK"]),
 facility: String(norm["FACILITY NAME"] || norm["FACILITY"] || "").trim(),
 type: normType(norm["TYPE OF FACILITY (DH/CHC/PHC/ UPHC/AAM- SC)"] || norm["TYPE"]),
 packages: Number(norm["NO. OF DEPARTMENT /PACKAGES ASSESSED"] || norm["NO. OF DEPARTMENT/PACKAGES ASSESSED"] || norm["PACKAGES"] || 0) || 0,
@@ -1553,16 +1359,9 @@ date: typeof rawDt === "number" ? formatExcelDate(rawDt) : String(rawDt || "").t
 fy: String(norm["FY YEAR"] || norm["FY"] || "").trim()
 };
 }).filter(x => x.facility);
-
-await set(child(rootRef, "quality_assurance"), {
-updatedAt: new Date().toLocaleString("hi-IN"),
-fileName: file.name,
-rows: cleanRows
-});
-
+await set(child(rootRef, "quality_assurance"), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: cleanRows });
 refreshStatus();
-alert(`✅ Quality Assurance (NQAS) अपलोड सफल! कुल इकाइयां: ${cleanRows.length}`);
-
+alert(`✅ Quality Assurance (NQAS) अपलोड सफल!`);
 } else {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
 const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
@@ -1574,15 +1373,9 @@ cleanObj[cleanKey] = v === undefined || v === null ? "" : v;
 }
 return cleanObj;
 });
-
-await set(child(rootRef, prog), {
-updatedAt: new Date().toLocaleString("hi-IN"),
-fileName: file.name,
-rows: safeRows
-});
-
+await set(child(rootRef, prog), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: safeRows });
 refreshStatus();
-alert(`✅ ${prog.toUpperCase()} अपलोड सफल! कुल पंक्तियां: ${safeRows.length}`);
+alert(`✅ ${prog.toUpperCase()} अपलोड सफल!`);
 }
 } catch (err) {
 alert("❌ त्रुटि: " + err.message);
@@ -1606,9 +1399,8 @@ box.textContent = `❌ ASHA ID "${rawId}" नहीं मिली।`;
 return;
 }
 const val = snap.val();
-if (Array.isArray(val)) {
-for (let i = 0; i < val.length; i++) await remove(child(workerRef, `${i}/pin`));
-} else await remove(child(workerRef, "pin"));
+if (Array.isArray(val)) { for (let i = 0; i < val.length; i++) await remove(child(workerRef, `${i}/pin`)); }
+else await remove(child(workerRef, "pin"));
 box.className = "w-full p-2.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800";
 box.textContent = `✅ ID ${rawId} का PIN रीसेट हो गया (डिफ़ॉल्ट 123456)।`;
 });
