@@ -175,7 +175,7 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:ro
 </div>
 
 <div id="newProgramHint" class="p-2.5 bg-rose-50/50 border border-rose-200/80 rounded-lg text-[11px] text-slate-700">
-💡 <strong>MO Performance (e-Kavach):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>From Date, To Date, Health Facilities, Total MO, MO Examined, Inactive &gt;7 Days, Members Examined, Patients Put on Treatment</b> पढ़कर <b>MO Performance Dashboard</b> और <b>Program Review Portal</b> में लाइव कर देगी।
+💡 <strong>MO Examination (Facility-Wise):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>S.N., Health Facility Name, Health Facility Location, Examined Members, Referred to this facility, Referred to higher facility</b> स्वतः पढ़कर <b>Program Review Portal → 5. NCD → MO Examination</b> में लाइव हो जाएंगे।
 </div>
 
 <div class="flex flex-wrap gap-3">
@@ -252,7 +252,7 @@ if (key.includes("RUDAU")) return "Rudauli";
 if (key.includes("SOHAW")) return "Sohawal";
 if (key.includes("TARUN")) return "Tarun";
 if (key.includes("URBAN") || key.includes("MUNICIPAL") || key === "AYODHYA" || key === "FAIZABAD" || key === "SADAR") return "Urban";
-return s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+return s.toLowerCase().replace(/ \w/g, c => c.toUpperCase());
 }
 
 function normalizeMoLocation(raw) {
@@ -460,7 +460,7 @@ return str;
 }
 
 function sanitizeFirebaseKey(str) {
-return String(str || "").replace(/[.#$[\]/\\]/g, "_").replace(/\s+/g, " ").trim();
+return String(str || "").replace(/[.#$[\]/\]/g, "_").replace(/\s+/g, " ").trim();
 }
 
 function safeKey(str) { return sanitizeFirebaseKey(str).toUpperCase(); }
@@ -695,7 +695,6 @@ let combinedRows = [];
 for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
 const { payload, totalAllWorkers, totalIndividualAshas } = processRowsIntoData(combinedRows, existing);
 await update(rootRef, payload);
-refreshStatus();
 statusEl.innerHTML = `✅ <strong>ASHA अपलोड सफल!</strong> ${totalIndividualAshas.toLocaleString()} आशा • कुल राशि: ₹${Math.round(totalAllWorkers).toLocaleString("en-IN")}`;
 });
 
@@ -836,12 +835,18 @@ const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) :
 
 refreshStatus();
 alert(
-`✅ नया ABHA फॉर्मेट अपलोड सफल!\n` +
-`📅 रिपोर्ट दिनांक: ${fileDateLabel}\n` +
-`📍 कुल लोकेशन: ${newRecords.length}\n` +
-`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}\n` +
-`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)\n` +
-`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}\n` +
+`✅ नया ABHA फॉर्मेट अपलोड सफल!
+` +
+`📅 रिपोर्ट दिनांक: ${fileDateLabel}
+` +
+`📍 कुल लोकेशन: ${newRecords.length}
+` +
+`👥 कुल सदस्य: ${sumMembers.toLocaleString("en-IN")}
+` +
+`🆔 कुल ABHA (Offline + Online): ${totalCreated.toLocaleString("en-IN")} (${covPct}%)
+` +
+`   • Offline: ${sumOff.toLocaleString("en-IN")} | Online: ${sumOn.toLocaleString("en-IN")}
+` +
 `🔗 Seeded ABHA: ${sumSeeded.toLocaleString("en-IN")}`
 );
 } catch (err) {
@@ -854,7 +859,7 @@ btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Da
 
 // 4. SECTION 4 UPLOADER
 const PROGRAM_HINTS = {
-mo_performance: "💡 <strong>MO Performance (e-Kavach):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। यह स्वतः <b>From Date, To Date, Health Facilities, Total MO, MO Examined, Inactive &gt;7 Days, Members Examined, Patients Put on Treatment</b> पढ़कर <b>MO Performance Dashboard</b> और <b>Program Review Portal</b> में लाइव कर देगी।",
+mo_performance: "💡 <strong>MO Examination (Facility-Wise):</strong> सीधे पोर्टल से डाउनलोड की गई <b>MO_Nov 26_30-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>S.N., Health Facility Name, Health Facility Location, Examined Members, Referred to this facility, Referred to higher facility</b> स्वतः पढ़कर <b>Program Review Portal → 5. NCD → MO Examination</b> में लाइव हो जाएंगे।",
 mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block Name, Facility, Public Facility, Private Facility, Institutional Deliveries, Home Deliveries, Out of State Facility, Total No. of Deliveries</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें। कॉलम: <b>Block, Location, ANC Registration, 1st Trimester, ANC Services, 4+ ANC, Hb&lt;11, Hb&lt;7, HRP Identification</b> स्वतः पढ़कर सेव हो जाएंगे।",
 mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
@@ -937,8 +942,8 @@ const dm = toDate.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
 if (dm) monthKey = `${dm[3]}-${dm[2].padStart(2, "0")}`;
 
 let headerIdx = rows.findIndex(r =>
-r.some(cell => String(cell).trim().toLowerCase() === "location") &&
-r.some(cell => String(cell).trim().toLowerCase() === "mo")
+r.some(cell => /health\s*facility\s*name/i.test(String(cell).trim())) &&
+r.some(cell => /examined\s*members/i.test(String(cell).trim()))
 );
 if (headerIdx === -1) headerIdx = 3;
 
@@ -947,44 +952,50 @@ const n = parseFloat(String(v ?? "0").replace(/,/g, "").replace(/%/g, "").trim()
 return Number.isFinite(n) ? n : 0;
 };
 
+const extractBlockFromPath = (locPath) => {
+const parts = String(locPath || "").split(">").map(p => p.trim()).filter(Boolean);
+if (parts.length < 4) return "Ayodhya (District)";
+const rawBlk = parts[3];
+if (/municipal|urban/i.test(rawBlk)) return "Urban";
+return normalizeAyodhyaBlock(rawBlk);
+};
+
 const moRecords = [];
 for (let i = headerIdx + 1; i < rows.length; i++) {
 const r = rows[i] || [];
-const rawLoc = String(r[1] || "").trim();
-if (!rawLoc || rawLoc.toLowerCase() === "total") continue;
+const facName = String(r[1] || "").trim();
+if (!facName || facName.toLowerCase() === "total") continue;
+
+const locPath = String(r[2] || "").trim();
+const blk = extractBlockFromPath(locPath);
+const examinedMembers = toNum(r[3]);
+const referredToThis = toNum(r[4]);
+const referredToHigher = toNum(r[5]);
+const examPct = referredToThis > 0 ? Number(((examinedMembers / referredToThis) * 100).toFixed(2)) : 0;
 
 moRecords.push({
 sn: toNum(r[0]) || (moRecords.length + 1),
-rawLocation: rawLoc,
-location: normalizeMoLocation(rawLoc),
-facilities: toNum(r[2]),
-moTotal: toNum(r[3]),
-moExamined: toNum(r[4]),
-moNotExamined: toNum(r[5]),
-moInactive7Days: toNum(r[6]),
-referredToFacility: toNum(r[7]),
-membersExamined: toNum(r[8]),
-pctMembersExamined: toNum(r[9]),
-patientsOnTreatment: toNum(r[10]),
-pctOnTreatment: toNum(r[11]),
-referredWithoutTreatment: toNum(r[12]),
-pctReferredWithoutTreatment: toNum(r[13])
+block: blk,
+facility: facName,
+locationPath: locPath,
+examinedMembers,
+referredToThis,
+referredToHigher,
+examPct
 });
 }
 
 if (!moRecords.length) {
-throw new Error("फ़ाइल में वैध Location एवं MO कॉलम नहीं मिला।");
+throw new Error("फ़ाइल में वैध Health Facility Name एवं Examined Members कॉलम नहीं मिला।");
 }
 
-const sumFacilities = moRecords.reduce((s, x) => s + x.facilities, 0);
-const sumMoTotal = moRecords.reduce((s, x) => s + x.moTotal, 0);
-const sumMoExam = moRecords.reduce((s, x) => s + x.moExamined, 0);
-const sumMoNotExam = moRecords.reduce((s, x) => s + x.moNotExamined, 0);
-const sumInactive7d = moRecords.reduce((s, x) => s + x.moInactive7Days, 0);
-const sumMembersExam = moRecords.reduce((s, x) => s + x.membersExamined, 0);
-const sumPutOnTx = moRecords.reduce((s, x) => s + x.patientsOnTreatment, 0);
+const sumExamined = moRecords.reduce((s, x) => s + x.examinedMembers, 0);
+const sumRefThis = moRecords.reduce((s, x) => s + x.referredToThis, 0);
+const sumRefHigher = moRecords.reduce((s, x) => s + x.referredToHigher, 0);
+const activeFacs = moRecords.filter(x => x.examinedMembers > 0).length;
 
 const moPayload = {
+schemaVersion: "MO_FACILITY_V2",
 updatedAt: new Date().toLocaleString("hi-IN"),
 fileName: file.name,
 district: distLoc || "Ayodhya",
@@ -993,13 +1004,11 @@ toDate: toDate || "30/11/2026",
 reportGeneratedOn: genDate,
 monthKey,
 summary: {
-facilities: sumFacilities,
-moTotal: sumMoTotal,
-moExamined: sumMoExam,
-moNotExamined: sumMoNotExam,
-moInactive7Days: sumInactive7d,
-membersExamined: sumMembersExam,
-patientsOnTreatment: sumPutOnTx
+totalFacilities: moRecords.length,
+activeFacilities: activeFacs,
+examinedMembers: sumExamined,
+referredToThis: sumRefThis,
+referredToHigher: sumRefHigher
 },
 records: moRecords
 };
@@ -1010,12 +1019,13 @@ await set(child(moRootRef, `history/${monthKey}`), moPayload);
 
 refreshStatus();
 alert(
-`✅ MO Performance अपलोड सफल!\n` +
+`✅ MO Examination अपलोड सफल!\n` +
 `📅 अवधि: ${moPayload.fromDate} से ${moPayload.toDate}\n` +
-`🏥 कुल स्वास्थ्य इकाइयां: ${sumFacilities} | कुल MO: ${sumMoTotal}\n` +
-`👨‍⚕️ सक्रिय MO (Examined): ${sumMoExam} | Inactive >7d: ${sumInactive7d}\n` +
-`💊 Put on Treatment: ${sumPutOnTx.toLocaleString("en-IN")}\n\n` +
-`अब ऊपर 'MO Performance →' बटन पर क्लिक करके डैशबोर्ड देखें।`
+`🏥 कुल स्वास्थ्य इकाइयां: ${moRecords.length} (सक्रिय: ${activeFacs})\n` +
+`👨‍⚕️ Examined Members: ${sumExamined.toLocaleString("en-IN")}\n` +
+`📥 Referred to this facility: ${sumRefThis.toLocaleString("en-IN")}\n` +
+`📤 Referred to higher facility: ${sumRefHigher.toLocaleString("en-IN")}\n\n` +
+`अब Program Review Portal → 5. NCD → MO Examination पर क्लिक करके देखें।`
 );
 return;
 }
@@ -1087,7 +1097,12 @@ rows: mdsrRows
 });
 
 refreshStatus();
-alert(`✅ Maternal Death (MDSR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${mdsrRows.length}\nAudited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}\n\nअब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
+alert(`✅ Maternal Death (MDSR) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल मामले: ${mdsrRows.length}
+Audited (Yes): ${auditYesCount} | Pending (No): ${auditNoCount}
+
+अब Program Review Portal में 'Maternal Death' पर क्लिक करें।`);
 return;
 }
 
@@ -1193,7 +1208,11 @@ rows: cdrRows
 });
 
 refreshStatus();
-alert(`✅ Child Death (CDR) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल मामले: ${cdrRows.length}\n\nअब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
+alert(`✅ Child Death (CDR) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल मामले: ${cdrRows.length}
+
+अब Program Review Portal → 1. Maternal Health → Child Death (CDR) पर क्लिक करें।`);
 return;
 }
 
@@ -1241,7 +1260,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
+alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!
+दिनांक: ${dateLabel}
+कुल इकाइयां: ${parsed.length}
+कुल प्रसव: ${sumTot.toLocaleString("en-IN")} | Institutional: ${sumInst.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1290,7 +1312,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!\nदिनांक: ${dateLabel}\nकुल इकाइयां: ${parsed.length}\nकुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
+alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!
+दिनांक: ${dateLabel}
+कुल इकाइयां: ${parsed.length}
+कुल ANC पंजीकरण: ${sumReg.toLocaleString("en-IN")} | 1st Tri: ${sum1st.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1357,7 +1382,10 @@ rows: merged
 });
 
 refreshStatus();
-alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!\nमाह: ${Array.from(uploadingMonths).join(", ")}\nकुल इकाइयां: ${incomingRecords.length}\nकुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
+alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!
+माह: ${Array.from(uploadingMonths).join(", ")}
+कुल इकाइयां: ${incomingRecords.length}
+कुल प्रसव: ${sumDel.toLocaleString("en-IN")} | C-Section: ${sumCs.toLocaleString("en-IN")}`);
 return;
 }
 
@@ -1477,9 +1505,12 @@ rows: mergedRows
 
 refreshStatus();
 alert(
-`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!\n` +
-`📅 सक्रिय मासिक चक्र: ${activeCycle.label}\n` +
-`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन\n` +
+`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} Tele Consultation अपलोड सफल!
+` +
+`📅 सक्रिय मासिक चक्र: ${activeCycle.label}
+` +
+`📂 इस चक्र में सुरक्षित कुल दिन: ${sortedIsoDates.length} दिन
+` +
 `📊 अभी अपलोड हुए रिकॉर्ड: ${validIncomingRows.length} (TC: ${totalUploadedTC.toLocaleString("en-IN")})`
 );
 return;
@@ -1562,7 +1593,9 @@ units
 });
 
 refreshStatus();
-alert(`✅ NCD Screening अपलोड सफल!\nकुल इकाइयां: ${units.length}\nजनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
+alert(`✅ NCD Screening अपलोड सफल!
+कुल इकाइयां: ${units.length}
+जनपद कंपोजिट स्कोर: ${district?.score ?? "-"}%`);
 
 } else if (prog === "quality_assurance") {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1623,7 +1656,9 @@ rows: cleanRows
 });
 
 refreshStatus();
-alert(`✅ Quality Assurance (NQAS) अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
+alert(`✅ Quality Assurance (NQAS) अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल स्वास्थ्य इकाइयां: ${cleanRows.length}`);
 
 } else {
 const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1644,7 +1679,9 @@ rows: safeRows
 });
 
 refreshStatus();
-alert(`✅ ${prog.toUpperCase()} अपलोड सफल!\nफ़ाइल: ${file.name}\nकुल पंक्तियां: ${safeRows.length}`);
+alert(`✅ ${prog.toUpperCase()} अपलोड सफल!
+फ़ाइल: ${file.name}
+कुल पंक्तियां: ${safeRows.length}`);
 }
 } catch (err) {
 alert("❌ त्रुटि: " + err.message);
